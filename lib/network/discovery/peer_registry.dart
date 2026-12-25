@@ -108,7 +108,11 @@ class PeerRegistry {
     );
   }
 
-  /// Removes all offline entries (B-73).
-  void removeOffline() =>
-      _peers.removeWhere((_, peer) => peer.status == PeerStatus.offline);
+  /// Removes all offline entries (B-73), except those that [keep] selects.
+  void removeOffline({bool Function(String deviceId)? keep}) =>
+      _peers.removeWhere(
+        (deviceId, peer) =>
+            peer.status == PeerStatus.offline &&
+            !(keep?.call(deviceId) ?? false),
+      );
 }

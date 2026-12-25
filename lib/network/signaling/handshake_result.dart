@@ -17,7 +17,10 @@ sealed class HandshakeResult {
 
 /// The peer proved its identity.
 class Trusted extends HandshakeResult {
-  const Trusted();
+  const Trusted({this.isManual = false});
+
+  /// Whether the user of the peer asked for this connection (S-47).
+  final bool isManual;
 }
 
 /// The peer failed the check, or refused this device.

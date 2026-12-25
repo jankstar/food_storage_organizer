@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/network/signaling/handshake.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
 import 'package:food_storage_organizer/network/signaling/membership.dart';
+import 'package:food_storage_organizer/network/signaling/signaling_message.dart';
 import 'package:food_storage_organizer/network/signaling/signed_text.dart';
 
 import '../../support/fakes.dart';
@@ -50,6 +51,7 @@ void main() {
   }) async {
     final body = {
       'type': 'ready',
+      'manual': false,
       'from': peerId,
       'to': ownId,
       'nonceFrom': decode(peerHello)['nonce'],
@@ -82,6 +84,126 @@ void main() {
     expect(readyA.result, isNull);
     expect((await a.receive(readyB.send.single)).result, isA<Trusted>());
     expect((await b.receive(readyA.send.single)).result, isA<Trusted>());
+  });
+
+  group('after both sides are trusted', () {
+    const messages = <SignalingMessage>[
+      Offer('sdp'),
+      Answer('sdp'),
+      Candidate('address', mid: '0', line: 0),
+      Done(),
+      Bye(ByeReason.user),
+      Bye(ByeReason.paused),
+    ];
+
+    /// Two devices that trust each other.
+    Future<(Handshake, Handshake)> trusted() async {
+      final a = handshake(own);
+      final b = handshake(peer);
+      final readyA = await a.receive(b.hello());
+      final readyB = await b.receive(a.hello());
+      await a.receive(readyB.send.single);
+      await b.receive(readyA.send.single);
+      return (a, b);
+    }
+
+    test('messages arrive in both directions', () async {
+      final (a, b) = await trusted();
+      for (final message in messages) {
+        for (final (from, to) in [(a, b), (b, a)]) {
+          final step = await to.receive(await from.sign(message));
+          expect(step.result, isNull);
+          expect(step.message!.type, message.type);
+          expect(step.message!.data, message.data);
+        }
+      }
+    });
+
+    for (final message in messages) {
+      test(
+        'a changed ${message.type} ${message.data['reason'] ?? ''} is rejected',
+        () async {
+          final (a, b) = await trusted();
+          final json = decode(await a.sign(message));
+          json['body'] = (json['body'] as String).replaceFirst(
+            '"type"',
+            '"extra":1,"type"',
+          );
+          final step = await b.receive(encode(json));
+          expect(step.message, isNull);
+          expect(step.result, rejected(RejectReason.signature));
+        },
+      );
+
+      test(
+        'a repeated or skipped ${message.type} ${message.data['reason'] ?? ''} is rejected',
+        () async {
+          var (a, b) = await trusted();
+          final payload = await a.sign(message);
+          expect((await b.receive(payload)).message, isNotNull);
+          expect(
+            (await b.receive(payload)).result,
+            rejected(RejectReason.signature),
+          );
+
+          (a, b) = await trusted();
+          await a.sign(message);
+          final step = await b.receive(await a.sign(message));
+          expect(step.message, isNull);
+          expect(step.result, rejected(RejectReason.signature));
+        },
+      );
+    }
+
+    test('unknown or malformed content is no rejection', () {
+      for (final json in <Map<String, Object?>>[
+        {'type': 'pair_request'},
+        {'type': 'bye', 'reason': 'other'},
+        {'type': 'offer'},
+        {'type': 'offer', 'sdp': 1},
+        {'type': 'answer', 'sdp': ''},
+        {'type': 'candidate', 'candidate': 'x', 'mid': null, 'line': 0},
+        {'type': 'candidate', 'candidate': 'x', 'mid': '0', 'line': -1},
+        {},
+      ]) {
+        expect(SignalingMessage.tryParse(json), isNull, reason: '$json');
+      }
+    });
+
+    test('nothing is signed for a peer that is not trusted', () {
+      expect(() => handshake(own).sign(const Done()), throwsStateError);
+    });
+  });
+
+  test('ready without a valid "manual" is malformed, not rejected', () async {
+    for (final value in [null, 'true', 1]) {
+      final (a, helloA, helloB) = await afterHello();
+      final result = await receiveSigned(
+        a,
+        helloA,
+        helloB,
+        change: {'manual': value},
+      );
+      expect(result, isA<Unfinished>());
+    }
+  });
+
+  test('ready tells whether the user asked for the connection', () async {
+    for (final isManual in [true, false]) {
+      final a = Handshake(
+        identity: own,
+        issuers: keys.issuers,
+        checkDevice: (_) => DeviceCheck.accepted,
+        isManual: (deviceId) => isManual && deviceId == peerId,
+      );
+      final b = handshake(peer);
+      final readyA = await a.receive(b.hello());
+      final readyB = await b.receive(a.hello());
+      final resultB = (await b.receive(readyA.send.single)).result;
+      expect((resultB as Trusted).isManual, isManual);
+      final resultA = (await a.receive(readyB.send.single)).result;
+      expect((resultA as Trusted).isManual, isFalse);
+    }
   });
 
   test('a foreign device is rejected on both sides', () async {

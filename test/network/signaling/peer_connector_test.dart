@@ -6,11 +6,9 @@ import 'package:food_storage_organizer/network/signaling/connection.dart';
 import 'package:food_storage_organizer/network/signaling/handshake.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
 import 'package:food_storage_organizer/network/signaling/peer_connector.dart';
+import 'package:food_storage_organizer/network/signaling/signaling_message.dart';
 
 import '../../support/fakes.dart';
-
-/// Smaller than [ownId], so that device has to connect first.
-const smallerId = '0a0a0000-0000-4000-8000-000000000004';
 
 /// testWidgets is used for its simulated time.
 void main() {
@@ -27,6 +25,9 @@ void main() {
   Future<void> stop(WidgetTester tester) async {
     h.controller.dispose();
     await tester.pump();
+    // Time to say goodbye.
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(h.network.openConnections, 0);
   }
 
   /// Lets pending futures run without passing time.
@@ -48,6 +49,14 @@ void main() {
     final verification = net().verifications.last;
     verification.checkDevice(deviceId);
     return verification;
+  }
+
+  /// Passes time on an open connection to a peer that is alive.
+  Future<void> stayConnected(WidgetTester tester, Duration time) async {
+    for (var i = 0; i < time.inSeconds; i += 5) {
+      net().receive({'type': 'ping'});
+      await tester.pump(const Duration(seconds: 5));
+    }
   }
 
   LinkState link([String deviceId = peerId]) => h.controller.linkOf(deviceId);
@@ -164,8 +173,9 @@ void main() {
     await outgoing(tester, const Trusted());
     expect(link(), isA<LinkTrusted>());
     expect(h.controller.hasUnreachablePeer, isFalse);
+    net().open();
     final count = net().dials.length;
-    await tester.pump(const Duration(minutes: 2));
+    await stayConnected(tester, const Duration(minutes: 2));
     expect(net().dials, hasLength(count));
 
     // A new appearance starts with a clean slate.
@@ -212,7 +222,12 @@ void main() {
     incoming(smallerId).complete(const Trusted());
     await settle(tester);
     expect(link(smallerId), isA<LinkTrusted>());
-    await tester.pump(const Duration(seconds: 30));
+    // The device with the smaller id sends the offer.
+    expect(net().connections, isEmpty);
+    net().verifications.last.channel.receive(const Offer('peer offer'));
+    await settle(tester);
+    net().open();
+    await stayConnected(tester, const Duration(seconds: 30));
     expect(net().dials, isEmpty);
     await stop(tester);
   });
@@ -264,8 +279,10 @@ void main() {
         theirs.complete(trustedFirst ? other : const Trusted());
         await settle(tester);
         expect(link(), isA<LinkTrusted>(), reason: '$other $trustedFirst');
-        // No retry is left behind.
-        await tester.pump(const Duration(minutes: 1));
+        // No second WebRTC connection and no retry is left behind.
+        expect(net().connections, hasLength(1));
+        net().open();
+        await stayConnected(tester, const Duration(minutes: 1));
         expect(net().dials, hasLength(1));
         await stop(tester);
       }
@@ -356,6 +373,8 @@ void main() {
       portListener: h.port,
       dial: net().dial,
       verify: net().verify,
+      createRtc: net().createRtc,
+      hasLocalNetwork: () async => true,
       trigger: (_, start) => connect = start,
     );
     controller.resume();

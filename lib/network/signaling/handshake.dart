@@ -7,6 +7,7 @@ import 'package:cryptography/cryptography.dart';
 import '../discovery/service_txt.dart';
 import 'handshake_result.dart';
 import 'membership.dart';
+import 'signaling_message.dart';
 import 'signed_text.dart';
 
 /// Whether the device named in a certificate may take part.
@@ -25,19 +26,26 @@ enum DeviceCheck {
 
 /// Messages to send, and the outcome once it is known.
 class HandshakeStep {
-  const HandshakeStep({this.send = const [], this.result});
+  const HandshakeStep({this.send = const [], this.result, this.message});
 
   final List<Uint8List> send;
+
+  /// Set once the peer is trusted, and again if the connection has to end.
   final HandshakeResult? result;
+
+  /// A verified message received after the peer was trusted.
+  final SignalingMessage? message;
 }
 
 /// Mutual check of two devices (S-21, S-28). Works the same on both sides and
-/// knows neither sockets nor time.
+/// knows neither sockets nor time. Afterwards it signs and verifies the
+/// messages that set up WebRTC.
 class Handshake {
   Handshake({
     required this.identity,
     required this.issuers,
     required this.checkDevice,
+    this.isManual = _never,
     this.version = protocolVersion,
     Random? random,
   }) : _ownNonce = _createNonce(random ?? Random.secure());
@@ -47,6 +55,9 @@ class Handshake {
   /// Public keys of the accepted issuers by device id.
   final Map<String, SimplePublicKey> issuers;
   final DeviceCheck Function(String deviceId) checkDevice;
+
+  /// Whether the own user asked for the connection to this device (S-47).
+  final bool Function(String deviceId) isManual;
   final int version;
 
   final String _ownNonce;
@@ -54,6 +65,7 @@ class Handshake {
   Membership? _peer;
   int _sent = 0;
   int _received = 0;
+  bool _isTrusted = false;
   bool _isDone = false;
 
   static const _nonceLength = 32;
@@ -65,6 +77,8 @@ class Handshake {
   static const _errorRejected = 'rejected';
   static const _errorVersion = 'version';
   static const _errorProtocol = 'protocol';
+
+  static bool _never(String deviceId) => false;
 
   static String _createNonce(Random random) => base64Encode(
     List<int>.generate(_nonceLength, (_) => random.nextInt(256)),
@@ -79,12 +93,21 @@ class Handshake {
   });
 
   /// Handles one received message. Must not be called again before the
-  /// returned future completes. Messages after the result are ignored.
+  /// returned future completes. Messages after a failure are ignored.
   Future<HandshakeStep> receive(Uint8List payload) async {
     if (_isDone) return const HandshakeStep();
     final step = await _handle(payload);
-    if (step.result != null) _isDone = true;
+    if (step.result case final result?) {
+      result is Trusted ? _isTrusted = true : _isDone = true;
+    }
     return step;
+  }
+
+  /// Signs [message] for the peer. Calls must not overlap, because the
+  /// messages are numbered. Requires a trusted peer.
+  Future<Uint8List> sign(SignalingMessage message) {
+    if (!_isTrusted) throw StateError('The peer is not trusted');
+    return _signed(message.type, message.data);
   }
 
   Future<HandshakeStep> _handle(Uint8List payload) async {
@@ -142,7 +165,11 @@ class Handshake {
 
     _peer = peer;
     _peerNonce = nonce;
-    return HandshakeStep(send: [await _signed('ready')]);
+    return HandshakeStep(
+      send: [
+        await _signed('ready', {'manual': isManual(peer.deviceId)}),
+      ],
+    );
   }
 
   Future<HandshakeStep> _onSigned(
@@ -166,8 +193,16 @@ class Handshake {
         body['nr'] != ++_received) {
       return _reject(_errorSignature, RejectReason.signature);
     }
-    if (body['type'] != 'ready') return _protocolError();
-    return const HandshakeStep(result: Trusted());
+    if (!_isTrusted) {
+      return switch (body) {
+        {'type': 'ready', 'manual': final bool isManual} => HandshakeStep(
+          result: Trusted(isManual: isManual),
+        ),
+        _ => _protocolError(),
+      };
+    }
+    final content = SignalingMessage.tryParse(body);
+    return content == null ? _protocolError() : HandshakeStep(message: content);
   }
 
   HandshakeStep _onError(Object? reason) => HandshakeStep(
@@ -181,10 +216,14 @@ class Handshake {
     },
   );
 
-  Future<Uint8List> _signed(String type) async {
+  Future<Uint8List> _signed(
+    String type, [
+    Map<String, Object?> data = const {},
+  ]) async {
     final signed = await SignedText.sign(
       SigningPurpose.message,
       jsonEncode({
+        ...data,
         'type': type,
         'from': identity.deviceId,
         'to': _peer!.deviceId,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:food_storage_organizer/network/discovery/discovery_controller.dart';
@@ -8,11 +9,17 @@ import 'package:food_storage_organizer/network/discovery/service_txt.dart';
 import 'package:food_storage_organizer/network/signaling/connection.dart';
 import 'package:food_storage_organizer/network/signaling/handshake.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
+import 'package:food_storage_organizer/network/signaling/signaling_channel.dart';
+import 'package:food_storage_organizer/network/signaling/signaling_message.dart';
 import 'package:food_storage_organizer/network/signaling/tcp_listener.dart';
 import 'package:food_storage_organizer/network/signaling/verification.dart';
+import 'package:food_storage_organizer/network/transport/rtc_connection.dart';
 
 const ownId = '11111111-0000-4000-8000-000000000001';
 const peerId = '3f2a0000-0000-4000-8000-000000000002';
+
+/// Smaller than [ownId], so that device has to connect first.
+const smallerId = '0a0a0000-0000-4000-8000-000000000004';
 final household = householdHashOf('household');
 
 ServiceTxt txt({
@@ -144,6 +151,94 @@ class FakeDial implements PendingConnection {
   }
 }
 
+/// Signaling channel whose messages the test sends and reads.
+class FakeChannel implements SignalingChannel {
+  final List<SignalingMessage> sent = [];
+  bool isFinished = false;
+  bool isAborted = false;
+  void Function(SignalingMessage message)? _onMessage;
+  void Function(HandshakeResult reason)? _onClosed;
+
+  bool get isClosed => isFinished || isAborted;
+
+  @override
+  String get remoteAddress => '192.168.1.99';
+
+  @override
+  void listen({
+    required void Function(SignalingMessage message) onMessage,
+    required void Function(HandshakeResult reason) onClosed,
+  }) {
+    _onMessage = onMessage;
+    _onClosed = onClosed;
+  }
+
+  void receive(SignalingMessage message) => _onMessage!(message);
+
+  void closeByPeer([HandshakeResult reason = const Unfinished('x')]) =>
+      _onClosed!(reason);
+
+  @override
+  void send(SignalingMessage message) {
+    if (!isClosed) sent.add(message);
+  }
+
+  @override
+  Future<void> finish() async => isFinished = true;
+
+  @override
+  void abort() => isAborted = true;
+}
+
+/// WebRTC connection whose events the test triggers.
+class FakeRtc implements RtcConnection {
+  FakeRtc(this.events);
+
+  final RtcEvents events;
+  final List<String> calls = [];
+  final List<Uint8List> sent = [];
+  bool isClosed = false;
+  Object? sendError;
+
+  /// Holds back creating descriptions.
+  Completer<void>? gate;
+
+  @override
+  Future<String> createOffer() async {
+    calls.add('createOffer');
+    await gate?.future;
+    return 'own offer';
+  }
+
+  @override
+  Future<String> acceptOffer(String sdp) async {
+    calls.add('acceptOffer $sdp');
+    await gate?.future;
+    return 'own answer';
+  }
+
+  @override
+  Future<void> acceptAnswer(String sdp) async {
+    calls.add('acceptAnswer $sdp');
+    await gate?.future;
+  }
+
+  @override
+  Future<void> addCandidate(Candidate candidate) async {
+    calls.add('addCandidate ${candidate.candidate}');
+    if (candidate.candidate == 'bad') throw Exception('bad candidate');
+  }
+
+  @override
+  Future<void> send(Uint8List bytes) async {
+    if (sendError case final error?) throw error;
+    sent.add(bytes);
+  }
+
+  @override
+  Future<void> close() async => isClosed = true;
+}
+
 class FakeVerification implements Verification {
   FakeVerification(this.connection, this.checkDevice);
 
@@ -151,6 +246,9 @@ class FakeVerification implements Verification {
   final DeviceCheck Function(String deviceId) checkDevice;
   final Completer<HandshakeResult> _completer = Completer();
   bool isCancelled = false;
+
+  @override
+  final FakeChannel channel = FakeChannel();
 
   void complete(HandshakeResult result) => _completer.complete(result);
 
@@ -169,6 +267,22 @@ class FakeVerification implements Verification {
 class FakeNetwork {
   final List<FakeDial> dials = [];
   final List<FakeVerification> verifications = [];
+  final List<FakeRtc> connections = [];
+
+  int get openConnections => connections.where((c) => !c.isClosed).length;
+
+  /// Opens the data channel of the latest connection.
+  void open() => connections.last.events.onOpen();
+
+  /// Delivers a message as if the other side had sent it.
+  void receive(Object? message) =>
+      connections.last.events.onMessage(utf8.encode(jsonEncode(message)));
+
+  Future<RtcConnection> createRtc(RtcEvents events) async {
+    final connection = FakeRtc(events);
+    connections.add(connection);
+    return connection;
+  }
 
   /// Lets every attempt fail at once.
   bool refuseAll = false;
@@ -183,6 +297,7 @@ class FakeNetwork {
   Verification verify(
     ByteConnection connection,
     DeviceCheck Function(String deviceId) checkDevice,
+    bool Function(String deviceId) isManual,
   ) {
     final verification = FakeVerification(connection, checkDevice);
     verifications.add(verification);
@@ -195,6 +310,7 @@ class Harness {
   final service = FakeDiscoveryService();
   final port = FakePortListener();
   DateTime now = DateTime(2026, 12, 25, 17, 42);
+  bool hasNetwork = true;
 
   late final controller = DiscoveryController(
     own: ownTxt,
@@ -202,6 +318,8 @@ class Harness {
     portListener: port,
     dial: network.dial,
     verify: network.verify,
+    createRtc: network.createRtc,
+    hasLocalNetwork: () async => hasNetwork,
     now: () => now,
   );
 }

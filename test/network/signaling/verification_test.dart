@@ -6,6 +6,7 @@ import 'package:food_storage_organizer/network/signaling/connection.dart';
 import 'package:food_storage_organizer/network/signaling/framing.dart';
 import 'package:food_storage_organizer/network/signaling/handshake.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
+import 'package:food_storage_organizer/network/signaling/signaling_message.dart';
 import 'package:food_storage_organizer/network/signaling/tcp_listener.dart';
 import 'package:food_storage_organizer/network/signaling/verification.dart';
 
@@ -98,6 +99,52 @@ void main() {
       final (incoming, outgoing) = await connect(foreign: false);
       expect(incoming, isA<Trusted>());
       expect(outgoing, isA<Trusted>());
+    });
+
+    test('the connection stays open for further messages', () async {
+      final incoming = Completer<HandshakeVerification>();
+      final server = await handshake(ownId);
+      final listener = TcpPortListener();
+      final port = await listener.open(
+        onConnection: (connection) =>
+            incoming.complete(HandshakeVerification(connection, server)),
+        onNotice: (_) {},
+      );
+      addTearDown(listener.close);
+      final a = HandshakeVerification(
+        await dialSocket('127.0.0.1', port).connection,
+        await handshake(peerId),
+      );
+      final b = await incoming.future;
+      expect(await a.result, isA<Trusted>());
+      expect(await b.result, isA<Trusted>());
+
+      // Sent without waiting, the first ones before anybody listens.
+      final sdp = 'x' * 100000;
+      a.channel
+        ..send(Offer(sdp))
+        ..send(const Candidate('1', mid: '0', line: 0));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final received = <SignalingMessage>[];
+      final closed = Completer<HandshakeResult>();
+      b.channel.listen(onMessage: received.add, onClosed: closed.complete);
+      a.channel
+        ..send(const Candidate('2', mid: '0', line: 0))
+        ..send(const Done());
+      // Still delivers what was sent before.
+      await a.channel.finish();
+      expect(await closed.future, isA<Unfinished>());
+      expect(received.map((m) => m.type), [
+        'offer',
+        'candidate',
+        'candidate',
+        'done',
+      ]);
+      expect((received.first as Offer).sdp, sdp);
+      expect(received.whereType<Candidate>().map((c) => c.candidate), [
+        '1',
+        '2',
+      ]);
     });
 
     test('rejected', () async {

@@ -2,22 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../signaling/connect_policy.dart';
 import '../signaling/connection.dart';
 import '../signaling/peer_connector.dart';
+import '../signaling/signaling_channel.dart';
+import '../signaling/signaling_message.dart';
 import '../signaling/tcp_listener.dart';
 import '../signaling/verification.dart';
+import '../transport/rtc_connection.dart';
+import '../transport/sync_transport.dart';
+import '../transport/test_messages.dart';
+import '../transport/webrtc_transport.dart';
 import 'discovery_service.dart';
 import 'event_log.dart';
+import 'local_network.dart';
 import 'peer.dart';
 import 'peer_registry.dart';
 import 'service_txt.dart';
-
-/// Decides when a peer that came online is contacted, by calling [connect] now
-/// or later (O-4).
-typedef ConnectTrigger = void Function(Peer peer, void Function() connect);
-
-/// Contacts every peer as soon as it is online.
-void connectWhenOnline(Peer peer, void Function() connect) => connect();
 
 enum SearchState { stopped, starting, running, failed }
 
@@ -32,7 +33,9 @@ class DiscoveryController extends ChangeNotifier {
     required this._portListener,
     required Dial dial,
     required Verify verify,
-    this._trigger = connectWhenOnline,
+    required CreateRtcConnection createRtc,
+    required this._hasLocalNetwork,
+    ConnectTrigger? trigger,
     DateTime Function() now = DateTime.now,
   }) : _log = EventLog(now: now),
        _registry = PeerRegistry(
@@ -40,29 +43,63 @@ class DiscoveryController extends ChangeNotifier {
          householdHash: own.householdHash,
          now: now,
        ) {
+    _trigger = trigger ?? _policy.trigger;
+    _transport = WebRtcTransport(
+      ownDeviceId: own.deviceId,
+      createRtc: createRtc,
+      events: TransportEvents(
+        onOpened: _onOpened,
+        onSetupFailed: _onSetupFailed,
+        onEnded: _onEnded,
+        onRejected: (deviceId, reason) => _connector.reject(deviceId, reason),
+      ),
+      log: _logAndNotify,
+      now: now,
+    );
+    _transportChanges = _transport.peers.listen((_) => _notify());
+    _testMessages = TestMessages(
+      transport: _transport,
+      log: (deviceId, message) =>
+          _logAndNotify('${_labelOf(deviceId)}: $message'),
+      onChanged: _notify,
+    );
     _connector = PeerConnector(
       ownDeviceId: own.deviceId,
       dial: dial,
       verify: verify,
+      isBusy: _transport.isBusy,
+      onTrusted: _onTrusted,
       resolveAgain: _resolveAgain,
       log: _logAndNotify,
-      onChanged: notifyListeners,
+      onChanged: _notify,
     );
   }
 
   /// Time the search has to find the own service (S-15).
   static const ownServiceTimeout = Duration(seconds: 5);
 
+  /// Time between two looks at the network interfaces.
+  static const networkCheckInterval = Duration(seconds: 3);
+
   final ServiceTxt own;
   final DiscoveryService _service;
   final PortListener _portListener;
+  final HasLocalNetwork _hasLocalNetwork;
   final PeerRegistry _registry;
   final EventLog _log;
-  final ConnectTrigger _trigger;
+  final ConnectPolicy _policy = ConnectPolicy();
+  late final ConnectTrigger _trigger;
   late final PeerConnector _connector;
+  late final WebRtcTransport _transport;
+  late final StreamSubscription<PeerState> _transportChanges;
+  late final TestMessages _testMessages;
 
   /// Peers that are online and were passed to [_trigger].
   final Set<String> _triggered = {};
+
+  /// Online peers that said they are paused. They count as new once the search
+  /// reports them again (S-53).
+  final Set<String> _paused = {};
 
   Future<void> _queue = Future.value();
   bool _isActive = false;
@@ -73,13 +110,21 @@ class DiscoveryController extends ChangeNotifier {
   int _session = 0;
 
   Timer? _ownServiceTimer;
+  Timer? _networkTimer;
   SearchState _searchState = SearchState.stopped;
   int? _port;
   bool _isNetworkUnavailable = false;
+  bool _isWithoutNetwork = false;
 
   SearchState get searchState => _searchState;
   int? get port => _port;
+
+  /// Whether the search does not even find this device, most likely because
+  /// access to the local network was denied (S-15).
   bool get isNetworkUnavailable => _isNetworkUnavailable;
+
+  /// Whether this device is not connected to any local network.
+  bool get isWithoutNetwork => _isWithoutNetwork;
   List<Peer> get peers => _registry.peers;
   List<LogEntry> get logEntries => _log.entries;
   String get logText => _log.toText();
@@ -88,7 +133,79 @@ class DiscoveryController extends ChangeNotifier {
   /// Whether a visible peer could not be reached three times in a row.
   bool get hasUnreachablePeer => _connector.hasUnreachable;
 
-  void retryUnreachable() => _connector.retryUnreachable();
+  void retryUnreachable() =>
+      _connector.retryUnreachable(isUnlimited: _isAutomatic);
+
+  bool get _isAutomatic => _policy.mode == ConnectMode.automatic;
+
+  ConnectMode get connectMode => _policy.mode;
+
+  /// Changes when this device connects on its own (S-36). Existing connections
+  /// stay.
+  set connectMode(ConnectMode mode) {
+    if (mode == _policy.mode) return;
+    final blocked = {
+      for (final peer in _registry.peers)
+        if (_policy.isBlocked(peer.deviceId)) peer.deviceId,
+    };
+    _policy.mode = mode;
+    _log.add('Verbindung: ${mode.label}');
+    if (_isAutomatic) {
+      for (final peer in _registry.peers) {
+        if (peer.status != PeerStatus.online ||
+            _paused.contains(peer.deviceId)) {
+          continue;
+        }
+        if (blocked.contains(peer.deviceId)) {
+          // The user lifts "Trennen" (S-38). The other side would refuse a
+          // connection that counts as automatic (S-47).
+          _connector.connectNow(peer.deviceId, isUnlimited: true);
+        } else {
+          _triggerConnect(peer);
+        }
+      }
+    } else {
+      _connector.cancelAutomatic();
+    }
+    _notify();
+  }
+
+  /// Current connection to a device, or how the last one ended. Null if there
+  /// was none since the device appeared.
+  PeerState? connectionOf(String deviceId) => _transport.stateOf(deviceId);
+
+  /// Whether a connection is being set up or the user is waiting for one.
+  bool isConnecting(String deviceId) =>
+      _transport.stateOf(deviceId) is PeerConnecting ||
+      _connector.isConnectingForUser(deviceId);
+
+  TestRecord? testRecordOf(String deviceId) => _testMessages.recordOf(deviceId);
+
+  Future<void> sendTestText(String deviceId, String text) =>
+      _testMessages.sendText(deviceId, text);
+
+  Future<void> sendLargeTest(String deviceId) =>
+      _testMessages.sendLarge(deviceId);
+
+  /// Connects because the user wants it (S-37).
+  void connect(String deviceId) {
+    if (_transport.isConnected(deviceId)) return;
+    _policy.unblock(deviceId);
+    _paused.remove(deviceId);
+    _log.add('${_labelOf(deviceId)}: Verbinden gewählt');
+    _connector.connectNow(deviceId, isUnlimited: _isAutomatic);
+    _notify();
+  }
+
+  /// Disconnects because the user wants it. Neither side connects again on its
+  /// own (S-38).
+  void disconnect(String deviceId) {
+    _policy.block(deviceId);
+    _log.add('${_labelOf(deviceId)}: Trennen gewählt');
+    _connector.cancel(deviceId);
+    _transport.disconnect(deviceId);
+    _notify();
+  }
 
   /// Starts everything. Does nothing if already active.
   void resume() {
@@ -96,9 +213,15 @@ class DiscoveryController extends ChangeNotifier {
     _isActive = true;
     final session = ++_session;
     _connector.start();
+    unawaited(_transport.start());
     _searchState = SearchState.starting;
     _log.add('Suche wird gestartet');
     _enqueue(() => _open(session));
+    unawaited(_checkNetwork(session));
+    _networkTimer = Timer.periodic(
+      networkCheckInterval,
+      (_) => unawaited(_checkNetwork(session)),
+    );
     notifyListeners();
   }
 
@@ -108,20 +231,28 @@ class DiscoveryController extends ChangeNotifier {
     _isActive = false;
     _session++;
     _connector.stop();
+    // Says goodbye before the announcement ends. Waits for no answer (S-34).
+    final stopping = _transport.stop();
     _triggered.clear();
+    _paused.clear();
     _ownServiceTimer?.cancel();
     _ownServiceTimer = null;
+    _networkTimer?.cancel();
+    _networkTimer = null;
     _isNetworkUnavailable = false;
+    _isWithoutNetwork = false;
     _searchState = SearchState.stopped;
     _port = null;
     _registry.markAllOffline();
     _log.add('Suche beendet');
     _enqueue(_close);
+    _enqueue(() => stopping);
     notifyListeners();
   }
 
   void removeOfflinePeers() {
-    _registry.removeOffline();
+    // A connected device stays, even if the search lost it (S-46).
+    _registry.removeOffline(keep: _transport.isBusy);
     notifyListeners();
   }
 
@@ -129,6 +260,9 @@ class DiscoveryController extends ChangeNotifier {
   void dispose() {
     pause();
     _isDisposed = true;
+    unawaited(_transportChanges.cancel());
+    _testMessages.dispose();
+    unawaited(_transport.dispose());
     super.dispose();
   }
 
@@ -214,15 +348,81 @@ class DiscoveryController extends ChangeNotifier {
     for (final peer in _registry.peers) {
       if (peer.status == PeerStatus.offline || !peer.isCompatible) {
         _triggered.remove(peer.deviceId);
+        _paused.remove(peer.deviceId);
         _connector.peerGone(peer.deviceId);
         continue;
       }
       _connector.peerVisible(peer);
       if (peer.status == PeerStatus.online && _triggered.add(peer.deviceId)) {
-        _trigger(peer, () => _connector.request(peer.deviceId));
+        // Appeared anew, which also lifts "Trennen" (S-38).
+        _policy.unblock(peer.deviceId);
+        _transport.clearResult(peer.deviceId);
+        _triggerConnect(peer);
       }
     }
   }
+
+  void _triggerConnect(Peer peer, {bool afterLoss = false}) => _trigger(
+    peer,
+    () => _connector.request(peer.deviceId, afterLoss: afterLoss),
+  );
+
+  /// Takes over a checked connection. After "Trennen", only one that the user
+  /// of the other device asked for is accepted (S-47).
+  void _onTrusted(
+    Peer peer,
+    SignalingChannel channel, {
+    required bool isOutgoing,
+    required bool isManual,
+  }) {
+    if (_policy.isBlocked(peer.deviceId)) {
+      if (!isManual) {
+        channel.send(const Bye(ByeReason.user));
+        unawaited(channel.finish());
+        _logAndNotify('${peer.label}: abgelehnt, Verbindung wurde getrennt');
+        return;
+      }
+      _policy.unblock(peer.deviceId);
+    }
+    _transport.attach(
+      peer.deviceId,
+      channel,
+      label: peer.label,
+      isOutgoing: isOutgoing,
+    );
+  }
+
+  void _onSetupFailed(String deviceId) {
+    _connector.setupFailed(deviceId);
+    // The attempt may have replaced a connection this device did not miss yet.
+    final peer = _registry.peerOf(deviceId);
+    if (peer?.status == PeerStatus.online && !_paused.contains(deviceId)) {
+      _triggerConnect(peer!, afterLoss: true);
+    }
+  }
+
+  void _onOpened(String deviceId) {
+    // One of the two sides wanted it.
+    _policy.unblock(deviceId);
+    _paused.remove(deviceId);
+    _connector.connected(deviceId);
+  }
+
+  /// A connection ended that this device did not end.
+  void _onEnded(String deviceId, DisconnectReason reason) {
+    _connector.cancel(deviceId);
+    if (reason == DisconnectReason.peer) _policy.block(deviceId);
+    final peer = _registry.peerOf(deviceId);
+    if (peer == null || peer.status != PeerStatus.online) return;
+    if (reason == DisconnectReason.paused) {
+      _paused.add(deviceId);
+    } else {
+      _triggerConnect(peer, afterLoss: true);
+    }
+  }
+
+  String _labelOf(String deviceId) =>
+      _registry.peerOf(deviceId)?.label ?? 'Unbekanntes Gerät';
 
   void _resolveAgain(String deviceId) {
     for (final name in _registry.serviceNamesOf(deviceId)) {
@@ -242,6 +442,7 @@ class DiscoveryController extends ChangeNotifier {
       _log.add('${event.name}: Zusatzdaten fehlen oder sind ungültig');
       return;
     }
+    if (_paused.remove(txt.deviceId)) _triggered.remove(txt.deviceId);
     final before = _registry.peerOf(txt.deviceId);
     final sighting = _registry.serviceSeen(
       serviceName: event.name,
@@ -271,6 +472,21 @@ class DiscoveryController extends ChangeNotifier {
     });
   }
 
+  Future<void> _checkNetwork(int session) async {
+    final bool isWithoutNetwork;
+    try {
+      isWithoutNetwork = !await _hasLocalNetwork();
+    } catch (_) {
+      // Unknown. Better no message than a wrong one.
+      return;
+    }
+    if (session != _session || isWithoutNetwork == _isWithoutNetwork) return;
+    _isWithoutNetwork = isWithoutNetwork;
+    _logAndNotify(
+      isWithoutNetwork ? 'Kein lokales Netz' : 'Lokales Netz wieder da',
+    );
+  }
+
   /// Without the own service for [ownServiceTimeout], the local network counts
   /// as unavailable (S-15). The state recovers once the service shows up.
   void _watchOwnService() {
@@ -289,6 +505,10 @@ class DiscoveryController extends ChangeNotifier {
         'gefunden, lokales Netz nicht verfügbar',
       );
     });
+  }
+
+  void _notify() {
+    if (!_isDisposed) notifyListeners();
   }
 
   void _logAndNotify(String message) {

@@ -6,9 +6,10 @@ import '../discovery/peer.dart';
 import 'connection.dart';
 import 'handshake.dart';
 import 'handshake_result.dart';
+import 'signaling_channel.dart';
 import 'verification.dart';
 
-/// Result of the connections to a visible peer (B-74).
+/// Result of checking a visible peer (B-74).
 sealed class LinkState {
   const LinkState();
 }
@@ -31,7 +32,7 @@ class LinkIncompatible extends LinkState {
   const LinkIncompatible();
 }
 
-/// Failed three times in a row. Attempts go on.
+/// Failed three times in a row. Attempts may go on.
 class LinkUnreachable extends LinkState {
   const LinkUnreachable();
 }
@@ -43,7 +44,18 @@ class _Link {
 
   Peer peer;
   LinkState state = const LinkUnchecked();
+
+  /// Whether a connection is wanted and not there yet.
   bool isRequested = false;
+
+  /// Whether the user asked for it.
+  bool isRequestedByUser = false;
+
+  /// Rounds that may still fail. Null means no limit.
+  int? roundsLeft;
+
+  /// Whether the peer has the first move (S-24).
+  bool isPeerFirst = false;
   bool isDialing = false;
 
   /// Failures in a row.
@@ -56,28 +68,44 @@ class _Link {
   /// Stops the outgoing connection of the moment.
   void Function()? cancelDial;
 
-  /// Trusted, rejected and incompatible peers are not contacted again.
-  bool get isSettled => switch (state) {
-    LinkTrusted() || LinkRejected() || LinkIncompatible() => true,
-    LinkUnchecked() || LinkUnreachable() => false,
+  /// Rejected and incompatible peers are not contacted again (S-29).
+  bool get isExcluded => switch (state) {
+    LinkRejected() || LinkIncompatible() => true,
+    LinkUnchecked() || LinkTrusted() || LinkUnreachable() => false,
   };
 
-  void dispose() {
+  void stopWaiting() {
     timer?.cancel();
     timer = null;
+  }
+
+  void drop() {
+    isRequested = false;
+    isRequestedByUser = false;
+    roundsLeft = null;
+    stopWaiting();
+  }
+
+  void dispose() {
+    drop();
     cancelDial?.call();
     cancelDial = null;
   }
 }
 
-/// Builds connections to visible peers and accepts theirs (S-24 to S-35).
+/// Builds checked connections to visible peers and accepts theirs (S-24 to
+/// S-35). Trusted connections are handed on; their fate is reported back with
+/// [connected] and [setupFailed].
 ///
-/// It does not decide when to connect: someone else calls [request].
+/// It does not decide when to connect: someone else calls [request] or
+/// [connectNow].
 class PeerConnector {
   PeerConnector({
     required this.ownDeviceId,
     required this._dial,
     required this._verify,
+    required this._isBusy,
+    required this._onTrusted,
     required this._resolveAgain,
     required this._log,
     required this._onChanged,
@@ -91,12 +119,25 @@ class PeerConnector {
   static const maxRetryDelay = Duration(seconds: 30);
   static const failuresUntilUnreachable = 3;
 
+  /// Rounds after the user asked for a connection in button mode (S-37).
+  static const roundsForUser = 3;
+
   /// Incoming connections that may be unverified at once (S-35).
   static const maxUnverified = 8;
 
   final String ownDeviceId;
   final Dial _dial;
   final Verify _verify;
+
+  /// Whether a trusted connection to the device is being set up or in use.
+  final bool Function(String deviceId) _isBusy;
+  final void Function(
+    Peer peer,
+    SignalingChannel channel, {
+    required bool isOutgoing,
+    required bool isManual,
+  })
+  _onTrusted;
   final void Function(String deviceId) _resolveAgain;
   final void Function(String message) _log;
   final void Function() _onChanged;
@@ -108,12 +149,16 @@ class PeerConnector {
   LinkState stateOf(String deviceId) =>
       _links[deviceId]?.state ?? const LinkUnchecked();
 
+  /// Whether attempts the user asked for are under way.
+  bool isConnectingForUser(String deviceId) =>
+      _links[deviceId]?.isRequestedByUser ?? false;
+
   bool get hasUnreachable =>
       _links.values.any((link) => link.state is LinkUnreachable);
 
   void start() => _isActive = true;
 
-  /// Ends all connections, waiting times and retries (S-34).
+  /// Ends all checks, attempts and waiting times (S-34).
   void stop() {
     _isActive = false;
     final links = _links.values.toList();
@@ -137,31 +182,103 @@ class PeerConnector {
   /// Forgets a peer that is no longer visible, including its result.
   void peerGone(String deviceId) => _links.remove(deviceId)?.dispose();
 
-  /// Asks for a checked connection to a visible peer.
-  void request(String deviceId) {
+  /// Asks for a connection that is kept trying without limit. After a lost
+  /// connection, the first attempt waits a moment.
+  void request(String deviceId, {bool afterLoss = false}) {
     final link = _links[deviceId];
-    if (link == null || link.isRequested || link.isSettled) return;
+    if (link == null || link.isExcluded) return;
+    if (link.isRequested) {
+      link.roundsLeft = null;
+      return;
+    }
     link.isRequested = true;
-    if (ownDeviceId.compareTo(deviceId) < 0) {
-      unawaited(_connect(link));
+    link.roundsLeft = null;
+    link.isPeerFirst = ownDeviceId.compareTo(deviceId) > 0;
+    // [setupFailed] continues if need be.
+    if (_isLinkBusy(link)) return;
+    if (link.isPeerFirst) {
+      _waitForPeer(link);
+    } else if (afterLoss) {
+      _scheduleRound(link);
     } else {
-      link.timer = Timer(waitForPeer, () {
-        _log(
-          '${link.peer.label}: keine Verbindung nach '
-          '${waitForPeer.inSeconds} s, eigener Versuch',
-        );
-        unawaited(_connect(link));
-      });
+      unawaited(_connect(link));
     }
   }
 
+  /// Connects at once because the user asked for it (S-37).
+  void connectNow(String deviceId, {required bool isUnlimited}) {
+    final link = _links[deviceId];
+    if (link == null || link.isExcluded) return;
+    link
+      ..stopWaiting()
+      ..isRequested = true
+      ..isRequestedByUser = true
+      ..roundsLeft = isUnlimited ? null : roundsForUser
+      ..isPeerFirst = false
+      ..failures = 0
+      ..backoff = 0;
+    if (link.state is LinkUnreachable) link.state = const LinkUnchecked();
+    _onChanged();
+    unawaited(_connect(link));
+  }
+
   /// Tries all unreachable peers again without waiting.
-  void retryUnreachable() {
+  void retryUnreachable({required bool isUnlimited}) {
     for (final link in _links.values.toList()) {
-      if (link.state is! LinkUnreachable || link.isDialing) continue;
-      link.timer?.cancel();
-      link.backoff = 0;
-      unawaited(_connect(link));
+      if (link.state is LinkUnreachable) {
+        connectNow(link.peer.deviceId, isUnlimited: isUnlimited);
+      }
+    }
+  }
+
+  /// Gives up a wanted connection.
+  void cancel(String deviceId) {
+    final link = _links[deviceId];
+    if (link == null) return;
+    link.dispose();
+    _onChanged();
+  }
+
+  /// Ends the attempts nobody asked for, after switching to button mode. A
+  /// round that has begun may finish.
+  void cancelAutomatic() {
+    for (final link in _links.values) {
+      if (!link.isRequestedByUser) {
+        link.drop();
+      } else {
+        link.roundsLeft ??= roundsForUser;
+      }
+    }
+    _onChanged();
+  }
+
+  /// The handed on connection is in use.
+  void connected(String deviceId) {
+    final link = _links[deviceId];
+    if (link == null) return;
+    link
+      ..drop()
+      ..backoff = 0;
+    _onChanged();
+  }
+
+  /// The handed on connection never came into use (S-33).
+  void setupFailed(String deviceId) {
+    final link = _links[deviceId];
+    if (link == null || !link.isRequested || link.isDialing) return;
+    link.stopWaiting();
+    if (link.isPeerFirst) {
+      _waitForPeer(link);
+    } else {
+      _roundFailed(link);
+    }
+  }
+
+  /// The peer sent an invalid signature later on, or refused this device.
+  void reject(String deviceId, RejectReason reason) {
+    if (_links[deviceId] case final link?) {
+      _log('${link.peer.label}: abgewiesen, ${reason.label}');
+      _exclude(link, LinkRejected(reason));
     }
   }
 
@@ -187,18 +304,20 @@ class PeerConnector {
         LinkRejected() => DeviceCheck.alreadyRejected,
         _ => DeviceCheck.accepted,
       };
-    });
+    }, isConnectingForUser);
     _incoming.add(verification);
     unawaited(
       verification.result.then((result) {
-        // Stopped in the meantime.
-        if (!_incoming.remove(verification)) return;
+        final wasStopped = !_incoming.remove(verification);
         final current = link;
         final from = 'von ${connection.remoteAddress}';
-        if (current == null) {
+        if (current != null && _isCurrent(current) && !wasStopped) {
+          _apply(current, verification, result, from, isOutgoing: false);
+          return;
+        }
+        if (result is Trusted) verification.channel.abort();
+        if (current == null && !wasStopped) {
           _log('Eingehend $from: ${_describe(result)}');
-        } else if (_isCurrent(current)) {
-          _apply(current, result, from);
         }
       }),
     );
@@ -206,36 +325,72 @@ class PeerConnector {
 
   bool _isCurrent(_Link link) => identical(_links[link.peer.deviceId], link);
 
+  bool _isLinkBusy(_Link link) => _isBusy(link.peer.deviceId);
+
+  void _waitForPeer(_Link link) {
+    link.timer = Timer(waitForPeer, () {
+      link.isPeerFirst = false;
+      if (!_isLinkBusy(link)) {
+        _log(
+          '${link.peer.label}: keine Verbindung nach '
+          '${waitForPeer.inSeconds} s, eigener Versuch',
+        );
+      }
+      unawaited(_connect(link));
+    });
+  }
+
   /// One round over all addresses of the peer.
   Future<void> _connect(_Link link) async {
     link.timer = null;
-    if (link.isDialing || link.isSettled || !_isCurrent(link)) return;
+    // While busy, [connected] or [setupFailed] decides what comes next.
+    if (link.isDialing || link.isExcluded || _isLinkBusy(link)) return;
+    if (!_isCurrent(link)) return;
     link.isDialing = true;
-    final result = await _dialAndVerify(link);
+    await _dialAndVerify(link);
     if (!_isCurrent(link)) return;
     link.isDialing = false;
     link.cancelDial = null;
-    if (link.isSettled || result is! Unfinished) return;
-    _scheduleRetry(link);
+    if (link.isExcluded || !link.isRequested || _isLinkBusy(link)) return;
+    _roundFailed(link);
   }
 
-  /// Returns null if an incoming connection settled the matter first.
-  Future<HandshakeResult?> _dialAndVerify(_Link link) async {
+  /// Returns early if an incoming connection settles the matter first.
+  Future<void> _dialAndVerify(_Link link) async {
     final port = link.peer.port;
     final addresses = dialOrder(link.peer.addresses);
     if (port == null || addresses.isEmpty) {
       _log('${link.peer.label}: keine erreichbare Adresse bekannt');
-      return const Unfinished('keine Adresse');
+      return;
     }
+    bool isObsolete() =>
+        !_isCurrent(link) ||
+        !link.isDialing ||
+        link.isExcluded ||
+        _isLinkBusy(link);
+
     for (final address in addresses) {
-      final connection = await _dialOne(link, address, port);
-      if (!_isCurrent(link)) {
-        connection?.abort();
-        return null;
+      var isCancelled = false;
+      final pending = _dial(address, port);
+      link.cancelDial = () {
+        isCancelled = true;
+        pending.cancel();
+      };
+      ByteConnection? connection;
+      try {
+        connection = await pending.connection.timeout(dialTimeout);
+      } catch (error) {
+        pending.cancel();
+        if (_isCurrent(link) && !isCancelled) {
+          _log(
+            '${link.peer.label} zu $address: '
+            '${_describeDialError(error)}',
+          );
+        }
       }
-      if (link.isSettled) {
+      if (isCancelled || isObsolete()) {
         connection?.abort();
-        return null;
+        return;
       }
       if (connection == null) continue;
 
@@ -244,75 +399,94 @@ class PeerConnector {
         (deviceId) => deviceId == link.peer.deviceId
             ? DeviceCheck.accepted
             : DeviceCheck.mismatch,
+        isConnectingForUser,
       );
-      link.cancelDial = verification.cancel;
+      link.cancelDial = () {
+        isCancelled = true;
+        verification.cancel();
+      };
       final result = await verification.result;
-      if (_isCurrent(link)) _apply(link, result, 'zu $address');
-      return result;
-    }
-    return const Unfinished('nicht erreichbar');
-  }
-
-  Future<ByteConnection?> _dialOne(_Link link, String address, int port) async {
-    final pending = _dial(address, port);
-    link.cancelDial = pending.cancel;
-    try {
-      return await pending.connection.timeout(dialTimeout);
-    } catch (error) {
-      pending.cancel();
-      if (_isCurrent(link)) {
-        _log(
-          '${link.peer.label} zu $address: '
-          '${_describeDialError(error)}',
-        );
+      if (isCancelled || !_isCurrent(link)) {
+        if (result is Trusted) verification.channel.abort();
+        return;
       }
-      return null;
+      _apply(link, verification, result, 'zu $address', isOutgoing: true);
+      return;
     }
   }
 
-  void _apply(_Link link, HandshakeResult result, String route) {
+  void _apply(
+    _Link link,
+    Verification verification,
+    HandshakeResult result,
+    String route, {
+    required bool isOutgoing,
+  }) {
     final text = '${link.peer.label} $route: ${_describe(result)}';
-    // Two connections may run at the same time. A proven identity outweighs
-    // whatever happens on the other one.
-    if (link.state is LinkTrusted && result is! Trusted) {
+    // A proven identity outweighs what happens on another connection. Without
+    // one in use, only a connection of our own can refute it.
+    final keepsTrust =
+        result is! Trusted &&
+        (_isLinkBusy(link) || (link.state is LinkTrusted && !isOutgoing));
+    if (keepsTrust) {
       _log('$text (bleibt vertraut)');
       return;
     }
     _log(text);
     switch (result) {
-      case Trusted():
+      case Trusted(:final isManual):
+        // It can be reached. What fails from here on is the setup of WebRTC.
         link.failures = 0;
-        link.backoff = 0;
-        _settle(link, const LinkTrusted());
+        link.stopWaiting();
+        link.state = const LinkTrusted();
+        _onTrusted(
+          link.peer,
+          verification.channel,
+          isOutgoing: isOutgoing,
+          isManual: isManual,
+        );
+        _onChanged();
       case Rejected(:final reason):
-        _settle(link, LinkRejected(reason));
+        _exclude(link, LinkRejected(reason));
       case IncompatibleVersion():
-        _settle(link, const LinkIncompatible());
+        _exclude(link, const LinkIncompatible());
       case Unfinished():
         break;
     }
   }
 
-  void _settle(_Link link, LinkState state) {
-    link.timer?.cancel();
-    link.timer = null;
-    link.state = state;
+  void _exclude(_Link link, LinkState state) {
+    link
+      ..drop()
+      ..state = state;
     _onChanged();
   }
 
-  void _scheduleRetry(_Link link) {
+  void _roundFailed(_Link link) {
     link.failures++;
     if (link.failures >= failuresUntilUnreachable) {
       link.state = const LinkUnreachable();
     }
+    if (link.roundsLeft case final rounds?) link.roundsLeft = rounds - 1;
+    if (link.roundsLeft == 0) {
+      link.drop();
+      _log('${link.peer.label}: keine weiteren Versuche');
+    } else {
+      final delay = _scheduleRound(link);
+      _log('${link.peer.label}: neuer Versuch in ${delay.inSeconds} s');
+    }
+    _resolveAgain(link.peer.deviceId);
+    _onChanged();
+  }
+
+  /// Plans the next round after 1, 2, 4 and so on seconds (S-27).
+  Duration _scheduleRound(_Link link) {
     final delay = Duration(
       seconds: min(1 << min(link.backoff, 5), maxRetryDelay.inSeconds),
     );
     link.backoff++;
     link.timer = Timer(delay, () => unawaited(_connect(link)));
-    _log('${link.peer.label}: neuer Versuch in ${delay.inSeconds} s');
-    _resolveAgain(link.peer.deviceId);
-    _onChanged();
+    return delay;
   }
 
   static String _describe(HandshakeResult result) => switch (result) {
