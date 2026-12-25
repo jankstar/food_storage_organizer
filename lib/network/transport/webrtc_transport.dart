@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../core/time_format.dart';
+import '../log_texts.dart';
 import '../signaling/handshake_result.dart';
 import '../signaling/signaling_channel.dart';
 import '../signaling/signaling_message.dart';
@@ -258,7 +259,7 @@ class WebRtcTransport implements SyncTransport {
         ? ''
         : ' nach ${formatDuration(_now().difference(openedAt))}';
     device.openedAt = null;
-    _log('${device.label}: getrennt$duration, ${reason.label}');
+    _log('${device.label}: getrennt$duration, ${reason.logText}');
   }
 
   void _setState(_Device device, PeerState state) {

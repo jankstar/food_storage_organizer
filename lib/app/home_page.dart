@@ -6,19 +6,25 @@ import '../data/repositories/settings_repository.dart';
 import '../features/household/household_page.dart';
 import '../features/products/products_page.dart';
 import '../features/shopping/shopping_page.dart';
+import '../l10n/app_localizations.dart';
 import '../network/discovery/discovery_controller.dart';
 
 /// Areas of the app (B-01). Storage follows in stage 4.
 enum HomeArea {
-  shopping('Einkauf', Icons.shopping_cart_outlined, Icons.shopping_cart),
-  products('Produkte', Icons.category_outlined, Icons.category),
-  household('Haushalt', Icons.home_outlined, Icons.home);
+  shopping(Icons.shopping_cart_outlined, Icons.shopping_cart),
+  products(Icons.category_outlined, Icons.category),
+  household(Icons.home_outlined, Icons.home);
 
-  const HomeArea(this.label, this.icon, this.selectedIcon);
+  const HomeArea(this.icon, this.selectedIcon);
 
-  final String label;
   final IconData icon;
   final IconData selectedIcon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    shopping => l10n.areaShopping,
+    products => l10n.areaProducts,
+    household => l10n.areaHousehold,
+  };
 }
 
 /// Switches between the areas, with a bar at the bottom on the iPhone and a
@@ -99,6 +105,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final pages = IndexedStack(
       index: _area.index,
       children: [
@@ -121,7 +128,7 @@ class _HomePageState extends State<HomePage> {
               NavigationDestination(
                 icon: Icon(area.icon),
                 selectedIcon: Icon(area.selectedIcon),
-                label: area.label,
+                label: area.label(l10n),
               ),
           ],
         ),
@@ -140,7 +147,7 @@ class _HomePageState extends State<HomePage> {
                 NavigationRailDestination(
                   icon: Icon(area.icon),
                   selectedIcon: Icon(area.selectedIcon),
-                  label: Text(area.label),
+                  label: Text(area.label(l10n)),
                 ),
             ],
           ),

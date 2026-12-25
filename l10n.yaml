@@ -1,0 +1,7 @@
+arb-dir: lib/l10n
+template-arb-file: app_de.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+# The first language is the one for unsupported system languages (B-05).
+preferred-supported-locales: [de]

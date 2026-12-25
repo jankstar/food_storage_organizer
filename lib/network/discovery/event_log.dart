@@ -9,7 +9,7 @@ class LogEntry {
   final String message;
 
   @override
-  String toString() => '${formatTimeWithSeconds(time)}  $message';
+  String toString() => '${formatLogTime(time)}  $message';
 }
 
 /// Keeps the most recent events for the diagnostics page (B-70).

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/repositories/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/value_labels.dart';
 import '../../network/signaling/connect_policy.dart';
 
 /// Selects when this device connects on its own (B-76).
@@ -18,20 +20,17 @@ class _ConnectModeTileState extends State<ConnectModeTile> {
 
   Future<void> _select(ConnectMode mode) async {
     final messenger = ScaffoldMessenger.of(context);
+    final errorText = AppLocalizations.of(context).settingNotSaved;
     try {
       await widget.settings.setConnectMode(mode);
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Die Einstellung konnte nicht gespeichert werden.'),
-        ),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(errorText)));
     }
   }
 
   @override
   Widget build(BuildContext context) => ListTile(
-    title: const Text('Verbindung'),
+    title: Text(AppLocalizations.of(context).connectMode),
     subtitle: Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Align(
@@ -41,7 +40,10 @@ class _ConnectModeTileState extends State<ConnectModeTile> {
           builder: (context, snapshot) => SegmentedButton<ConnectMode>(
             segments: [
               for (final mode in ConnectMode.values)
-                ButtonSegment(value: mode, label: Text(mode.label)),
+                ButtonSegment(
+                  value: mode,
+                  label: Text(mode.label(AppLocalizations.of(context))),
+                ),
             ],
             // Nothing is selected until the stored value is there.
             emptySelectionAllowed: !snapshot.hasData,

@@ -12,6 +12,7 @@ import 'package:food_storage_organizer/data/repositories/settings_repository.dar
 import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 
 import '../support/fakes.dart';
+import '../support/languages.dart';
 
 void main() {
   late Directory directory;
@@ -77,8 +78,10 @@ void main() {
     var before = file.readAsBytesSync();
     final app = await start();
     expect(
-      (app as DatabaseErrorApp).details,
-      contains('Datenbankversion 2 wird nicht unterstützt'),
+      (app as DatabaseErrorApp).error,
+      isA<UnsupportedSchemaException>()
+          .having((e) => e.found, 'found', 2)
+          .having((e) => e.supported, 'supported', 1),
     );
     expect(file.readAsBytesSync(), before);
 
@@ -89,7 +92,8 @@ void main() {
   });
 
   testWidgets('the error page', (tester) async {
-    await tester.pumpWidget(const DatabaseErrorApp(details: 'code 26'));
+    useLanguages(tester, ['de']);
+    await tester.pumpWidget(const DatabaseErrorApp(error: 'code 26'));
     expect(find.text('Die Datenbank lässt sich nicht öffnen.'), findsOneWidget);
     expect(find.text('code 26'), findsOneWidget);
     expect(find.text('Einkauf'), findsNothing);

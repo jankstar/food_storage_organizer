@@ -1,14 +1,12 @@
 String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
-/// Local time such as "17:42".
-String formatTime(DateTime time) {
-  final local = time.toLocal();
-  return '${_twoDigits(local.hour)}:${_twoDigits(local.minute)}';
-}
+// Formats of the event log, the same in every language (B-05).
 
 /// Local time such as "17:42:05".
-String formatTimeWithSeconds(DateTime time) =>
-    '${formatTime(time)}:${_twoDigits(time.toLocal().second)}';
+String formatLogTime(DateTime time) {
+  final local = time.toLocal();
+  return [local.hour, local.minute, local.second].map(_twoDigits).join(':');
+}
 
 /// Duration such as "0,8 s", "42 s" or "3:12 min".
 String formatDuration(Duration duration) {

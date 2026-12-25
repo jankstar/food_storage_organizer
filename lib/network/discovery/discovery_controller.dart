@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../log_texts.dart';
 import '../signaling/connect_policy.dart';
 import '../signaling/connection.dart';
 import '../signaling/peer_connector.dart';
@@ -151,7 +152,7 @@ class DiscoveryController extends ChangeNotifier {
         if (_policy.isBlocked(peer.deviceId)) peer.deviceId,
     };
     _policy.mode = mode;
-    _log.add('Verbindung: ${mode.label}');
+    _log.add('Verbindung: ${mode.logText}');
     if (_isAutomatic) {
       for (final peer in _registry.peers) {
         if (peer.status != PeerStatus.online ||

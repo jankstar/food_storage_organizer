@@ -4,18 +4,7 @@ typedef DeviceId = String;
 const int maxMessageLength = 16 * 1024;
 
 /// Why a connection ended or did not come about (B-75).
-enum DisconnectReason {
-  user('von dir getrennt'),
-  peer('vom anderen Gerät getrennt'),
-  paused('Gerät pausiert'),
-  silence('keine Antwort'),
-  lost('Verbindung abgebrochen'),
-  setup('Aufbau fehlgeschlagen');
-
-  const DisconnectReason(this.label);
-
-  final String label;
-}
+enum DisconnectReason { user, peer, paused, silence, lost, setup }
 
 /// Connection to one device.
 sealed class PeerState {

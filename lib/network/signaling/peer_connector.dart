@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import '../discovery/peer.dart';
+import '../log_texts.dart';
 import 'connection.dart';
 import 'handshake.dart';
 import 'handshake_result.dart';
@@ -277,7 +278,7 @@ class PeerConnector {
   /// The peer sent an invalid signature later on, or refused this device.
   void reject(String deviceId, RejectReason reason) {
     if (_links[deviceId] case final link?) {
-      _log('${link.peer.label}: abgewiesen, ${reason.label}');
+      _log('${link.peer.label}: abgewiesen, ${reason.logText}');
       _exclude(link, LinkRejected(reason));
     }
   }
@@ -491,7 +492,7 @@ class PeerConnector {
 
   static String _describe(HandshakeResult result) => switch (result) {
     Trusted() => 'vertraut',
-    Rejected(:final reason) => 'abgewiesen, ${reason.label}',
+    Rejected(:final reason) => 'abgewiesen, ${reason.logText}',
     IncompatibleVersion() => 'andere Protokollversion',
     Unfinished(:final reason) => 'nicht geprüft, $reason',
   };

@@ -5,6 +5,7 @@ import 'package:food_storage_organizer/network/discovery/discovery_controller.da
 import 'package:food_storage_organizer/network/discovery/peer.dart';
 
 import '../support/fakes.dart';
+import '../support/languages.dart';
 
 /// Steps iOS goes through when the app moves to the background and back.
 const _toBackground = [
@@ -23,6 +24,7 @@ void main() {
 
   Future<void> startApp(WidgetTester tester) async {
     h = Harness();
+    useLanguages(tester, ['de']);
     await tester.pumpWidget(
       FoodStorageApp(controller: h.controller, settings: h.settings),
     );

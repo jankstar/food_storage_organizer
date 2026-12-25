@@ -4,20 +4,11 @@ import 'dart:typed_data';
 
 import 'package:cryptography/dart.dart';
 
+import '../log_texts.dart';
 import '../signaling/signed_text.dart';
 import 'sync_transport.dart';
 
-enum TestResult {
-  pending('gesendet, wartet auf Bestätigung'),
-  unchanged('unverändert angekommen'),
-  changed('verändert'),
-  tooLong('zu lang, höchstens 16 KB'),
-  failed('nicht gesendet');
-
-  const TestResult(this.label);
-
-  final String label;
-}
+enum TestResult { pending, unchanged, changed, tooLong, failed }
 
 /// Test messages of one device.
 class TestRecord {
@@ -133,7 +124,7 @@ class TestMessages {
         final result = record.result = checksum == record._checksum
             ? TestResult.unchanged
             : TestResult.changed;
-        _log(device, 'Testnachricht ${result.label}');
+        _log(device, 'Testnachricht ${result.logText}');
       default:
         _log(device, 'unbekannte oder fehlerhafte Nachricht ignoriert');
     }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_version.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../../network/discovery/discovery_controller.dart';
 import '../diagnostics/diagnostics_page.dart';
 import 'connect_mode_tile.dart';
@@ -19,13 +20,16 @@ class HouseholdPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Haushalt')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context).areaHousehold)),
     body: ListView(
       children: [
         ConnectModeTile(settings: settings),
-        const ListTile(title: Text('App-Version'), subtitle: Text(appVersion)),
         ListTile(
-          title: const Text('Diagnose'),
+          title: Text(AppLocalizations.of(context).appVersion),
+          subtitle: const Text(appVersion),
+        ),
+        ListTile(
+          title: Text(AppLocalizations.of(context).diagnostics),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(

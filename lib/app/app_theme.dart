@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-const String appTitle = 'Food Storage Organizer';
+const String appTitle = 'Food Storage';
 
 final ThemeData lightTheme = ThemeData(colorSchemeSeed: Colors.green);
 final ThemeData darkTheme = ThemeData(

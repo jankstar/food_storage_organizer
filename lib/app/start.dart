@@ -20,7 +20,7 @@ Future<Widget> createApp({
   try {
     settings = await repository.load();
   } catch (error) {
-    return DatabaseErrorApp(details: '$error');
+    return DatabaseErrorApp(error: database.schemaError ?? error);
   }
   return FoodStorageApp(
     controller: await createController(settings),

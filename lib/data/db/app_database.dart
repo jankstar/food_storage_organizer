@@ -71,12 +71,18 @@ class UnsupportedSchemaException implements Exception {
 
   @override
   String toString() =>
-      'Datenbankversion $found wird nicht unterstützt (erwartet: $supported)';
+      'Unsupported schema version $found (expected: $supported)';
 }
 
 @DriftDatabase(tables: [Changes, FieldClocks, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
+
+  UnsupportedSchemaException? _schemaError;
+
+  /// Set if this is why the database cannot be opened. The error of the query
+  /// itself is wrapped on its way through the background isolate.
+  UnsupportedSchemaException? get schemaError => _schemaError;
 
   @override
   int get schemaVersion => 1;
@@ -86,7 +92,7 @@ class AppDatabase extends _$AppDatabase {
     // Also called for files of a newer version. Without the error, drift would
     // go on and overwrite their version number (A-13).
     onUpgrade: (_, from, to) async =>
-        throw UnsupportedSchemaException(from, to),
+        throw _schemaError = UnsupportedSchemaException(from, to),
   );
 }
 

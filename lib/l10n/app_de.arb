@@ -1,0 +1,120 @@
+{
+  "@@locale": "de",
+  "areaShopping": "Einkauf",
+  "areaProducts": "Produkte",
+  "areaHousehold": "Haushalt",
+  "shoppingEmpty": "Die Einkaufsliste ist leer.",
+  "productsEmpty": "Es gibt noch keine Produkte.",
+  "appVersion": "App-Version",
+  "diagnostics": "Diagnose",
+  "connectMode": "Verbindung",
+  "connectModeAutomatic": "Automatisch",
+  "connectModeButton": "Button",
+  "settingNotSaved": "Die Einstellung konnte nicht gespeichert werden.",
+  "databaseErrorTitle": "Die Datenbank lässt sich nicht öffnen.",
+  "databaseErrorHint": "Deine Daten wurden nicht verändert oder gelöscht. Beende die App und starte sie erneut. Hilft das nicht, prüfe, ob eine neuere Version der App verfügbar ist.",
+  "databaseErrorVersion": "Datenbankversion {found} wird nicht unterstützt (erwartet: {supported})",
+  "@databaseErrorVersion": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "supported": {
+        "type": "int"
+      }
+    }
+  },
+  "ownDevice": "Dieses Gerät",
+  "deviceId": "Geräte-ID",
+  "port": "Port",
+  "search": "Suche",
+  "searchStopped": "beendet",
+  "searchStarting": "startet",
+  "searchRunning": "läuft",
+  "searchFailed": "fehlgeschlagen",
+  "devices": "Geräte",
+  "removeOffline": "Offline entfernen",
+  "noDevices": "Keine Geräte gefunden",
+  "events": "Ereignisse",
+  "copy": "Kopieren",
+  "eventLogCopied": "Ereignisprotokoll kopiert",
+  "noNetwork": "Kein WLAN. Änderungen werden später abgeglichen.",
+  "networkDenied": "Ohne Zugriff auf das lokale Netzwerk kann nicht abgeglichen werden.",
+  "networkDeniedHint": "Zugriff erlauben: Einstellungen > Datenschutz & Sicherheit > Lokales Netzwerk.\nMöglicherweise fehlt auch die WLAN-Verbindung.",
+  "deviceUnreachable": "Gerät gefunden, aber nicht erreichbar. Möglicherweise trennt der Router die Geräte voneinander.",
+  "retry": "Erneut versuchen",
+  "connect": "Verbinden",
+  "disconnect": "Trennen",
+  "statusConnectedSince": "verbunden seit {time}",
+  "@statusConnectedSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOfflineSince": "offline seit {time}",
+  "@statusOfflineSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusDisconnected": "getrennt: {reason}",
+  "@statusDisconnected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "statusRejected": "abgewiesen: {reason}",
+  "@statusRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "statusConnecting": "verbindet …",
+  "statusUnreachable": "nicht erreichbar",
+  "statusTrusted": "vertraut",
+  "statusOnline": "online",
+  "statusFound": "gefunden",
+  "updateRequired": "Bitte die App auf allen Geräten aktualisieren.",
+  "disconnectedByUser": "von dir getrennt",
+  "disconnectedByPeer": "vom anderen Gerät getrennt",
+  "disconnectedPaused": "Gerät pausiert",
+  "disconnectedSilence": "keine Antwort",
+  "disconnectedLost": "Verbindung abgebrochen",
+  "disconnectedSetup": "Aufbau fehlgeschlagen",
+  "rejectedCertificate": "Ausweis ungültig",
+  "rejectedSignature": "Signatur ungültig",
+  "rejectedDeviceId": "Geräte-ID passt nicht",
+  "rejectedByPeer": "Vom anderen Gerät abgewiesen",
+  "testMessage": "Testnachricht",
+  "testSend": "Senden",
+  "testSendLarge": "16 KB senden",
+  "testMessageResult": "Testnachricht: {result}",
+  "@testMessageResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "testMessageReceived": "Empfangen: {text}",
+  "@testMessageReceived": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "testPending": "gesendet, wartet auf Bestätigung",
+  "testUnchanged": "unverändert angekommen",
+  "testChanged": "verändert",
+  "testTooLong": "zu lang, höchstens 16 KB",
+  "testFailed": "nicht gesendet"
+}

@@ -7,6 +7,7 @@ import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fakes.dart';
+import '../support/languages.dart';
 
 const _emptyList = 'Die Einkaufsliste ist leer.';
 const _noProducts = 'Es gibt noch keine Produkte.';
@@ -23,6 +24,7 @@ void main() {
 
   Future<void> startApp(WidgetTester tester) async {
     h = Harness();
+    useLanguages(tester, ['de']);
     await tester.pumpWidget(
       FoodStorageApp(controller: h.controller, settings: h.settings),
     );
@@ -141,6 +143,7 @@ void main() {
 
   testWidgets('a stored button mode holds from the start', (tester) async {
     h = Harness(connectMode: ConnectMode.button);
+    useLanguages(tester, ['de']);
     await h.settings.setConnectMode(ConnectMode.button);
     await tester.pumpWidget(
       FoodStorageApp(controller: h.controller, settings: h.settings),

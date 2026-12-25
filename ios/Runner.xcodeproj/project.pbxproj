@@ -198,6 +198,7 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
@@ -380,7 +381,7 @@
 				DEVELOPMENT_TEAM = T7C8C8ZAM8;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Food Storage Organizer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Food Storage";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -563,7 +564,7 @@
 				DEVELOPMENT_TEAM = T7C8C8ZAM8;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Food Storage Organizer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Food Storage";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -587,7 +588,7 @@
 				DEVELOPMENT_TEAM = T7C8C8ZAM8;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Food Storage Organizer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Food Storage";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

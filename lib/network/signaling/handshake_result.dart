@@ -1,14 +1,5 @@
 /// Why a device was rejected (S-29, B-74).
-enum RejectReason {
-  certificate('Ausweis ungültig'),
-  signature('Signatur ungültig'),
-  deviceId('Geräte-ID passt nicht'),
-  byPeer('Vom anderen Gerät abgewiesen');
-
-  const RejectReason(this.label);
-
-  final String label;
-}
+enum RejectReason { certificate, signature, deviceId, byPeer }
 
 /// Outcome of checking one connection.
 sealed class HandshakeResult {

@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/time_format.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/value_labels.dart';
 import '../../network/discovery/discovery_controller.dart';
 import '../../network/discovery/peer.dart';
 import '../../network/signaling/peer_connector.dart';
@@ -23,11 +24,12 @@ class DiagnosticsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Diagnose')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context).diagnostics)),
     body: SafeArea(
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
+          final l10n = AppLocalizations.of(context);
           final peers = controller.peers;
           final entries = controller.logEntries;
           final hasOffline = peers.any((p) => p.status == PeerStatus.offline);
@@ -41,36 +43,30 @@ class DiagnosticsPage extends StatelessWidget {
                     const _NetworkNotice(),
                   if (controller.hasUnreachablePeer)
                     _UnreachableNotice(onRetry: controller.retryUnreachable),
-                  const _SectionHeader('Dieses Gerät'),
+                  _SectionHeader(l10n.ownDevice),
                   ListTile(
-                    title: const Text('Geräte-ID'),
+                    title: Text(l10n.deviceId),
                     subtitle: SelectableText(controller.own.deviceId),
                   ),
                   ListTile(
-                    title: const Text('Port'),
+                    title: Text(l10n.port),
                     subtitle: Text(controller.port?.toString() ?? '–'),
                   ),
                   ListTile(
-                    title: const Text('Suche'),
-                    subtitle: Text(switch (controller.searchState) {
-                      SearchState.stopped => 'beendet',
-                      SearchState.starting => 'startet',
-                      SearchState.running => 'läuft',
-                      SearchState.failed => 'fehlgeschlagen',
-                    }),
+                    title: Text(l10n.search),
+                    subtitle: Text(controller.searchState.label(l10n)),
                   ),
                   ConnectModeTile(settings: settings),
                   _SectionHeader(
-                    'Geräte',
+                    l10n.devices,
                     action: TextButton(
                       onPressed: hasOffline
                           ? controller.removeOfflinePeers
                           : null,
-                      child: const Text('Offline entfernen'),
+                      child: Text(l10n.removeOffline),
                     ),
                   ),
-                  if (peers.isEmpty)
-                    const ListTile(title: Text('Keine Geräte gefunden')),
+                  if (peers.isEmpty) ListTile(title: Text(l10n.noDevices)),
                   for (final peer in peers)
                     _PeerSection(
                       key: ValueKey(peer.deviceId),
@@ -78,12 +74,12 @@ class DiagnosticsPage extends StatelessWidget {
                       peer: peer,
                     ),
                   _SectionHeader(
-                    'Ereignisse',
+                    l10n.events,
                     action: TextButton(
                       onPressed: entries.isEmpty
                           ? null
                           : () => _copyLog(context),
-                      child: const Text('Kopieren'),
+                      child: Text(l10n.copy),
                     ),
                   ),
                 ],
@@ -108,10 +104,9 @@ class DiagnosticsPage extends StatelessWidget {
 
   Future<void> _copyLog(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final text = AppLocalizations.of(context).eventLogCopied;
     await Clipboard.setData(ClipboardData(text: controller.logText));
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Ereignisprotokoll kopiert')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(text)));
   }
 }
 
@@ -119,11 +114,11 @@ class _NoNetworkNotice extends StatelessWidget {
   const _NoNetworkNotice();
 
   @override
-  Widget build(BuildContext context) => const Card(
-    margin: EdgeInsets.all(16),
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.all(16),
     child: ListTile(
-      leading: Icon(Icons.wifi_off),
-      title: Text('Kein WLAN. Änderungen werden später abgeglichen.'),
+      leading: const Icon(Icons.wifi_off),
+      title: Text(AppLocalizations.of(context).noNetwork),
     ),
   );
 }
@@ -133,6 +128,7 @@ class _NetworkNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.all(16),
@@ -141,14 +137,8 @@ class _NetworkNotice extends StatelessWidget {
         textColor: colors.onErrorContainer,
         iconColor: colors.onErrorContainer,
         leading: const Icon(Icons.wifi_off),
-        title: const Text(
-          'Ohne Zugriff auf das lokale Netzwerk kann nicht abgeglichen werden.',
-        ),
-        subtitle: const Text(
-          'Zugriff erlauben: Einstellungen > Datenschutz & Sicherheit > '
-          'Lokales Netzwerk.\n'
-          'Möglicherweise fehlt auch die WLAN-Verbindung.',
-        ),
+        title: Text(l10n.networkDenied),
+        subtitle: Text(l10n.networkDeniedHint),
       ),
     );
   }
@@ -164,15 +154,12 @@ class _UnreachableNotice extends StatelessWidget {
     margin: const EdgeInsets.all(16),
     child: ListTile(
       leading: const Icon(Icons.portable_wifi_off),
-      title: const Text(
-        'Gerät gefunden, aber nicht erreichbar. Möglicherweise trennt der '
-        'Router die Geräte voneinander.',
-      ),
+      title: Text(AppLocalizations.of(context).deviceUnreachable),
       subtitle: Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(
           onPressed: onRetry,
-          child: const Text('Erneut versuchen'),
+          child: Text(AppLocalizations.of(context).retry),
         ),
       ),
     ),
@@ -208,6 +195,7 @@ class _PeerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final deviceId = peer.deviceId;
     final connection = controller.connectionOf(deviceId);
     final isConnected = connection is PeerConnected;
@@ -222,17 +210,17 @@ class _PeerSection extends StatelessWidget {
             PeerPlatform.macos => Icons.laptop_mac,
           }),
           title: Text(peer.label),
-          subtitle: Text(_status(connection)),
+          subtitle: Text(_status(context, connection)),
           trailing: isConnected || controller.isConnecting(deviceId)
               ? TextButton(
                   onPressed: () => controller.disconnect(deviceId),
-                  child: const Text('Trennen'),
+                  child: Text(l10n.disconnect),
                 )
               : TextButton(
                   onPressed: _canConnect
                       ? () => controller.connect(deviceId)
                       : null,
-                  child: const Text('Verbinden'),
+                  child: Text(l10n.connect),
                 ),
         ),
         if (isConnected)
@@ -256,33 +244,33 @@ class _PeerSection extends StatelessWidget {
       };
 
   /// Status text (B-74, B-75).
-  String _status(PeerState? connection) {
+  String _status(BuildContext context, PeerState? connection) {
+    final l10n = AppLocalizations.of(context);
     if (connection is PeerConnected) {
-      return 'verbunden seit ${formatTime(connection.since)}';
+      return l10n.statusConnectedSince(formatTime(context, connection.since));
     }
     final ending = connection is PeerDisconnected
-        ? 'getrennt: ${connection.reason.label}'
+        ? l10n.statusDisconnected(connection.reason.label(l10n))
         : null;
     if (peer.status == PeerStatus.offline) {
-      final offline = 'offline seit ${formatTime(peer.offlineSince!)}';
+      final offline = l10n.statusOfflineSince(
+        formatTime(context, peer.offlineSince!),
+      );
       return ending == null ? offline : '$ending, $offline';
     }
-    if (!peer.isCompatible) return _updateHint;
-    if (connection is PeerConnecting) return _connecting;
+    if (!peer.isCompatible) return l10n.updateRequired;
+    if (connection is PeerConnecting) return l10n.statusConnecting;
     return switch (_link) {
-      LinkRejected(:final reason) => 'abgewiesen: ${reason.label}',
-      LinkIncompatible() => _updateHint,
-      LinkUnreachable() => 'nicht erreichbar',
-      _ when controller.isConnecting(peer.deviceId) => _connecting,
+      LinkRejected(:final reason) => l10n.statusRejected(reason.label(l10n)),
+      LinkIncompatible() => l10n.updateRequired,
+      LinkUnreachable() => l10n.statusUnreachable,
+      _ when controller.isConnecting(peer.deviceId) => l10n.statusConnecting,
       _ when ending != null => ending,
-      LinkTrusted() => 'vertraut',
+      LinkTrusted() => l10n.statusTrusted,
       LinkUnchecked() =>
-        peer.status == PeerStatus.online ? 'online' : 'gefunden',
+        peer.status == PeerStatus.online ? l10n.statusOnline : l10n.statusFound,
     };
   }
-
-  static const _connecting = 'verbindet …';
-  static const _updateHint = 'Bitte die App auf allen Geräten aktualisieren.';
 }
 
 /// Sends test messages (B-78).
@@ -319,16 +307,21 @@ class _TestInputState extends State<_TestInput> {
       children: [
         TextField(
           controller: _text,
-          decoration: const InputDecoration(labelText: 'Testnachricht'),
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).testMessage,
+          ),
           onSubmitted: (_) => _send(),
         ),
         Wrap(
           spacing: 8,
           children: [
-            TextButton(onPressed: _send, child: const Text('Senden')),
+            TextButton(
+              onPressed: _send,
+              child: Text(AppLocalizations.of(context).testSend),
+            ),
             TextButton(
               onPressed: widget.onSendLarge,
-              child: const Text('16 KB senden'),
+              child: Text(AppLocalizations.of(context).testSendLarge),
             ),
           ],
         ),
@@ -344,20 +337,23 @@ class _TestLog extends StatelessWidget {
   final TestRecord record;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (record.result case final result?)
-          Text('Testnachricht: ${result.label}'),
-        for (final text in record.received)
-          Text(
-            'Empfangen: $text',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (record.result case final result?)
+            Text(l10n.testMessageResult(result.label(l10n))),
+          for (final text in record.received)
+            Text(
+              l10n.testMessageReceived(text),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+  }
 }

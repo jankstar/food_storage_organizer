@@ -8,7 +8,7 @@ enum PeerPlatform {
   /// Value used in the TXT record.
   final String wireName;
 
-  /// Name shown in the user interface (B-72).
+  /// Product name, the same in every language (B-72).
   final String label;
 
   static PeerPlatform? fromWireName(String? value) {

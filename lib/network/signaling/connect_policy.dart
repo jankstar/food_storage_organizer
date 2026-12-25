@@ -1,14 +1,7 @@
 import '../discovery/peer.dart';
 
 /// When this device connects on its own (S-36).
-enum ConnectMode {
-  automatic('Automatisch'),
-  button('Button');
-
-  const ConnectMode(this.label);
-
-  final String label;
-}
+enum ConnectMode { automatic, button }
 
 /// Decides when a peer that came online is contacted, by calling [connect] now
 /// or later (O-4).

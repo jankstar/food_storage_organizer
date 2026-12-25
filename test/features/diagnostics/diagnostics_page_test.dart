@@ -11,6 +11,7 @@ import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fakes.dart';
+import '../../support/languages.dart';
 
 const _networkMessage =
     'Ohne Zugriff auf das lokale Netzwerk kann nicht abgeglichen werden.';
@@ -20,6 +21,7 @@ void main() {
 
   Future<void> startApp(WidgetTester tester) async {
     h = Harness();
+    useLanguages(tester, ['de']);
     // Tall enough to show all sections.
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;

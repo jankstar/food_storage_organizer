@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/repositories/settings_repository.dart';
+import '../l10n/app_localizations.dart';
 import '../network/discovery/discovery_controller.dart';
 import '../network/signaling/connect_policy.dart';
 import 'app_theme.dart';
@@ -62,6 +63,8 @@ class _FoodStorageAppState extends State<FoodStorageApp>
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: appTitle,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: lightTheme,
     darkTheme: darkTheme,
     home: HomePage(controller: widget.controller, settings: widget.settings),

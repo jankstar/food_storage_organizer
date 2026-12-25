@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/empty_state.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Products. Entries follow in block 2.2.
 class ProductsPage extends StatelessWidget {
@@ -8,10 +9,10 @@ class ProductsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Produkte')),
-    body: const EmptyState(
+    appBar: AppBar(title: Text(AppLocalizations.of(context).areaProducts)),
+    body: EmptyState(
       icon: Icons.category_outlined,
-      text: 'Es gibt noch keine Produkte.',
+      text: AppLocalizations.of(context).productsEmpty,
     ),
   );
 }
