@@ -2,18 +2,24 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/time_format.dart';
+import '../../data/repositories/settings_repository.dart';
 import '../../network/discovery/discovery_controller.dart';
 import '../../network/discovery/peer.dart';
-import '../../network/signaling/connect_policy.dart';
 import '../../network/signaling/peer_connector.dart';
 import '../../network/transport/sync_transport.dart';
 import '../../network/transport/test_messages.dart';
+import '../household/connect_mode_tile.dart';
 
 /// Shows discovery and connections of the devices (B-70 to B-78).
 class DiagnosticsPage extends StatelessWidget {
-  const DiagnosticsPage({super.key, required this.controller});
+  const DiagnosticsPage({
+    super.key,
+    required this.controller,
+    required this.settings,
+  });
 
   final DiscoveryController controller;
+  final SettingsRepository settings;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -53,10 +59,7 @@ class DiagnosticsPage extends StatelessWidget {
                       SearchState.failed => 'fehlgeschlagen',
                     }),
                   ),
-                  _ModeTile(
-                    mode: controller.connectMode,
-                    onChanged: (mode) => controller.connectMode = mode,
-                  ),
+                  ConnectModeTile(settings: settings),
                   _SectionHeader(
                     'Geräte',
                     action: TextButton(
@@ -192,33 +195,6 @@ class _SectionHeader extends StatelessWidget {
         ),
         ?action,
       ],
-    ),
-  );
-}
-
-/// Selects when this device connects on its own (B-76).
-class _ModeTile extends StatelessWidget {
-  const _ModeTile({required this.mode, required this.onChanged});
-
-  final ConnectMode mode;
-  final ValueChanged<ConnectMode> onChanged;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    title: const Text('Verbindung'),
-    subtitle: Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: SegmentedButton<ConnectMode>(
-          segments: [
-            for (final mode in ConnectMode.values)
-              ButtonSegment(value: mode, label: Text(mode.label)),
-          ],
-          selected: {mode},
-          onSelectionChanged: (selection) => onChanged(selection.single),
-        ),
-      ),
     ),
   );
 }

@@ -23,7 +23,9 @@ void main() {
 
   Future<void> startApp(WidgetTester tester) async {
     h = Harness();
-    await tester.pumpWidget(FoodStorageApp(controller: h.controller));
+    await tester.pumpWidget(
+      FoodStorageApp(controller: h.controller, settings: h.settings),
+    );
     await tester.pump();
     h.service.emit!(seen(ownTxt, resolved: false));
     h.service.emit!(seen(txt()));

@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_test/flutter_test.dart';
+import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_controller.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
 import 'package:food_storage_organizer/network/discovery/peer.dart';
 import 'package:food_storage_organizer/network/discovery/service_txt.dart';
+import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 import 'package:food_storage_organizer/network/signaling/connection.dart';
 import 'package:food_storage_organizer/network/signaling/handshake.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
@@ -14,6 +17,8 @@ import 'package:food_storage_organizer/network/signaling/signaling_message.dart'
 import 'package:food_storage_organizer/network/signaling/tcp_listener.dart';
 import 'package:food_storage_organizer/network/signaling/verification.dart';
 import 'package:food_storage_organizer/network/transport/rtc_connection.dart';
+
+import 'databases.dart';
 
 const ownId = '11111111-0000-4000-8000-000000000001';
 const peerId = '3f2a0000-0000-4000-8000-000000000002';
@@ -306,6 +311,13 @@ class FakeNetwork {
 }
 
 class Harness {
+  Harness({this.connectMode = ConnectMode.automatic}) {
+    addTearDown(database.close);
+  }
+
+  final ConnectMode connectMode;
+  final database = memoryDatabase();
+  late final settings = SettingsRepository(database);
   final network = FakeNetwork();
   final service = FakeDiscoveryService();
   final port = FakePortListener();
@@ -320,6 +332,7 @@ class Harness {
     verify: network.verify,
     createRtc: network.createRtc,
     hasLocalNetwork: () async => hasNetwork,
+    connectMode: connectMode,
     now: () => now,
   );
 }

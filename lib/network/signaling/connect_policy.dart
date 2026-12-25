@@ -17,7 +17,9 @@ typedef ConnectTrigger = void Function(Peer peer, void Function() connect);
 /// The rules of S-36 and S-38: contacts peers in automatic mode, except those
 /// that were disconnected on purpose.
 class ConnectPolicy {
-  ConnectMode _mode = ConnectMode.automatic;
+  ConnectPolicy([this._mode = ConnectMode.automatic]);
+
+  ConnectMode _mode;
 
   /// Devices one side has disconnected from on purpose.
   final Set<String> _blocked = {};

@@ -1,5 +1,12 @@
 import 'dart:math';
 
+final _deviceId = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+);
+
+/// Whether [text] has the form [generateDeviceId] creates.
+bool isDeviceId(String text) => _deviceId.hasMatch(text);
+
 /// Creates a random device id (UUID version 4, lower case).
 String generateDeviceId([Random? random]) {
   final source = random ?? Random.secure();

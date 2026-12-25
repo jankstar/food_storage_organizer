@@ -24,8 +24,15 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(FoodStorageApp(controller: h.controller));
+    await tester.pumpWidget(
+      FoodStorageApp(controller: h.controller, settings: h.settings),
+    );
     await tester.pump();
+    for (final link in ['Haushalt', 'Diagnose']) {
+      await tester.tap(find.text(link));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
   }
 
   Future<void> emit(WidgetTester tester, DiscoveryEvent event) async {

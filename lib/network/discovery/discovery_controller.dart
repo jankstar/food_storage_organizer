@@ -35,9 +35,11 @@ class DiscoveryController extends ChangeNotifier {
     required Verify verify,
     required CreateRtcConnection createRtc,
     required this._hasLocalNetwork,
+    ConnectMode connectMode = ConnectMode.automatic,
     ConnectTrigger? trigger,
     DateTime Function() now = DateTime.now,
-  }) : _log = EventLog(now: now),
+  }) : _policy = ConnectPolicy(connectMode),
+       _log = EventLog(now: now),
        _registry = PeerRegistry(
          ownDeviceId: own.deviceId,
          householdHash: own.householdHash,
@@ -87,7 +89,7 @@ class DiscoveryController extends ChangeNotifier {
   final HasLocalNetwork _hasLocalNetwork;
   final PeerRegistry _registry;
   final EventLog _log;
-  final ConnectPolicy _policy = ConnectPolicy();
+  final ConnectPolicy _policy;
   late final ConnectTrigger _trigger;
   late final PeerConnector _connector;
   late final WebRtcTransport _transport;

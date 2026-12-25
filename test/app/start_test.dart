@@ -1,0 +1,97 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:food_storage_organizer/app/app.dart';
+import 'package:food_storage_organizer/app/app_version.dart';
+import 'package:food_storage_organizer/app/database_error_app.dart';
+import 'package:food_storage_organizer/app/start.dart';
+import 'package:food_storage_organizer/data/db/app_database.dart';
+import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
+import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
+
+import '../support/fakes.dart';
+
+void main() {
+  late Directory directory;
+  late File file;
+  setUp(() {
+    directory = Directory.systemTemp.createTempSync('fso_test');
+    file = File('${directory.path}/test.sqlite');
+  });
+  tearDown(() => directory.deleteSync(recursive: true));
+
+  test('the version is the one in pubspec.yaml', () {
+    final line = File('pubspec.yaml')
+        .readAsLinesSync()
+        .firstWhere((line) => line.startsWith('version:'));
+    expect(line.substring(8).trim().split('+').first, appVersion);
+  });
+
+  test('every start gets the stored device id and mode', () async {
+    final starts = <LocalSettings>[];
+    for (var i = 0; i < 2; i++) {
+      final executor = NativeDatabase(file);
+      final app = await createApp(
+        executor: executor,
+        createController: (settings) async {
+          starts.add(settings);
+          return Harness(connectMode: settings.connectMode).controller;
+        },
+      );
+      app as FoodStorageApp;
+      expect(app.controller.connectMode, starts.last.connectMode);
+      await app.settings.setConnectMode(ConnectMode.button);
+      app.controller.dispose();
+      await executor.close();
+    }
+    expect(starts.first.deviceId, starts.last.deviceId);
+    expect(starts.map((s) => s.connectMode), [
+      ConnectMode.automatic,
+      ConnectMode.button,
+    ]);
+  });
+
+  test('a damaged file leads to the error page and is not touched', () async {
+    file.writeAsStringSync('This is not a database. ' * 100);
+    final before = file.readAsBytesSync();
+    final app = await createApp(
+      executor: NativeDatabase(file),
+      createController: (_) => fail('must not start'),
+    );
+    expect(app, isA<DatabaseErrorApp>());
+    expect(file.readAsBytesSync(), before);
+    expect(directory.listSync(), hasLength(1));
+  });
+
+  test('errors also arrive from the background isolate of the app', () async {
+    // The way drift_flutter opens the file.
+    Future<Widget> start() => createApp(
+      executor: NativeDatabase.createInBackground(file),
+      createController: (_) => fail('must not start'),
+    );
+    final newer = AppDatabase(NativeDatabase(file));
+    await newer.customStatement('PRAGMA user_version = 2');
+    await newer.close();
+    var before = file.readAsBytesSync();
+    final app = await start();
+    expect(
+      (app as DatabaseErrorApp).details,
+      contains('Datenbankversion 2 wird nicht unterstützt'),
+    );
+    expect(file.readAsBytesSync(), before);
+
+    file.writeAsStringSync('This is not a database. ' * 100);
+    before = file.readAsBytesSync();
+    expect(await start(), isA<DatabaseErrorApp>());
+    expect(file.readAsBytesSync(), before);
+  });
+
+  testWidgets('the error page', (tester) async {
+    await tester.pumpWidget(const DatabaseErrorApp(details: 'code 26'));
+    expect(find.text('Die Datenbank lässt sich nicht öffnen.'), findsOneWidget);
+    expect(find.text('code 26'), findsOneWidget);
+    expect(find.text('Einkauf'), findsNothing);
+  });
+}

@@ -1,0 +1,57 @@
+import '../../network/discovery/device_id.dart';
+import '../../network/signaling/connect_policy.dart';
+import '../db/app_database.dart';
+
+/// Settings needed to start the app.
+class LocalSettings {
+  const LocalSettings({required this.deviceId, required this.connectMode});
+
+  final String deviceId;
+  final ConnectMode connectMode;
+}
+
+/// Reads and writes the settings of this device.
+class SettingsRepository {
+  SettingsRepository(this._database);
+
+  static const _deviceIdKey = 'device_id';
+  static const _connectModeKey = 'connect_mode';
+
+  final AppDatabase _database;
+
+  /// Reads all settings. Creates the device id on the first start.
+  Future<LocalSettings> load() => _database.transaction(() async {
+    var deviceId = await _read(_deviceIdKey);
+    if (deviceId == null || !isDeviceId(deviceId)) {
+      deviceId = generateDeviceId();
+      await _write(_deviceIdKey, deviceId);
+    }
+    return LocalSettings(
+      deviceId: deviceId,
+      connectMode: _parseMode(await _read(_connectModeKey)),
+    );
+  });
+
+  /// The current mode, then every change (B-76).
+  Stream<ConnectMode> watchConnectMode() =>
+      (_database.select(_database.settings)
+            ..where((s) => s.key.equals(_connectModeKey)))
+          .watchSingleOrNull()
+          .map((row) => _parseMode(row?.value))
+          .distinct();
+
+  Future<void> setConnectMode(ConnectMode mode) =>
+      _write(_connectModeKey, mode.name);
+
+  /// Falls back to the default if the value is missing or unknown.
+  static ConnectMode _parseMode(String? value) =>
+      ConnectMode.values.asNameMap()[value] ?? ConnectMode.automatic;
+
+  Future<String?> _read(String key) async => (await (_database.select(
+    _database.settings,
+  )..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> _write(String key, String value) => _database
+      .into(_database.settings)
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+}
