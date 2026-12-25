@@ -21,11 +21,14 @@ class BonsoirDiscoveryService implements DiscoveryService {
   StreamSubscription<BonsoirBroadcastEvent>? _broadcastEvents;
   void Function(DiscoveryEvent event)? _onEvent;
 
+  /// Every service that is currently visible.
+  final Map<String, BonsoirService> _visible = {};
+
   /// Services without addresses. bonsoir does not say which service failed to
   /// resolve, so all of these are retried.
   final Map<String, BonsoirService> _unresolved = {};
 
-  /// Resolve attempts of every service that is currently visible.
+  /// Resolve attempts by service name.
   final Map<String, int> _attempts = {};
   Timer? _retryTimer;
 
@@ -70,10 +73,18 @@ class BonsoirDiscoveryService implements DiscoveryService {
   }
 
   @override
+  Future<void> resolveAgain(String serviceName) async {
+    // Failed first attempts have their own retries (S-16).
+    if (_unresolved.containsKey(serviceName)) return;
+    if (_visible[serviceName] case final service?) await _resolve(service);
+  }
+
+  @override
   Future<void> stop() async {
     _onEvent = null;
     _retryTimer?.cancel();
     _retryTimer = null;
+    _visible.clear();
     _unresolved.clear();
     _attempts.clear();
 
@@ -99,16 +110,18 @@ class BonsoirDiscoveryService implements DiscoveryService {
         _onEvent?.call(const SearchStarted());
       case BonsoirDiscoveryServiceFoundEvent(:final service):
         _emitSeen(service);
+        _visible[service.name] = service;
         _unresolved[service.name] = service;
         _attempts[service.name] = 0;
         unawaited(_resolve(service));
       case BonsoirDiscoveryServiceResolvedEvent(:final service):
         _unresolved.remove(service.name);
         // A pending address lookup may still finish after the service is lost.
-        if (_attempts.containsKey(service.name)) _emitSeen(service);
+        if (_visible.containsKey(service.name)) _emitSeen(service);
       case BonsoirDiscoveryServiceUpdatedEvent(:final service):
         _emitSeen(service);
       case BonsoirDiscoveryServiceLostEvent(:final service):
+        _visible.remove(service.name);
         _unresolved.remove(service.name);
         _attempts.remove(service.name);
         _onEvent?.call(ServiceLost(service.name));

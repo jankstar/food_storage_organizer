@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/app/app.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
 import 'package:food_storage_organizer/network/discovery/service_txt.dart';
+import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fakes.dart';
@@ -94,6 +95,77 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('online'), findsNothing);
+    await stopApp(tester);
+  });
+
+  Future<void> check(WidgetTester tester, HandshakeResult result) async {
+    await emit(tester, seen(txt()));
+    h.network.dials.last.succeed();
+    await tester.pump();
+    h.network.verifications.last.complete(result);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets('shows a trusted peer, then offline', (tester) async {
+    await startApp(tester);
+    await check(tester, const Trusted());
+    expect(find.text('vertraut'), findsOneWidget);
+    expect(find.text('online'), findsNothing);
+    await emit(tester, ServiceLost(txt().serviceName));
+    expect(find.text('vertraut'), findsNothing);
+    expect(find.text('offline seit 17:42'), findsOneWidget);
+    await stopApp(tester);
+  });
+
+  const labels = {
+    RejectReason.certificate: 'abgewiesen: Ausweis ungültig',
+    RejectReason.signature: 'abgewiesen: Signatur ungültig',
+    RejectReason.deviceId: 'abgewiesen: Geräte-ID passt nicht',
+    RejectReason.byPeer: 'abgewiesen: Vom anderen Gerät abgewiesen',
+  };
+  for (final reason in RejectReason.values) {
+    testWidgets('shows the rejection reason ${reason.name}', (tester) async {
+      await startApp(tester);
+      await check(tester, Rejected(reason));
+      expect(find.text(labels[reason]!), findsOneWidget);
+      await stopApp(tester);
+    });
+  }
+
+  testWidgets('shows the update hint after a version error', (tester) async {
+    await startApp(tester);
+    await check(tester, const IncompatibleVersion());
+    expect(
+      find.text('Bitte die App auf allen Geräten aktualisieren.'),
+      findsOneWidget,
+    );
+    await stopApp(tester);
+  });
+
+  testWidgets('shows an unreachable peer and tries again', (tester) async {
+    await startApp(tester);
+    h.network.refuseAll = true;
+    await emit(tester, seen(txt()));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(find.text('nicht erreichbar'), findsOneWidget);
+    expect(
+      find.textContaining('Gerät gefunden, aber nicht erreichbar.'),
+      findsOneWidget,
+    );
+
+    h.network.refuseAll = false;
+    await tester.tap(find.text('Erneut versuchen'));
+    await tester.pump();
+    h.network.dials.last.succeed();
+    await tester.pump();
+    h.network.verifications.last.complete(const Trusted());
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('vertraut'), findsOneWidget);
+    expect(find.text('Erneut versuchen'), findsNothing);
     await stopApp(tester);
   });
 

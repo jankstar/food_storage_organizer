@@ -28,6 +28,3 @@ Changes made offline are merged the next time two devices meet on the same Wi-Fi
 
 iOS 15 or later and macOS 12 or later.
 
-## Documentation
-
-The full specification (in German) is located in [`specs`](specs/README.md).

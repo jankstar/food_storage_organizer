@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:food_storage_organizer/network/discovery/discovery_controller.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
 import 'package:food_storage_organizer/network/discovery/peer.dart';
 import 'package:food_storage_organizer/network/discovery/service_txt.dart';
+import 'package:food_storage_organizer/network/signaling/connection.dart';
+import 'package:food_storage_organizer/network/signaling/handshake.dart';
+import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
 import 'package:food_storage_organizer/network/signaling/tcp_listener.dart';
+import 'package:food_storage_organizer/network/signaling/verification.dart';
 
 const ownId = '11111111-0000-4000-8000-000000000001';
 const peerId = '3f2a0000-0000-4000-8000-000000000002';
@@ -43,6 +48,11 @@ class FakeDiscoveryService implements DiscoveryService {
   /// Holds back start and stop to simulate a slow platform.
   Duration delay = Duration.zero;
   Object? startError;
+  final List<String> resolvedAgain = [];
+
+  @override
+  Future<void> resolveAgain(String serviceName) async =>
+      resolvedAgain.add(serviceName);
 
   @override
   Future<void> start({
@@ -73,8 +83,14 @@ class FakePortListener implements PortListener {
   int openPorts = 0;
   int maxOpenPorts = 0;
 
+  void Function(ByteConnection connection)? connect;
+
   @override
-  Future<int> open({required void Function(String message) onNotice}) async {
+  Future<int> open({
+    required void Function(ByteConnection connection) onConnection,
+    required void Function(String message) onNotice,
+  }) async {
+    connect = onConnection;
     openPorts++;
     if (openPorts > maxOpenPorts) maxOpenPorts = openPorts;
     return 50000;
@@ -84,7 +100,98 @@ class FakePortListener implements PortListener {
   Future<void> close() async => openPorts = 0;
 }
 
+/// Connection without content, for tests that script the check itself.
+class FakeConnection implements ByteConnection {
+  FakeConnection([this.remoteAddress = '192.168.1.99']);
+
+  @override
+  final String remoteAddress;
+  bool isClosed = false;
+
+  @override
+  Stream<Uint8List> get input => const Stream.empty();
+
+  @override
+  void send(List<int> bytes) {}
+
+  @override
+  Future<void> finish() async => isClosed = true;
+
+  @override
+  void abort() => isClosed = true;
+}
+
+class FakeDial implements PendingConnection {
+  FakeDial(this.address, this.port);
+
+  final String address;
+  final int port;
+  final Completer<ByteConnection> _completer = Completer();
+  bool isCancelled = false;
+
+  void succeed([ByteConnection? connection]) =>
+      _completer.complete(connection ?? FakeConnection(address));
+
+  void fail() => _completer.completeError(Exception('refused'));
+
+  @override
+  Future<ByteConnection> get connection => _completer.future;
+
+  @override
+  void cancel() {
+    isCancelled = true;
+    if (!_completer.isCompleted) fail();
+  }
+}
+
+class FakeVerification implements Verification {
+  FakeVerification(this.connection, this.checkDevice);
+
+  final ByteConnection connection;
+  final DeviceCheck Function(String deviceId) checkDevice;
+  final Completer<HandshakeResult> _completer = Completer();
+  bool isCancelled = false;
+
+  void complete(HandshakeResult result) => _completer.complete(result);
+
+  @override
+  Future<HandshakeResult> get result => _completer.future;
+
+  @override
+  void cancel() {
+    isCancelled = true;
+    connection.abort();
+    if (!_completer.isCompleted) complete(const Unfinished('abgebrochen'));
+  }
+}
+
+/// Records connection attempts and checks. Tests decide their outcome.
+class FakeNetwork {
+  final List<FakeDial> dials = [];
+  final List<FakeVerification> verifications = [];
+
+  /// Lets every attempt fail at once.
+  bool refuseAll = false;
+
+  PendingConnection dial(String address, int port) {
+    final dial = FakeDial(address, port);
+    dials.add(dial);
+    if (refuseAll) dial.fail();
+    return dial;
+  }
+
+  Verification verify(
+    ByteConnection connection,
+    DeviceCheck Function(String deviceId) checkDevice,
+  ) {
+    final verification = FakeVerification(connection, checkDevice);
+    verifications.add(verification);
+    return verification;
+  }
+}
+
 class Harness {
+  final network = FakeNetwork();
   final service = FakeDiscoveryService();
   final port = FakePortListener();
   DateTime now = DateTime(2026, 12, 25, 17, 42);
@@ -93,6 +200,8 @@ class Harness {
     own: ownTxt,
     service: service,
     portListener: port,
+    dial: network.dial,
+    verify: network.verify,
     now: () => now,
   );
 }

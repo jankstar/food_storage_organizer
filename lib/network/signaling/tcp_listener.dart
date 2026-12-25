@@ -1,18 +1,22 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'connection.dart';
+
 /// The TCP port other devices connect to (S-13).
 abstract interface class PortListener {
   /// Opens a port chosen by the system and returns its number. Opening again
   /// reuses the previous port if it is still free.
-  Future<int> open({required void Function(String message) onNotice});
+  Future<int> open({
+    required void Function(ByteConnection connection) onConnection,
+    required void Function(String message) onNotice,
+  });
 
   /// Closes the port. Safe to call when it is not open.
   Future<void> close();
 }
 
-/// Listens on IPv4 and IPv6 and closes every connection at once. The protocol
-/// follows in block 1.2.
+/// Listens on IPv4 and IPv6.
 class TcpPortListener implements PortListener {
   TcpPortListener({this._bind = _bindDualStack});
 
@@ -28,16 +32,23 @@ class TcpPortListener implements PortListener {
       ServerSocket.bind(InternetAddress.anyIPv6, port, v6Only: false);
 
   @override
-  Future<int> open({required void Function(String message) onNotice}) async {
+  Future<int> open({
+    required void Function(ByteConnection connection) onConnection,
+    required void Function(String message) onNotice,
+  }) async {
     if (_server != null) throw StateError('Port is already open');
     final server = _server = await _bindPreferred(onNotice);
     _lastPort = server.port;
     server.listen((socket) {
-      onNotice(
-        'Eingehende Verbindung von ${socket.remoteAddress.address} '
-        'geschlossen',
-      );
-      socket.destroy();
+      final SocketConnection connection;
+      try {
+        connection = SocketConnection(socket);
+      } on SocketException {
+        // The other side was gone before its address could be read.
+        socket.destroy();
+        return;
+      }
+      onConnection(connection);
     }, onError: (Object error) => onNotice('Fehler am TCP-Port: $error'));
     return server.port;
   }

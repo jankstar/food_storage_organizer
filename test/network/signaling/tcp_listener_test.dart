@@ -46,7 +46,8 @@ void main() {
     );
   });
 
-  Future<int> open() => listener.open(onNotice: notices.add);
+  Future<int> open() =>
+      listener.open(onConnection: (_) {}, onNotice: notices.add);
 
   test('the system chooses the first port, reopening reuses it', () async {
     expect(await open(), 50000);

@@ -31,8 +31,16 @@ class PeerRegistry {
 
   List<Peer> get peers => List.unmodifiable(_peers.values);
 
+  Peer? peerOf(String deviceId) => _peers[deviceId];
+
   /// Whether the search currently sees the service of this device (S-15).
   bool get isOwnServiceVisible => _deviceByService.containsValue(ownDeviceId);
+
+  /// Names of the visible services of a device.
+  List<String> serviceNamesOf(String deviceId) => [
+    for (final MapEntry(:key, :value) in _deviceByService.entries)
+      if (value == deviceId) key,
+  ];
 
   /// Handles a service that appeared, changed or was resolved.
   Sighting serviceSeen({

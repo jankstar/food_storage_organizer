@@ -62,6 +62,10 @@ abstract interface class DiscoveryService {
     required void Function(DiscoveryEvent event) onEvent,
   });
 
+  /// Determines addresses and port of a visible service again. The answer
+  /// arrives as [ServiceSeen]. Does nothing if the service is not visible.
+  Future<void> resolveAgain(String serviceName);
+
   /// Stops both. Safe to call when not started or only partly started.
   Future<void> stop();
 }

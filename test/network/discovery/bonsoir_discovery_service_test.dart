@@ -105,6 +105,29 @@ void main() {
     await service.stop();
   });
 
+  test('resolves a visible service again on demand', () async {
+    await start();
+    final sink = sinks['discovery']!;
+    final name = txt().serviceName;
+    await service.resolveAgain(name);
+    expect(count('discovery.resolveService'), 0);
+
+    sink.success(native('discoveryServiceFound'));
+    sink.success(native('discoveryServiceResolved', resolved: true));
+    await pumpEventQueue();
+    await service.resolveAgain(name);
+    expect(count('discovery.resolveService'), 2);
+    sink.success(native('discoveryServiceResolved', resolved: true));
+    await pumpEventQueue();
+    expect(events.whereType<ServiceSeen>(), hasLength(3));
+
+    sink.success(native('discoveryServiceLost'));
+    await pumpEventQueue();
+    await service.resolveAgain(name);
+    expect(count('discovery.resolveService'), 2);
+    await service.stop();
+  });
+
   test('only a failed browser ends the search', () async {
     await start();
     final sink = sinks['discovery']!;

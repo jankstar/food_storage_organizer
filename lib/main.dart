@@ -8,22 +8,36 @@ import 'network/discovery/device_id.dart';
 import 'network/discovery/discovery_controller.dart';
 import 'network/discovery/peer.dart';
 import 'network/discovery/service_txt.dart';
+import 'network/signaling/connection.dart';
+import 'network/signaling/handshake.dart';
 import 'network/signaling/tcp_listener.dart';
+import 'network/signaling/verification.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final own = ServiceTxt(
+    version: protocolVersion,
+    householdHash: householdHashOf(testHouseholdId),
+    // New on every start until stage 3 stores it, like the key pair.
+    deviceId: generateDeviceId(),
+    platform: defaultTargetPlatform == TargetPlatform.iOS
+        ? PeerPlatform.ios
+        : PeerPlatform.macos,
+  );
+  final identity = await createTestIdentity(
+    deviceId: own.deviceId,
+    householdHash: own.householdHash,
+  );
+  final issuers = await testIssuers();
   final controller = DiscoveryController(
-    own: ServiceTxt(
-      version: protocolVersion,
-      householdHash: householdHashOf(testHouseholdId),
-      // New on every start until stage 3 stores it.
-      deviceId: generateDeviceId(),
-      platform: defaultTargetPlatform == TargetPlatform.iOS
-          ? PeerPlatform.ios
-          : PeerPlatform.macos,
-    ),
+    own: own,
     service: BonsoirDiscoveryService(),
     portListener: TcpPortListener(),
+    dial: dialSocket,
+    verify: (connection, checkDevice) => HandshakeVerification(
+      connection,
+      Handshake(identity: identity, issuers: issuers, checkDevice: checkDevice),
+    ),
   );
   runApp(FoodStorageApp(controller: controller));
 }

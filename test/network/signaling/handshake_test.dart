@@ -1,0 +1,244 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:food_storage_organizer/network/signaling/handshake.dart';
+import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
+import 'package:food_storage_organizer/network/signaling/membership.dart';
+import 'package:food_storage_organizer/network/signaling/signed_text.dart';
+
+import '../../support/fakes.dart';
+import '../../support/identities.dart';
+
+void main() {
+  late TestKeys keys;
+  late DeviceIdentity own;
+  late DeviceIdentity peer;
+
+  setUp(() async {
+    keys = await TestKeys.create();
+    own = await keys.identity(ownId);
+    peer = await keys.identity(peerId);
+  });
+
+  Handshake handshake(
+    DeviceIdentity identity, {
+    DeviceCheck check = DeviceCheck.accepted,
+    int version = 1,
+  }) => Handshake(
+    identity: identity,
+    issuers: keys.issuers,
+    checkDevice: (_) => check,
+    version: version,
+  );
+
+  Map<String, dynamic> decode(Uint8List message) =>
+      jsonDecode(utf8.decode(message)) as Map<String, dynamic>;
+  Uint8List encode(Object? json) => utf8.encode(jsonEncode(json));
+
+  Matcher rejected(RejectReason reason) =>
+      isA<Rejected>().having((r) => r.reason, 'reason', reason);
+
+  /// Signs a message as [peer] and hands it to [target].
+  Future<HandshakeResult?> receiveSigned(
+    Handshake target,
+    Uint8List targetHello,
+    Uint8List peerHello, {
+    Map<String, Object?> change = const {},
+    SimpleKeyPair? key,
+  }) async {
+    final body = {
+      'type': 'ready',
+      'from': peerId,
+      'to': ownId,
+      'nonceFrom': decode(peerHello)['nonce'],
+      'nonceTo': decode(targetHello)['nonce'],
+      'nr': 1,
+      ...change,
+    };
+    final signed = await SignedText.sign(
+      SigningPurpose.message,
+      jsonEncode(body),
+      key ?? peer.keyPair,
+    );
+    return (await target.receive(encode(signed.toJson()))).result;
+  }
+
+  /// A handshake of the own device that has accepted the hello of [peer].
+  Future<(Handshake, Uint8List, Uint8List)> afterHello() async {
+    final a = handshake(own);
+    final helloA = a.hello();
+    final helloB = handshake(peer).hello();
+    expect((await a.receive(helloB)).result, isNull);
+    return (a, helloA, helloB);
+  }
+
+  test('both sides trust each other', () async {
+    final a = handshake(own);
+    final b = handshake(peer);
+    final readyA = await a.receive(b.hello());
+    final readyB = await b.receive(a.hello());
+    expect(readyA.result, isNull);
+    expect((await a.receive(readyB.send.single)).result, isA<Trusted>());
+    expect((await b.receive(readyA.send.single)).result, isA<Trusted>());
+  });
+
+  test('a foreign device is rejected on both sides', () async {
+    final foreign = await keys.identity(
+      peerId,
+      issuerKey: await Ed25519().newKeyPair(),
+    );
+    final a = handshake(own);
+    final b = handshake(foreign);
+    final step = await a.receive(b.hello());
+    expect(step.result, rejected(RejectReason.certificate));
+    await b.receive(a.hello());
+    expect(
+      (await b.receive(step.send.single)).result,
+      rejected(RejectReason.byPeer),
+    );
+  });
+
+  test('another household is rejected', () async {
+    final other = await keys.identity(peerId, householdHash: '0' * 16);
+    expect(
+      (await handshake(own).receive(handshake(other).hello())).result,
+      rejected(RejectReason.certificate),
+    );
+  });
+
+  test('another device than expected is rejected', () async {
+    final a = handshake(own, check: DeviceCheck.mismatch);
+    expect(
+      (await a.receive(handshake(peer).hello())).result,
+      rejected(RejectReason.deviceId),
+    );
+  });
+
+  test('an unknown device is closed without an error message', () async {
+    final a = handshake(own, check: DeviceCheck.unknown);
+    final step = await a.receive(handshake(peer).hello());
+    expect(step.result, isA<Unfinished>());
+    expect(step.send, isEmpty);
+  });
+
+  test('a device rejected before is told so', () async {
+    final a = handshake(own, check: DeviceCheck.alreadyRejected);
+    final b = handshake(peer);
+    final step = await a.receive(b.hello());
+    expect(step.result, isA<Unfinished>());
+    expect(
+      (await b.receive(step.send.single)).result,
+      rejected(RejectReason.byPeer),
+    );
+  });
+
+  test('another protocol version is not a rejection', () async {
+    final a = handshake(own);
+    final b = handshake(peer, version: 2);
+    final step = await a.receive(b.hello());
+    expect(step.result, isA<IncompatibleVersion>());
+    expect(
+      (await b.receive(step.send.single)).result,
+      isA<IncompatibleVersion>(),
+    );
+  });
+
+  test('a correct signed message is trusted', () async {
+    final (a, helloA, helloB) = await afterHello();
+    expect(await receiveSigned(a, helloA, helloB), isA<Trusted>());
+  });
+
+  test('a wrong signature is rejected', () async {
+    final (a, helloA, helloB) = await afterHello();
+    expect(
+      await receiveSigned(a, helloA, helloB, key: own.keyPair),
+      rejected(RejectReason.signature),
+    );
+  });
+
+  test('a body changed after signing is rejected', () async {
+    final a = handshake(own);
+    final b = handshake(peer);
+    await a.receive(b.hello());
+    final ready = decode((await b.receive(a.hello())).send.single);
+    ready['body'] = '${ready['body']} ';
+    expect(
+      (await a.receive(encode(ready))).result,
+      rejected(RejectReason.signature),
+    );
+  });
+
+  test('a message of an old connection is rejected', () async {
+    final oldA = handshake(own);
+    final oldB = handshake(peer);
+    await oldA.receive(oldB.hello());
+    final oldReady = (await oldB.receive(oldA.hello())).send.single;
+    expect((await oldA.receive(oldReady)).result, isA<Trusted>());
+
+    // Everything the peer sent is played back to a new connection.
+    final a = handshake(own);
+    await a.receive(oldB.hello());
+    expect(
+      (await a.receive(oldReady)).result,
+      rejected(RejectReason.signature),
+    );
+  });
+
+  test('a reflected message is rejected', () async {
+    final a = handshake(own);
+    final ready = (await a.receive(handshake(peer).hello())).send.single;
+    expect((await a.receive(ready)).result, rejected(RejectReason.signature));
+  });
+
+  test('a reflected hello ends the connection', () async {
+    final a = handshake(own);
+    expect((await a.receive(a.hello())).result, isA<Unfinished>());
+  });
+
+  test('wrong number, sender or receiver is rejected', () async {
+    const wrong = [
+      ({'nr': 0}, RejectReason.signature),
+      ({'nr': 2}, RejectReason.signature),
+      ({'from': ownId}, RejectReason.deviceId),
+      ({'to': peerId}, RejectReason.deviceId),
+    ];
+    for (final (change, reason) in wrong) {
+      final (a, helloA, helloB) = await afterHello();
+      expect(
+        await receiveSigned(a, helloA, helloB, change: change),
+        rejected(reason),
+        reason: '$change',
+      );
+    }
+  });
+
+  test('malformed messages end the connection without rejection', () async {
+    final malformed = <Uint8List>[
+      Uint8List.fromList([0xff, 0xfe]),
+      utf8.encode('{'),
+      utf8.encode('[]'),
+      utf8.encode('null'),
+      encode({'type': 'offer'}),
+      encode({'type': 'hello'}),
+      encode({'type': 'hello', 'v': 1, 'nonce': 'AA==', 'cert': null}),
+      encode({'type': 'error', 'reason': 'something new'}),
+      encode({'type': 'error'}),
+    ];
+    for (final message in malformed) {
+      final step = await handshake(own).receive(message);
+      expect(step.result, isA<Unfinished>(), reason: '$message');
+      final (a, _, _) = await afterHello();
+      expect((await a.receive(message)).result, isA<Unfinished>());
+    }
+  });
+
+  test('a signed message of unknown type ends the connection', () async {
+    final (a, helloA, helloB) = await afterHello();
+    expect(
+      await receiveSigned(a, helloA, helloB, change: {'type': 'offer'}),
+      isA<Unfinished>(),
+    );
+  });
+}

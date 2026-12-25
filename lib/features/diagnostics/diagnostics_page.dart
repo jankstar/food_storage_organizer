@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/time_format.dart';
 import '../../network/discovery/discovery_controller.dart';
 import '../../network/discovery/peer.dart';
+import '../../network/signaling/peer_connector.dart';
 
 /// Shows the state of the device discovery (B-70, B-72, B-73).
 class DiagnosticsPage extends StatelessWidget {
@@ -26,6 +27,8 @@ class DiagnosticsPage extends StatelessWidget {
               SliverList.list(
                 children: [
                   if (controller.isNetworkUnavailable) const _NetworkNotice(),
+                  if (controller.hasUnreachablePeer)
+                    _UnreachableNotice(onRetry: controller.retryUnreachable),
                   const _SectionHeader('Dieses Gerät'),
                   ListTile(
                     title: const Text('Geräte-ID'),
@@ -55,7 +58,8 @@ class DiagnosticsPage extends StatelessWidget {
                   ),
                   if (peers.isEmpty)
                     const ListTile(title: Text('Keine Geräte gefunden')),
-                  for (final peer in peers) _PeerTile(peer),
+                  for (final peer in peers)
+                    _PeerTile(peer, controller.linkOf(peer.deviceId)),
                   _SectionHeader(
                     'Ereignisse',
                     action: TextButton(
@@ -120,6 +124,31 @@ class _NetworkNotice extends StatelessWidget {
   }
 }
 
+class _UnreachableNotice extends StatelessWidget {
+  const _UnreachableNotice({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.all(16),
+    child: ListTile(
+      leading: const Icon(Icons.portable_wifi_off),
+      title: const Text(
+        'Gerät gefunden, aber nicht erreichbar. Möglicherweise trennt der '
+        'Router die Geräte voneinander.',
+      ),
+      subtitle: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          onPressed: onRetry,
+          child: const Text('Erneut versuchen'),
+        ),
+      ),
+    ),
+  );
+}
+
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader(this.title, {this.action});
 
@@ -141,9 +170,10 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _PeerTile extends StatelessWidget {
-  const _PeerTile(this.peer);
+  const _PeerTile(this.peer, this.link);
 
   final Peer peer;
+  final LinkState link;
 
   @override
   Widget build(BuildContext context) => ListTile(
@@ -153,12 +183,24 @@ class _PeerTile extends StatelessWidget {
       PeerPlatform.macos => Icons.laptop_mac,
     }),
     title: Text(peer.label),
-    subtitle: Text(switch (peer.status) {
-      PeerStatus.offline => 'offline seit ${formatTime(peer.offlineSince!)}',
-      _ when !peer.isCompatible =>
-        'Bitte die App auf allen Geräten aktualisieren.',
-      PeerStatus.found => 'gefunden',
-      PeerStatus.online => 'online',
-    }),
+    subtitle: Text(_status),
   );
+
+  /// Status text (B-74).
+  String get _status {
+    if (peer.status == PeerStatus.offline) {
+      return 'offline seit ${formatTime(peer.offlineSince!)}';
+    }
+    if (!peer.isCompatible) return _updateHint;
+    return switch (link) {
+      LinkTrusted() => 'vertraut',
+      LinkRejected(:final reason) => 'abgewiesen: ${reason.label}',
+      LinkIncompatible() => _updateHint,
+      LinkUnreachable() => 'nicht erreichbar',
+      LinkUnchecked() =>
+        peer.status == PeerStatus.online ? 'online' : 'gefunden',
+    };
+  }
+
+  static const _updateHint = 'Bitte die App auf allen Geräten aktualisieren.';
 }
