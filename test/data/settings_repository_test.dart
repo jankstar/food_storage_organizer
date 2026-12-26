@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/core/app_language.dart';
+import 'package:food_storage_organizer/core/shopping_sort.dart';
 import 'package:food_storage_organizer/data/db/app_database.dart';
 import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
 import 'package:food_storage_organizer/network/discovery/device_id.dart';
@@ -81,6 +82,23 @@ void main() {
       expect((await settings.load()).language, AppLanguage.system);
       expect(await settings.watchLanguage().first, AppLanguage.system);
     }
+  });
+
+  test('keeps the order of the shopping list', () async {
+    final sorts = <ShoppingSort>[];
+    final subscription = settings.watchShoppingSort().listen(sorts.add);
+    await pumpEventQueue();
+    await settings.setShoppingSort(ShoppingSort.recent);
+    await pumpEventQueue();
+    await store('shopping_sort', 'color');
+    await pumpEventQueue();
+    expect(sorts, [
+      ShoppingSort.category,
+      ShoppingSort.recent,
+      ShoppingSort.category,
+    ]);
+    await subscription.cancel();
+    expect(await database.select(database.changes).get(), isEmpty);
   });
 
   test('invalid values are replaced or ignored', () async {

@@ -22,6 +22,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingEmpty => 'The shopping list is empty.';
 
   @override
+  String get shoppingInput => 'What do you need?';
+
+  @override
+  String get shoppingAdd => 'Add';
+
+  @override
+  String get shoppingEmptyHint =>
+      'Type what you need at the top and press Enter.';
+
+  @override
+  String itemAdded(String name) {
+    return '“$name” added';
+  }
+
+  @override
+  String itemIncreased(String name, String quantity) {
+    return '“$name” increased to $quantity';
+  }
+
+  @override
+  String itemDeleted(String name) {
+    return '“$name” deleted';
+  }
+
+  @override
+  String get itemNotSaved => 'The entry could not be saved.';
+
+  @override
+  String get undoImpossible =>
+      'This is no longer possible, the entry has changed since then.';
+
+  @override
+  String get sort => 'Sort by';
+
+  @override
+  String get sortCategory => 'Category';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortRecent => 'Recently added';
+
+  @override
+  String get inCart => 'In the cart';
+
+  @override
+  String get toCart => 'Put into cart';
+
+  @override
+  String get toList => 'Back to the list';
+
+  @override
+  String get completeShopping => 'Complete shopping';
+
+  @override
+  String get shoppingCompleted => 'Shopping completed';
+
+  @override
+  String get quantityMore => 'Increase quantity';
+
+  @override
+  String get quantityLess => 'Decrease quantity';
+
+  @override
+  String get itemDetails => 'Details';
+
+  @override
+  String get itemText => 'Text';
+
+  @override
+  String get itemTextMissing => 'Please enter a text.';
+
+  @override
+  String get itemQuantity => 'Quantity';
+
+  @override
+  String get itemQuantityZero => 'The quantity must be greater than 0.';
+
+  @override
+  String get itemNote => 'Note';
+
+  @override
+  String get itemMissing => 'This entry is no longer on the list.';
+
+  @override
+  String get createProduct => 'Create as product';
+
+  @override
+  String get openProduct => 'Open product';
+
+  @override
+  String get productUnknown => 'Unknown product';
+
+  @override
+  String openEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open entries',
+      one: '1 open entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get productsEmpty => 'There are no products yet.';
 
   @override

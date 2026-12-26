@@ -119,6 +119,186 @@ abstract class AppLocalizations {
   /// **'Die Einkaufsliste ist leer.'**
   String get shoppingEmpty;
 
+  /// No description provided for @shoppingInput.
+  ///
+  /// In de, this message translates to:
+  /// **'Was brauchst du?'**
+  String get shoppingInput;
+
+  /// No description provided for @shoppingAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get shoppingAdd;
+
+  /// No description provided for @shoppingEmptyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe oben ein, was du brauchst, und bestätige mit der Eingabetaste.'**
+  String get shoppingEmptyHint;
+
+  /// No description provided for @itemAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ hinzugefügt'**
+  String itemAdded(String name);
+
+  /// No description provided for @itemIncreased.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ erhöht auf {quantity}'**
+  String itemIncreased(String name, String quantity);
+
+  /// No description provided for @itemDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ gelöscht'**
+  String itemDeleted(String name);
+
+  /// No description provided for @itemNotSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Eintrag konnte nicht gespeichert werden.'**
+  String get itemNotSaved;
+
+  /// No description provided for @undoImpossible.
+  ///
+  /// In de, this message translates to:
+  /// **'Das geht nicht mehr, der Eintrag wurde inzwischen geändert.'**
+  String get undoImpossible;
+
+  /// No description provided for @sort.
+  ///
+  /// In de, this message translates to:
+  /// **'Sortierung'**
+  String get sort;
+
+  /// No description provided for @sortCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get sortCategory;
+
+  /// No description provided for @sortName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt hinzugefügt'**
+  String get sortRecent;
+
+  /// No description provided for @inCart.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Wagen'**
+  String get inCart;
+
+  /// No description provided for @toCart.
+  ///
+  /// In de, this message translates to:
+  /// **'In den Wagen'**
+  String get toCart;
+
+  /// No description provided for @toList.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück auf die Liste'**
+  String get toList;
+
+  /// No description provided for @completeShopping.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkauf abschließen'**
+  String get completeShopping;
+
+  /// No description provided for @shoppingCompleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkauf abgeschlossen'**
+  String get shoppingCompleted;
+
+  /// No description provided for @quantityMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge erhöhen'**
+  String get quantityMore;
+
+  /// No description provided for @quantityLess.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge verringern'**
+  String get quantityLess;
+
+  /// No description provided for @itemDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Einzelheiten'**
+  String get itemDetails;
+
+  /// No description provided for @itemText.
+  ///
+  /// In de, this message translates to:
+  /// **'Text'**
+  String get itemText;
+
+  /// No description provided for @itemTextMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Text eingeben.'**
+  String get itemTextMissing;
+
+  /// No description provided for @itemQuantity.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge'**
+  String get itemQuantity;
+
+  /// No description provided for @itemQuantityZero.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Menge muss größer als 0 sein.'**
+  String get itemQuantityZero;
+
+  /// No description provided for @itemNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz'**
+  String get itemNote;
+
+  /// No description provided for @itemMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Eintrag steht nicht mehr auf der Liste.'**
+  String get itemMissing;
+
+  /// No description provided for @createProduct.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Produkt anlegen'**
+  String get createProduct;
+
+  /// No description provided for @openProduct.
+  ///
+  /// In de, this message translates to:
+  /// **'Produkt öffnen'**
+  String get openProduct;
+
+  /// No description provided for @productUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekanntes Produkt'**
+  String get productUnknown;
+
+  /// No description provided for @openEntries.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 offener Eintrag} other{{count} offene Einträge}}'**
+  String openEntries(int count);
+
   /// No description provided for @productsEmpty.
   ///
   /// In de, this message translates to:

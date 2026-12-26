@@ -2,10 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// Shown where there are no entries yet.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.text});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.hint,
+  });
 
   final IconData icon;
   final String text;
+
+  /// How to begin.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -20,6 +28,7 @@ class EmptyState extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
+          if (hint case final hint?) Text(hint, textAlign: TextAlign.center),
         ],
       ),
     ),

@@ -1,12 +1,14 @@
-import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/app_language.dart';
 import '../core/category.dart';
 import '../core/ean.dart';
 import '../core/quantity.dart';
+import '../core/shopping_sort.dart';
 import '../core/unit.dart';
 import '../data/repositories/product_usage.dart';
+import '../data/repositories/shopping_item.dart';
 import '../data/repositories/storage_location_repository.dart';
 import '../network/discovery/discovery_controller.dart';
 import '../network/signaling/connect_policy.dart';
@@ -121,6 +123,37 @@ extension UnitLabel on Unit {
 /// Label of a stored unit code. An unknown one is shown as it is.
 String unitLabel(AppLocalizations l10n, String code) =>
     Unit.tryParse(code)?.label(l10n) ?? code;
+
+/// All units to choose from, plus [stored] if this version does not know it.
+List<DropdownMenuItem<String>> unitItems(
+  AppLocalizations l10n,
+  String? stored,
+) => [
+  for (final code in {for (final unit in Unit.values) unit.code, ?stored})
+    DropdownMenuItem(value: code, child: Text(unitLabel(l10n, code))),
+];
+
+/// Quantity with unit, such as "1.5 kg" or "2 × Bottle".
+String quantityLabel(AppLocalizations l10n, int quantity, String unit) {
+  final number = formatQuantity(quantity, l10n.localeName);
+  return switch (Unit.tryParse(unit)) {
+    // Their codes are the usual symbols.
+    Unit.l || Unit.ml || Unit.kg || Unit.g => '$number $unit',
+    _ => '$number × ${unitLabel(l10n, unit)}',
+  };
+}
+
+extension ShoppingSortLabel on ShoppingSort {
+  String label(AppLocalizations l10n) => switch (this) {
+    ShoppingSort.category => l10n.sortCategory,
+    ShoppingSort.name => l10n.sortName,
+    ShoppingSort.recent => l10n.sortRecent,
+  };
+}
+
+/// The product may not have arrived from another device yet.
+String entryName(AppLocalizations l10n, ShoppingEntry entry) =>
+    entry.name ?? l10n.productUnknown;
 
 extension QuantityErrorLabel on QuantityError {
   String label(AppLocalizations l10n) => switch (this) {

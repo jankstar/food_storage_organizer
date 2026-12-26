@@ -19,11 +19,14 @@ final _negative = RegExp(r'^[-−]\s*\d*(?:[.,]\d*)?$');
 /// Digits before the decimal separator. Far more than anyone stores.
 const _maxDigits = 9;
 
+/// Largest quantity that can be typed.
+const int maxQuantity = 999999999999;
+
 /// Reads a quantity with comma or dot and up to three decimals (F-05). Exactly
 /// one of the results is set.
 ///
 /// The thousands separator of [locale] is refused before exactly three digits:
-/// "1.000" may mean 1 or 1000 in German.
+/// "1.000" may mean 1 or 1000 in German. After a single 0 it is clear.
 ({int? value, QuantityError? error}) parseQuantity(String text, String locale) {
   ({int? value, QuantityError? error}) fail(QuantityError error) =>
       (value: null, error: error);
@@ -41,6 +44,7 @@ const _maxDigits = 9;
     return fail(QuantityError.invalid);
   }
   if (decimals.length == 3 &&
+      whole != '0' &&
       separator == NumberFormat.decimalPattern(locale).symbols.GROUP_SEP) {
     return fail(QuantityError.ambiguous);
   }

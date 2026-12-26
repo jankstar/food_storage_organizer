@@ -7,7 +7,9 @@ import 'package:food_storage_organizer/app/app.dart';
 import 'package:food_storage_organizer/core/app_language.dart';
 import 'package:food_storage_organizer/data/db/change_log.dart';
 import 'package:food_storage_organizer/data/repositories/product_repository.dart';
+import 'package:food_storage_organizer/data/repositories/product_usage.dart';
 import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
+import 'package:food_storage_organizer/data/repositories/shopping_repository.dart';
 import 'package:food_storage_organizer/data/repositories/storage_location_repository.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_controller.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
@@ -328,13 +330,20 @@ class Harness {
   final AppLanguage language;
   final database = memoryDatabase();
   late final settings = SettingsRepository(database);
-  final usage = FakeProductUsage();
+  late final usage = FakeProductUsage(ShoppingProductUsage(database));
   late final log = ChangeLog(database, deviceId: ownId, now: () => now);
   late final products = ProductRepository(database, log, usage: usage);
+  late final shopping = ShoppingRepository(
+    database,
+    log,
+    products,
+    now: () => now,
+  );
   late final app = FoodStorageApp(
     controller: controller,
     settings: settings,
     language: language,
+    shopping: shopping,
     products: products,
     locations: StorageLocationRepository(database),
   );

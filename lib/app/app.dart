@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_language.dart';
 import '../data/repositories/product_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/shopping_repository.dart';
 import '../data/repositories/storage_location_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../network/discovery/discovery_controller.dart';
@@ -20,6 +21,7 @@ class FoodStorageApp extends StatefulWidget {
     required this.controller,
     required this.settings,
     required this.language,
+    required this.shopping,
     required this.products,
     required this.locations,
   });
@@ -29,6 +31,7 @@ class FoodStorageApp extends StatefulWidget {
 
   /// The stored language, so that the first frame is already right.
   final AppLanguage language;
+  final ShoppingRepository shopping;
   final ProductRepository products;
   final StorageLocationRepository locations;
 
@@ -89,6 +92,7 @@ class _FoodStorageAppState extends State<FoodStorageApp>
     home: HomePage(
       controller: widget.controller,
       settings: widget.settings,
+      shopping: widget.shopping,
       products: widget.products,
       locations: widget.locations,
     ),

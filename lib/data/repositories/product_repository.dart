@@ -6,6 +6,7 @@ import '../../core/names.dart';
 import '../../core/uuid.dart';
 import '../db/app_database.dart';
 import '../db/change_log.dart';
+import '../db/raw_columns.dart';
 import 'product.dart';
 import 'product_usage.dart';
 
@@ -44,11 +45,7 @@ typedef EanMove = ({String ean, String ownerId});
 
 /// Reads and writes products and their EANs.
 class ProductRepository {
-  ProductRepository(
-    this._database,
-    this._log, {
-    this._usage = const NoProductUsage(),
-  });
+  ProductRepository(this._database, this._log, {required this._usage});
 
   static const _productType = 'product';
   static const _eanType = 'product_ean';
@@ -57,12 +54,16 @@ class ProductRepository {
   final ChangeLog _log;
   final ProductUsage _usage;
 
-  /// Products that match [filter], by name.
-  Stream<List<ProductEntry>> watch(ProductFilter filter) {
+  /// Products that match [filter], by name. With a [limit], names that start
+  /// with the text come first.
+  Stream<List<ProductEntry>> watch(ProductFilter filter, {int? limit}) {
     final products = _database.products;
+    final text = searchTextOf(filter.text);
     final query = _database.select(products)
       ..where((p) => _isDeleted(p).equals(filter.isDeleted))
       ..orderBy([
+        if (limit != null && text.isNotEmpty)
+          (p) => OrderingTerm.desc(_position(p.searchText, text).equals(1)),
         (p) => OrderingTerm.asc(p.searchText),
         (p) => OrderingTerm.asc(p.name),
         (p) => OrderingTerm.asc(p.id),
@@ -81,7 +82,6 @@ class ProductRepository {
       case final category:
         query.where((p) => p.category.equals(category));
     }
-    final text = searchTextOf(filter.text);
     if (text.isNotEmpty) {
       final digits = text.replaceAll(' ', '');
       query.where((p) {
@@ -99,6 +99,7 @@ class ProductRepository {
             );
       });
     }
+    if (limit != null) query.limit(limit);
     return query.map((row) => _entry(row, filter.isDeleted)).watch();
   }
 
@@ -132,7 +133,7 @@ class ProductRepository {
       _database.productEans,
     )..where((e) => e.ean.equals(ean) & e.deleted.not())).getSingleOrNull();
     if (row == null) return null;
-    final owner = await _find(row.productId);
+    final owner = await find(row.productId);
     return owner == null || owner.isDeleted ? null : owner;
   }
 
@@ -148,7 +149,7 @@ class ProductRepository {
     final fields = _fieldsOf(draft);
     final name = fields['name']! as String;
     if (!allowSameName) {
-      final existing = await _findByName(name);
+      final existing = await findByName(name);
       if (existing != null) throw ProductNameExistsException(existing);
       final deleted = await _findDeletedByName(name);
       if (deleted != null) throw ProductNameDeletedException(deleted);
@@ -157,7 +158,7 @@ class ProductRepository {
     await _database
         .into(_database.products)
         .insert(
-          _columns({...fields, 'id': id, 'search_text': searchTextOf(name)}),
+          rawColumns({...fields, 'id': id, 'search_text': searchTextOf(name)}),
         );
     // A missing field has its default: null, or false for `deleted`.
     record(
@@ -197,7 +198,7 @@ class ProductRepository {
     if (name != null &&
         !allowSameName &&
         name.toLowerCase() != original.name.toLowerCase()) {
-      final existing = await _findByName(name, exceptId: id);
+      final existing = await findByName(name, exceptId: id);
       if (existing != null) throw ProductNameExistsException(existing);
     }
     if (changed.isNotEmpty) await _updateProduct(record, id, changed);
@@ -253,7 +254,7 @@ class ProductRepository {
         continue;
       }
       if (!row.deleted && row.productId != productId) {
-        final owner = await _find(row.productId);
+        final owner = await find(row.productId);
         if (owner != null &&
             !owner.isDeleted &&
             !moves.contains((ean: ean, ownerId: owner.id))) {
@@ -277,7 +278,7 @@ class ProductRepository {
     await (_database.update(
       _database.products,
     )..where((p) => p.id.equals(id))).write(
-      _columns<ProductRow>({
+      rawColumns<ProductRow>({
         ...fields,
         if (name != null) 'search_text': searchTextOf(name),
       }),
@@ -290,9 +291,9 @@ class ProductRepository {
     String ean,
     Map<String, Object?> fields,
   ) async {
-    await (_database.update(
-      _database.productEans,
-    )..where((e) => e.ean.equals(ean))).write(_columns<ProductEanRow>(fields));
+    await (_database.update(_database.productEans)
+          ..where((e) => e.ean.equals(ean)))
+        .write(rawColumns<ProductEanRow>(fields));
     record(type: _eanType, objectId: ean, fields: fields);
   }
 
@@ -304,7 +305,8 @@ class ProductRepository {
     _database.productEans,
   )..where((e) => e.ean.equals(ean))).getSingleOrNull();
 
-  Future<ProductEntry?> _find(String id) async {
+  /// The product, deleted or not.
+  Future<ProductEntry?> find(String id) async {
     final isDeleted = _isDeleted(_database.products);
     final query = _database.select(_database.products).addColumns([isDeleted])
       ..where(_database.products.id.equals(id));
@@ -314,7 +316,7 @@ class ProductRepository {
   }
 
   /// A product with the same name, ignoring case (F-12).
-  Future<ProductEntry?> _findByName(String name, {String? exceptId}) async {
+  Future<ProductEntry?> findByName(String name, {String? exceptId}) async {
     for (final row in await _rowsByName(name, isDeleted: false)) {
       if (row.id != exceptId) return _entry(row, false);
     }
@@ -374,16 +376,11 @@ class ProductRepository {
 
   /// Unlike LIKE, this has no wildcards.
   static Expression<bool> _contains(Expression<String> text, String part) =>
-      FunctionCallExpression<int>('instr', [
-        text,
-        Variable<String>(part),
-      ]).isBiggerThanValue(0);
+      _position(text, part).isBiggerThanValue(0);
 
-  static Insertable<T> _columns<T>(Map<String, Object?> values) =>
-      RawValuesInsertable({
-        for (final MapEntry(:key, :value) in values.entries)
-          key: value == null ? const Constant(null) : Variable(value),
-      });
+  /// Counts from 1, or 0 if there is none.
+  static Expression<int> _position(Expression<String> text, String part) =>
+      FunctionCallExpression('instr', [text, Variable<String>(part)]);
 
   /// Values of [draft] by column, checked and ready to be stored.
   static Map<String, Object?> _fieldsOf(ProductDraft draft) {

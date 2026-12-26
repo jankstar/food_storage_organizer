@@ -100,6 +100,44 @@ class Products extends Table {
   bool get isStrict => true;
 }
 
+/// Entries of the shopping list. The columns have the names of the fields in
+/// the change log.
+@DataClassName('ShoppingItemRow')
+@TableIndex(name: 'shopping_item_product', columns: {#productId})
+@TableIndex(name: 'shopping_item_status', columns: {#status})
+class ShoppingItems extends Table {
+  @override
+  String get tableName => 'shopping_item';
+
+  TextColumn get id => text()();
+
+  /// Null for a simple entry, which has a text instead.
+  TextColumn get productId => text().nullable()();
+  TextColumn get itemText => text().named('text').nullable()();
+
+  /// In thousandths (F-02).
+  IntColumn get quantity => integer()();
+  TextColumn get unit => text()();
+  TextColumn get note => text().nullable()();
+
+  /// Code of a `ShoppingStatus`.
+  TextColumn get status => text()();
+
+  /// Id of the device.
+  TextColumn get addedBy => text()();
+
+  /// Milliseconds since 1970, UTC.
+  IntColumn get addedAt => integer()();
+  IntColumn get completedAt => integer().nullable()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
 /// Which product an EAN belongs to (F-11).
 @DataClassName('ProductEanRow')
 @TableIndex(name: 'product_ean_product', columns: {#productId})
@@ -157,6 +195,7 @@ class UnsupportedSchemaException implements Exception {
     Products,
     ProductEans,
     StorageLocations,
+    ShoppingItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -169,7 +208,7 @@ class AppDatabase extends _$AppDatabase {
   UnsupportedSchemaException? get schemaError => _schemaError;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -196,6 +235,11 @@ class AppDatabase extends _$AppDatabase {
             },
             from2To3: (m, schema) =>
                 m.addColumn(schema.product, schema.product.maxStock),
+            from3To4: (m, schema) async {
+              await m.createTable(schema.shoppingItem);
+              await m.createIndex(schema.shoppingItemProduct);
+              await m.createIndex(schema.shoppingItemStatus);
+            },
           ),
         ),
       );

@@ -81,7 +81,7 @@ void main() {
       (app as DatabaseErrorApp).error,
       isA<UnsupportedSchemaException>()
           .having((e) => e.found, 'found', 99)
-          .having((e) => e.supported, 'supported', 3),
+          .having((e) => e.supported, 'supported', 4),
     );
     expect(file.readAsBytesSync(), before);
 

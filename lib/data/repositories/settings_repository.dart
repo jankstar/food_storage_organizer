@@ -1,4 +1,5 @@
 import '../../core/app_language.dart';
+import '../../core/shopping_sort.dart';
 import '../../network/discovery/device_id.dart';
 import '../../network/signaling/connect_policy.dart';
 import '../db/app_database.dart';
@@ -23,6 +24,7 @@ class SettingsRepository {
   static const _deviceIdKey = 'device_id';
   static const _connectModeKey = 'connect_mode';
   static const _languageKey = 'language';
+  static const _shoppingSortKey = 'shopping_sort';
 
   final AppDatabase _database;
 
@@ -53,6 +55,13 @@ class SettingsRepository {
 
   Future<void> setLanguage(AppLanguage language) =>
       _write(_languageKey, language.code);
+
+  /// The current order of the shopping list, then every change (B-11).
+  Stream<ShoppingSort> watchShoppingSort() =>
+      _watch(_shoppingSortKey).map(ShoppingSort.parse).distinct();
+
+  Future<void> setShoppingSort(ShoppingSort sort) =>
+      _write(_shoppingSortKey, sort.name);
 
   /// Falls back to the default if the value is missing or unknown.
   static ConnectMode _parseMode(String? value) =>

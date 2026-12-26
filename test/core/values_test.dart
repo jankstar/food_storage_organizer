@@ -60,10 +60,16 @@ void main() {
       for (final (text, german, english) in [
         ('1.000', null, 1000),
         ('12.500', null, 12500),
-        ('0.125', null, 125),
+        // Clear after a single 0.
+        ('0.125', 125, 125),
+        ('0.500', 500, 500),
+        ('00.125', null, 125),
+        ('.125', null, 125),
+        ('10.125', null, 10125),
         ('1,000', 1000, null),
         ('12,500', 12500, null),
-        ('0,125', 125, null),
+        ('0,125', 125, 125),
+        ('00,125', 125, null),
         ('1.5', 1500, 1500),
         ('1,5', 1500, 1500),
         ('1.00', 1000, 1000),
@@ -154,6 +160,28 @@ void main() {
     expect(searchTextOf('Чай ガ'), 'чай ガ');
     expect(isNameTooLong('ä' * 120), isFalse);
     expect(isNameTooLong('ä' * 121), isTrue);
+  });
+
+  test('converts only between fitting units and without rounding', () {
+    for (final (quantity, from, to, result) in [
+      (1500, 'kg', 'g', 1500000),
+      (500000, 'g', 'kg', 500),
+      (1000, 'g', 'kg', 1),
+      (500, 'g', 'kg', null),
+      (250000, 'ml', 'l', 250),
+      (2000, 'l', 'ml', 2000000),
+      (1000, 'l', 'kg', null),
+      (1000, 'bottle', 'l', null),
+      (1000, 'bottle', 'bottle', 1000),
+      (1000, 'barrel', 'barrel', 1000),
+      (1000, 'barrel', 'l', null),
+    ]) {
+      expect(
+        convertQuantity(quantity, from: from, to: to),
+        result,
+        reason: '$quantity $from $to',
+      );
+    }
   });
 
   test('codes of units and categories', () {

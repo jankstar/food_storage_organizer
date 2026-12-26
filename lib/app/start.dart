@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import '../data/db/app_database.dart';
 import '../data/db/change_log.dart';
 import '../data/repositories/product_repository.dart';
+import '../data/repositories/product_usage.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/shopping_repository.dart';
 import '../data/repositories/storage_location_repository.dart';
 import '../network/discovery/discovery_controller.dart';
 import 'app.dart';
@@ -25,14 +27,18 @@ Future<Widget> createApp({
   } catch (error) {
     return DatabaseErrorApp(error: database.schemaError ?? error);
   }
+  final log = ChangeLog(database, deviceId: settings.deviceId);
+  final products = ProductRepository(
+    database,
+    log,
+    usage: ShoppingProductUsage(database),
+  );
   return FoodStorageApp(
     controller: await createController(settings),
     settings: repository,
     language: settings.language,
-    products: ProductRepository(
-      database,
-      ChangeLog(database, deviceId: settings.deviceId),
-    ),
+    shopping: ShoppingRepository(database, log, products),
+    products: products,
     locations: StorageLocationRepository(database),
   );
 }

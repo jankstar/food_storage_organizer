@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/repositories/product_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/shopping_repository.dart';
 import '../data/repositories/storage_location_repository.dart';
 import '../features/household/household_page.dart';
 import '../features/products/products_page.dart';
@@ -38,12 +39,14 @@ class HomePage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.settings,
+    required this.shopping,
     required this.products,
     required this.locations,
   });
 
   final DiscoveryController controller;
   final SettingsRepository settings;
+  final ShoppingRepository shopping;
   final ProductRepository products;
   final StorageLocationRepository locations;
 
@@ -63,6 +66,10 @@ class _HomePageState extends State<HomePage> {
     for (final area in HomeArea.values) area: GlobalKey(),
   };
   HomeArea _area = HomeArea.shopping;
+  late final StreamSubscription<int> _openCountSubscription;
+
+  /// Open entries of the shopping list (B-18).
+  int _openCount = 0;
 
   bool get _isMac => defaultTargetPlatform == TargetPlatform.macOS;
 
@@ -71,11 +78,17 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     // Works no matter which widget has the focus.
     HardwareKeyboard.instance.addHandler(_onKey);
+    _openCountSubscription = widget.shopping.watchOpenCount().listen(
+      (count) => setState(() => _openCount = count),
+      // The page itself reports the error.
+      onError: (_) {},
+    );
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
+    unawaited(_openCountSubscription.cancel());
     super.dispose();
   }
 
@@ -126,7 +139,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _pageOf(HomeArea area) => switch (area) {
-    HomeArea.shopping => const ShoppingPage(),
+    HomeArea.shopping => ShoppingPage(
+      shopping: widget.shopping,
+      products: widget.products,
+      locations: widget.locations,
+      settings: widget.settings,
+    ),
     HomeArea.products => ProductsPage(
       products: widget.products,
       locations: widget.locations,
@@ -136,6 +154,12 @@ class _HomePageState extends State<HomePage> {
       settings: widget.settings,
     ),
   };
+
+  Widget _icon(AppLocalizations l10n, HomeArea area, IconData icon) => Badge(
+    isLabelVisible: area == HomeArea.shopping && _openCount > 0,
+    label: Text('$_openCount', semanticsLabel: l10n.openEntries(_openCount)),
+    child: Icon(icon),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -160,8 +184,8 @@ class _HomePageState extends State<HomePage> {
           destinations: [
             for (final area in HomeArea.values)
               NavigationDestination(
-                icon: Icon(area.icon),
-                selectedIcon: Icon(area.selectedIcon),
+                icon: _icon(l10n, area, area.icon),
+                selectedIcon: _icon(l10n, area, area.selectedIcon),
                 label: area.label(l10n),
               ),
           ],
@@ -179,14 +203,16 @@ class _HomePageState extends State<HomePage> {
             destinations: [
               for (final area in HomeArea.values)
                 NavigationRailDestination(
-                  icon: Icon(area.icon),
-                  selectedIcon: Icon(area.selectedIcon),
+                  icon: _icon(l10n, area, area.icon),
+                  selectedIcon: _icon(l10n, area, area.selectedIcon),
                   label: Text(area.label(l10n)),
                 ),
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: pages),
+          // Without a container of their own, the pages hide the sidebar from
+          // VoiceOver.
+          Expanded(child: Semantics(container: true, child: pages)),
         ],
       ),
     );

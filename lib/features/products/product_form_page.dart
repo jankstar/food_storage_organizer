@@ -9,8 +9,10 @@ import '../../core/ean.dart';
 import '../../core/names.dart';
 import '../../core/quantity.dart';
 import '../../core/unit.dart';
+import '../../core/widgets/discard_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shortcuts.dart';
+import '../../core/widgets/undo_snack_bar.dart';
 import '../../data/repositories/product.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/storage_location_repository.dart';
@@ -24,6 +26,8 @@ class ProductFormPage extends StatefulWidget {
     required this.products,
     required this.locations,
     this.productId,
+    this.initialName = '',
+    this.onChosen,
   });
 
   final ProductRepository products;
@@ -31,6 +35,13 @@ class ProductFormPage extends StatefulWidget {
 
   /// Null for a new product.
   final String? productId;
+
+  /// Suggested name of a new product.
+  final String initialName;
+
+  /// Called with the created product, or an existing one the user has chosen
+  /// instead because of its name. Must not throw.
+  final Future<void> Function(String productId)? onChosen;
 
   @override
   State<ProductFormPage> createState() => _ProductFormPageState();
@@ -184,7 +195,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   Future<void> _load() async {
     final id = widget.productId;
-    if (id == null) return _fill(const ProductDraft());
+    if (id == null) return _fill(ProductDraft(name: widget.initialName));
     try {
       final draft = await widget.products.load(id);
       if (!mounted) return;
@@ -278,17 +289,19 @@ class _ProductFormPageState extends State<ProductFormPage> {
             moves: _moves,
           );
         } else {
-          await widget.products.create(
+          final id = await widget.products.create(
             draft,
             allowSameName: allowSameName,
             moves: _moves,
           );
+          await widget.onChosen?.call(id);
         }
         return true;
       } on ProductNameExistsException catch (error) {
         if (!mounted) return false;
         switch (await _askAboutName(error.existing)) {
           case _Conflict.open:
+            await widget.onChosen?.call(error.existing.id);
             _replaceWith(error.existing.id);
             return false;
           case _Conflict.proceed:
@@ -411,6 +424,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       }
       return;
     }
+    await widget.onChosen?.call(productId);
     _replaceWith(productId);
   }
 
@@ -456,29 +470,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
     );
   }
 
-  Future<bool> _confirmDiscard() async {
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context);
-        return AlertDialog(
-          title: Text(l10n.discardTitle),
-          content: Text(l10n.discardText),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.discardCancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.discard),
-            ),
-          ],
-        );
-      },
-    );
-    return mounted && (isConfirmed ?? false);
-  }
+  Future<bool> _confirmDiscard() async =>
+      await confirmDiscard(context) && mounted;
 
   Future<void> _leaveChanged() async {
     if (_isBusy) return;
@@ -508,27 +501,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
       return _showMessage(l10n.productNotDeleted);
     }
     if (mounted) navigator.pop();
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.productDeleted(name)),
-          duration: const Duration(seconds: 8),
-          persist: false,
-          action: SnackBarAction(
-            label: l10n.undo,
-            onPressed: () async {
-              try {
-                await products.restore(id);
-              } catch (_) {
-                messenger.showSnackBar(
-                  SnackBar(content: Text(l10n.productNotSaved)),
-                );
-              }
-            },
-          ),
-        ),
-      );
+    showUndoSnackBar(
+      messenger,
+      text: l10n.productDeleted(name),
+      undoLabel: l10n.undo,
+      onUndo: () async {
+        try {
+          await products.restore(id);
+        } catch (_) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.productNotSaved)));
+        }
+      },
+    );
   }
 
   Future<void> _showInUse(String name, ProductInUseException error) {
@@ -646,7 +630,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   initialValue: _unit,
                   isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.productUnit),
-                  items: _unitItems(l10n, _original!.unit),
+                  items: unitItems(l10n, _original!.unit),
                   onChanged: (value) => _selectUnit(value!),
                 ),
                 Row(
@@ -671,7 +655,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                         ),
                         items: [
                           DropdownMenuItem(child: Text(l10n.none)),
-                          ..._unitItems(l10n, _original!.packageUnit),
+                          ...unitItems(l10n, _original!.packageUnit),
                         ],
                         validator: (value) =>
                             value == null &&
@@ -734,15 +718,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
       ),
     ),
   );
-
-  /// All units, plus [stored] if this version does not know it.
-  static List<DropdownMenuItem<String>> _unitItems(
-    AppLocalizations l10n,
-    String? stored,
-  ) => [
-    for (final code in {for (final unit in Unit.values) unit.code, ?stored})
-      DropdownMenuItem(value: code, child: Text(unitLabel(l10n, code))),
-  ];
 
   Widget _quantityField(
     AppLocalizations l10n, {

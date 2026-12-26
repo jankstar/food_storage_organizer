@@ -7,7 +7,9 @@ import 'package:food_storage_organizer/data/db/app_database.dart';
 import 'package:food_storage_organizer/data/db/change_log.dart';
 import 'package:food_storage_organizer/data/repositories/product.dart';
 import 'package:food_storage_organizer/data/repositories/product_repository.dart';
+import 'package:food_storage_organizer/data/repositories/product_usage.dart';
 import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
+import 'package:food_storage_organizer/data/repositories/shopping_repository.dart';
 import 'package:food_storage_organizer/data/repositories/storage_location_repository.dart';
 import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 
@@ -39,7 +41,7 @@ void main() {
     expect(GeneratedHelper.versions.last, database.schemaVersion);
     await verifier.migrateAndValidate(database, database.schemaVersion);
 
-    for (final version in [1, 2]) {
+    for (final version in [1, 2, 3]) {
       final stored = AppDatabase(await verifier.startAt(version));
       addTearDown(stored.close);
       await verifier.migrateAndValidate(stored, stored.schemaVersion);
@@ -81,6 +83,7 @@ void main() {
     await ProductRepository(
       database,
       log,
+      usage: ShoppingProductUsage(database),
     ).create(const ProductDraft(name: 'Reis'));
     expect((await log.changesOf(deviceId)).map((c) => c.number), [1, 2]);
   });
@@ -104,6 +107,7 @@ void main() {
     final products = ProductRepository(
       database,
       ChangeLog(database, deviceId: 'a'),
+      usage: ShoppingProductUsage(database),
     );
     final product = (await products.load('p'))!;
     expect(product.name, 'Äpfel');
@@ -122,6 +126,34 @@ void main() {
       ),
     );
     expect((await products.load('p'))!.maxStock, 3000);
+  });
+
+  test('migration from version 3 keeps data and adds the list', () async {
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(3);
+    schema.rawDatabase
+      ..execute("INSERT INTO setting VALUES ('language', 'en')")
+      ..execute(
+        'INSERT INTO product '
+        '(id, name, unit, max_stock, deleted, search_text) '
+        "VALUES ('p', 'Mehl', 'g', 3000, 0, 'mehl'), "
+        "('q', 'Reis', 'g', NULL, 1, 'reis')",
+      );
+    final database = AppDatabase(schema.newConnection());
+    addTearDown(database.close);
+    await verifier.migrateAndValidate(database, database.schemaVersion);
+    expect((await SettingsRepository(database).load()).language.code, 'en');
+    final log = ChangeLog(database, deviceId: 'a');
+    final products = ProductRepository(
+      database,
+      log,
+      usage: ShoppingProductUsage(database),
+    );
+    expect((await products.load('p'))!.maxStock, 3000);
+    expect((await products.find('q'))!.isDeleted, isTrue);
+    final shopping = ShoppingRepository(database, log, products);
+    await shopping.addText('mehl');
+    expect((await shopping.watch().first).single.productId, 'p');
   });
 
   test('default locations: same ids, not logged, created once', () async {

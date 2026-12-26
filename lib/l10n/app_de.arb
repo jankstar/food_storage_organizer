@@ -4,6 +4,67 @@
   "areaProducts": "Produkte",
   "areaHousehold": "Haushalt",
   "shoppingEmpty": "Die Einkaufsliste ist leer.",
+  "shoppingInput": "Was brauchst du?",
+  "shoppingAdd": "Hinzufügen",
+  "shoppingEmptyHint": "Tippe oben ein, was du brauchst, und bestätige mit der Eingabetaste.",
+  "itemAdded": "„{name}“ hinzugefügt",
+  "@itemAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemIncreased": "„{name}“ erhöht auf {quantity}",
+  "@itemIncreased": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDeleted": "„{name}“ gelöscht",
+  "@itemDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemNotSaved": "Der Eintrag konnte nicht gespeichert werden.",
+  "undoImpossible": "Das geht nicht mehr, der Eintrag wurde inzwischen geändert.",
+  "sort": "Sortierung",
+  "sortCategory": "Kategorie",
+  "sortName": "Name",
+  "sortRecent": "Zuletzt hinzugefügt",
+  "inCart": "Im Wagen",
+  "toCart": "In den Wagen",
+  "toList": "Zurück auf die Liste",
+  "completeShopping": "Einkauf abschließen",
+  "shoppingCompleted": "Einkauf abgeschlossen",
+  "quantityMore": "Menge erhöhen",
+  "quantityLess": "Menge verringern",
+  "itemDetails": "Einzelheiten",
+  "itemText": "Text",
+  "itemTextMissing": "Bitte einen Text eingeben.",
+  "itemQuantity": "Menge",
+  "itemQuantityZero": "Die Menge muss größer als 0 sein.",
+  "itemNote": "Notiz",
+  "itemMissing": "Dieser Eintrag steht nicht mehr auf der Liste.",
+  "createProduct": "Als Produkt anlegen",
+  "openProduct": "Produkt öffnen",
+  "productUnknown": "Unbekanntes Produkt",
+  "openEntries": "{count, plural, =1{1 offener Eintrag} other{{count} offene Einträge}}",
+  "@openEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "productsEmpty": "Es gibt noch keine Produkte.",
   "appVersion": "App-Version",
   "diagnostics": "Diagnose",
