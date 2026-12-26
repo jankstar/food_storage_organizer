@@ -15,6 +15,9 @@ import '../../data/repositories/shopping_repository.dart';
 import '../../data/repositories/storage_location_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/value_labels.dart';
+import '../products/product_form_page.dart';
+import '../scanner/scanned_product.dart';
+import '../scanner/scanner_page.dart';
 import 'shopping_input.dart';
 import 'shopping_item_page.dart';
 import 'shopping_sections.dart';
@@ -135,21 +138,54 @@ class _ShoppingPageState extends State<ShoppingPage>
     );
   }
 
-  Future<bool> _add(Future<ItemAddition> Function() action) async {
+  /// A scan is always confirmed with the quantity (B-45).
+  Future<bool> _add(
+    Future<ItemAddition> Function() action, {
+    bool isScan = false,
+  }) async {
     final addition = await _try(action);
     if (addition == null) return false;
     if (!mounted) return true;
     final l10n = AppLocalizations.of(context);
+    final total = quantityLabel(l10n, addition.total, addition.totalUnit);
     _offerUndo(
-      addition.isNew
+      isScan
+          ? l10n.itemScanned(addition.name, total)
+          : addition.isNew
           ? l10n.itemAdded(addition.name)
-          : l10n.itemIncreased(
-              addition.name,
-              quantityLabel(l10n, addition.total, addition.totalUnit),
-            ),
+          : l10n.itemIncreased(addition.name, total),
       () => widget.shopping.undoAddition(addition),
     );
     return true;
+  }
+
+  void _scan() => unawaited(
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => ScannerPage(onEan: _onEan))),
+  );
+
+  /// Adds a scanned product. An unknown one is created first, which covers the
+  /// scanner until then (B-45, B-46).
+  Future<void> _onEan(String ean) async {
+    final navigator = Navigator.of(context);
+    final product = await resolveScan(context, widget.products, ean);
+    if (product == null || !mounted) return;
+    if (product.productId case final id?) {
+      await _add(() => widget.shopping.addProduct(id), isScan: true);
+      return;
+    }
+    await navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProductFormPage(
+          products: widget.products,
+          locations: widget.locations,
+          scannedEan: ean,
+          onChosen: (id) =>
+              _add(() => widget.shopping.addProduct(id), isScan: true),
+        ),
+      ),
+    );
   }
 
   Future<void> _complete() async {
@@ -267,7 +303,16 @@ class _ShoppingPageState extends State<ShoppingPage>
             _inputFocus.requestFocus,
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.areaShopping)),
+        appBar: AppBar(
+          title: Text(l10n.areaShopping),
+          actions: [
+            IconButton(
+              onPressed: _scan,
+              tooltip: l10n.scan,
+              icon: const Icon(Icons.barcode_reader),
+            ),
+          ],
+        ),
         body: SafeArea(
           child: Column(
             children: [

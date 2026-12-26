@@ -33,6 +33,8 @@
 	<array>
 		<string>_food-storage._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Liest Barcodes und den QR-Code zum Koppeln.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSLocalNetworkUsageDescription</key>

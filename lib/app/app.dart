@@ -10,6 +10,7 @@ import '../data/repositories/storage_location_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../network/discovery/discovery_controller.dart';
 import '../network/signaling/connect_policy.dart';
+import 'app_services.dart';
 import 'app_theme.dart';
 import 'home_page.dart';
 
@@ -24,6 +25,7 @@ class FoodStorageApp extends StatefulWidget {
     required this.shopping,
     required this.products,
     required this.locations,
+    required this.services,
   });
 
   final DiscoveryController controller;
@@ -34,6 +36,7 @@ class FoodStorageApp extends StatefulWidget {
   final ShoppingRepository shopping;
   final ProductRepository products;
   final StorageLocationRepository locations;
+  final AppServices services;
 
   @override
   State<FoodStorageApp> createState() => _FoodStorageAppState();
@@ -43,7 +46,11 @@ class _FoodStorageAppState extends State<FoodStorageApp>
     with WidgetsBindingObserver {
   late final StreamSubscription<ConnectMode> _connectMode;
   late final StreamSubscription<AppLanguage> _languages;
+  late final StreamSubscription<bool> _loadImages;
   late AppLanguage _language = widget.language;
+
+  /// Off until the setting is known.
+  bool _mayLoadImages = false;
 
   @override
   void initState() {
@@ -55,11 +62,15 @@ class _FoodStorageAppState extends State<FoodStorageApp>
     _languages = widget.settings.watchLanguage().listen(
       (language) => setState(() => _language = language),
     );
+    _loadImages = widget.settings.watchLoadImages().listen(
+      (value) => setState(() => _mayLoadImages = value),
+    );
     widget.controller.resume();
   }
 
   @override
   void dispose() {
+    unawaited(_loadImages.cancel());
     unawaited(_languages.cancel());
     unawaited(_connectMode.cancel());
     WidgetsBinding.instance.removeObserver(this);
@@ -81,20 +92,24 @@ class _FoodStorageAppState extends State<FoodStorageApp>
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: appTitle,
-    // Null follows the system.
-    locale: _language == AppLanguage.system ? null : Locale(_language.code),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    theme: lightTheme,
-    darkTheme: darkTheme,
-    home: HomePage(
-      controller: widget.controller,
-      settings: widget.settings,
-      shopping: widget.shopping,
-      products: widget.products,
-      locations: widget.locations,
+  Widget build(BuildContext context) => AppServicesScope(
+    services: widget.services,
+    mayLoadImages: _mayLoadImages,
+    child: MaterialApp(
+      title: appTitle,
+      // Null follows the system.
+      locale: _language == AppLanguage.system ? null : Locale(_language.code),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      home: HomePage(
+        controller: widget.controller,
+        settings: widget.settings,
+        shopping: widget.shopping,
+        products: widget.products,
+        locations: widget.locations,
+      ),
     ),
   );
 }

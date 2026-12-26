@@ -668,4 +668,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryVehicles => 'Bicycle/car/accessories';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get scanHint => 'Hold the barcode in front of the camera.';
+
+  @override
+  String get torchOn => 'Turn on torch';
+
+  @override
+  String get torchOff => 'Turn off torch';
+
+  @override
+  String get cameraStarting => 'Starting camera …';
+
+  @override
+  String get cameraDenied => 'The app is not allowed to use the camera.';
+
+  @override
+  String get cameraDeniedHint =>
+      'Allow access: Settings > Privacy & Security > Camera. You can also type the EAN above.';
+
+  @override
+  String get cameraMissing => 'No camera was found.';
+
+  @override
+  String get cameraMissingHint => 'You can type the EAN above.';
+
+  @override
+  String get cameraFailed => 'The camera could not be started.';
+
+  @override
+  String get eanType => 'Type EAN';
+
+  @override
+  String get eanUse => 'Use EAN';
+
+  @override
+  String eanDeletedText(String ean, String name) {
+    return 'The EAN $ean belongs to the deleted product “$name”. Do you want to restore it or create a new product?';
+  }
+
+  @override
+  String get lookupRunning => 'Searching Open Food Facts …';
+
+  @override
+  String get lookupFound =>
+      'Data from Open Food Facts. It comes from volunteers, so please check it.';
+
+  @override
+  String get lookupSource => 'View product at Open Food Facts';
+
+  @override
+  String get lookupUnknown =>
+      'Open Food Facts does not know this EAN. Please enter the name yourself.';
+
+  @override
+  String get lookupOffline =>
+      'No internet connection. Please enter the name yourself.';
+
+  @override
+  String get lookupTimeout =>
+      'Open Food Facts did not answer in time. Please enter the name yourself.';
+
+  @override
+  String get lookupBusy =>
+      'Open Food Facts is overloaded right now. Please enter the name yourself.';
+
+  @override
+  String get lookupFailed =>
+      'The search at Open Food Facts failed. Please enter the name yourself.';
+
+  @override
+  String get searchInternet => 'Search the internet';
+
+  @override
+  String get linkNotOpened => 'The browser could not be opened.';
+
+  @override
+  String get loadImages => 'Load pictures from the internet';
+
+  @override
+  String get dataSources => 'Data sources';
+
+  @override
+  String get openFoodFacts => 'Open Food Facts';
+
+  @override
+  String get openFoodFactsText =>
+      'Product data and pictures, together with Open Beauty Facts, Open Products Facts and Open Pet Food Facts';
+
+  @override
+  String get licenseDatabase => 'Database';
+
+  @override
+  String get licenseDatabaseText => 'Open Database License (ODbL)';
+
+  @override
+  String get licenseContents => 'Contents of the database';
+
+  @override
+  String get licenseContentsText => 'Database Contents License (DbCL)';
+
+  @override
+  String get licenseImages => 'Pictures';
+
+  @override
+  String get licenseImagesText =>
+      'Creative Commons Attribution-ShareAlike (CC BY-SA)';
+
+  @override
+  String itemScanned(String name, String quantity) {
+    return '“$name” added, now $quantity';
+  }
 }

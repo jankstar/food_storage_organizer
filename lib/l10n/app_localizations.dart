@@ -1312,6 +1312,210 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Fahrrad/Auto/Zubehör'**
   String get categoryVehicles;
+
+  /// No description provided for @scan.
+  ///
+  /// In de, this message translates to:
+  /// **'Scannen'**
+  String get scan;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Halte den Barcode vor die Kamera.'**
+  String get scanHint;
+
+  /// No description provided for @torchOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Taschenlampe einschalten'**
+  String get torchOn;
+
+  /// No description provided for @torchOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Taschenlampe ausschalten'**
+  String get torchOff;
+
+  /// No description provided for @cameraStarting.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamera startet …'**
+  String get cameraStarting;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Die App darf die Kamera nicht verwenden.'**
+  String get cameraDenied;
+
+  /// No description provided for @cameraDeniedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugriff erlauben: Einstellungen > Datenschutz & Sicherheit > Kamera. Du kannst die EAN auch oben eintippen.'**
+  String get cameraDeniedHint;
+
+  /// No description provided for @cameraMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Es wurde keine Kamera gefunden.'**
+  String get cameraMissing;
+
+  /// No description provided for @cameraMissingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Du kannst die EAN oben eintippen.'**
+  String get cameraMissingHint;
+
+  /// No description provided for @cameraFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kamera lässt sich nicht starten.'**
+  String get cameraFailed;
+
+  /// No description provided for @eanType.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN eintippen'**
+  String get eanType;
+
+  /// No description provided for @eanUse.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN übernehmen'**
+  String get eanUse;
+
+  /// No description provided for @eanDeletedText.
+  ///
+  /// In de, this message translates to:
+  /// **'Die EAN {ean} gehört zum gelöschten Produkt „{name}“. Möchtest du es wiederherstellen oder ein neues Produkt anlegen?'**
+  String eanDeletedText(String ean, String name);
+
+  /// No description provided for @lookupRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche bei Open Food Facts …'**
+  String get lookupRunning;
+
+  /// No description provided for @lookupFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben von Open Food Facts. Sie stammen von Freiwilligen, bitte prüfe sie.'**
+  String get lookupFound;
+
+  /// No description provided for @lookupSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Produkt bei Open Food Facts ansehen'**
+  String get lookupSource;
+
+  /// No description provided for @lookupUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Open Food Facts kennt diese EAN nicht. Bitte gib den Namen selbst ein.'**
+  String get lookupUnknown;
+
+  /// No description provided for @lookupOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Internetverbindung. Bitte gib den Namen selbst ein.'**
+  String get lookupOffline;
+
+  /// No description provided for @lookupTimeout.
+  ///
+  /// In de, this message translates to:
+  /// **'Open Food Facts antwortet nicht rechtzeitig. Bitte gib den Namen selbst ein.'**
+  String get lookupTimeout;
+
+  /// No description provided for @lookupBusy.
+  ///
+  /// In de, this message translates to:
+  /// **'Open Food Facts ist gerade überlastet. Bitte gib den Namen selbst ein.'**
+  String get lookupBusy;
+
+  /// No description provided for @lookupFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Suche bei Open Food Facts ist fehlgeschlagen. Bitte gib den Namen selbst ein.'**
+  String get lookupFailed;
+
+  /// No description provided for @searchInternet.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Internet suchen'**
+  String get searchInternet;
+
+  /// No description provided for @linkNotOpened.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Browser lässt sich nicht öffnen.'**
+  String get linkNotOpened;
+
+  /// No description provided for @loadImages.
+  ///
+  /// In de, this message translates to:
+  /// **'Bilder aus dem Internet laden'**
+  String get loadImages;
+
+  /// No description provided for @dataSources.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenquellen'**
+  String get dataSources;
+
+  /// No description provided for @openFoodFacts.
+  ///
+  /// In de, this message translates to:
+  /// **'Open Food Facts'**
+  String get openFoodFacts;
+
+  /// No description provided for @openFoodFactsText.
+  ///
+  /// In de, this message translates to:
+  /// **'Produktdaten und Bilder, dazu Open Beauty Facts, Open Products Facts und Open Pet Food Facts'**
+  String get openFoodFactsText;
+
+  /// No description provided for @licenseDatabase.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenbank'**
+  String get licenseDatabase;
+
+  /// No description provided for @licenseDatabaseText.
+  ///
+  /// In de, this message translates to:
+  /// **'Open Database License (ODbL)'**
+  String get licenseDatabaseText;
+
+  /// No description provided for @licenseContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Inhalte der Datenbank'**
+  String get licenseContents;
+
+  /// No description provided for @licenseContentsText.
+  ///
+  /// In de, this message translates to:
+  /// **'Database Contents License (DbCL)'**
+  String get licenseContentsText;
+
+  /// No description provided for @licenseImages.
+  ///
+  /// In de, this message translates to:
+  /// **'Bilder'**
+  String get licenseImages;
+
+  /// No description provided for @licenseImagesText.
+  ///
+  /// In de, this message translates to:
+  /// **'Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen (CC BY-SA)'**
+  String get licenseImagesText;
+
+  /// No description provided for @itemScanned.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ hinzugefügt, jetzt {quantity}'**
+  String itemScanned(String name, String quantity);
 }
 
 class _AppLocalizationsDelegate

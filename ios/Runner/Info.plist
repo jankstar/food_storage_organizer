@@ -35,6 +35,8 @@
 	<array>
 		<string>_food-storage._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Liest Barcodes und den QR-Code zum Koppeln.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Gleicht Einkaufsliste und Lager mit den Geräten deines Haushalts ab.</string>
 	<key>UIApplicationSceneManifest</key>

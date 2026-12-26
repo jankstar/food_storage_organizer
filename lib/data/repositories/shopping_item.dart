@@ -33,6 +33,7 @@ class ShoppingEntry {
       hasProduct = product != null,
       name = item.productId == null ? item.itemText ?? '' : product?.name,
       category = product?.category,
+      imageUrl = product?.imageUrl,
       quantity = item.quantity,
       unit = item.unit,
       note = item.note,
@@ -53,6 +54,7 @@ class ShoppingEntry {
 
   /// Code, possibly unknown to this version.
   final String? category;
+  final String? imageUrl;
   final int quantity;
   final String unit;
   final String? note;

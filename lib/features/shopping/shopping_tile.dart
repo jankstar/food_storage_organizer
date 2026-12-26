@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/repositories/shopping_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/value_labels.dart';
+import '../products/product_image.dart';
 
 /// What can be done with an entry of the list. All of it works by touch, menu,
 /// keyboard and VoiceOver (B-03).
@@ -165,10 +166,19 @@ class _ShoppingTileState extends State<ShoppingTile> {
     final name = entryName(l10n, _entry);
     return ListTile(
       focusNode: _focus,
-      leading: Checkbox(
-        value: _entry.isInCart,
-        onChanged: (_) => _actions.toggleCart(_entry),
-        semanticLabel: '${_cartLabel(l10n)}: $name',
+      // Leaves room for the name on the iPhone.
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      horizontalTitleGap: 12,
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Checkbox(
+            value: _entry.isInCart,
+            onChanged: (_) => _actions.toggleCart(_entry),
+            semanticLabel: '${_cartLabel(l10n)}: $name',
+          ),
+          ProductImage(url: _entry.imageUrl, category: _entry.category),
+        ],
       ),
       // Read as part of the whole entry.
       title: ExcludeSemantics(child: Text(name)),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/app/app.dart';
+import 'package:food_storage_organizer/app/app_services.dart';
 import 'package:food_storage_organizer/core/app_language.dart';
 import 'package:food_storage_organizer/data/db/change_log.dart';
 import 'package:food_storage_organizer/data/repositories/product_repository.dart';
@@ -26,6 +27,7 @@ import 'package:food_storage_organizer/network/signaling/verification.dart';
 import 'package:food_storage_organizer/network/transport/rtc_connection.dart';
 
 import 'databases.dart';
+import 'fake_services.dart';
 import 'product_usage.dart';
 
 const ownId = '11111111-0000-4000-8000-000000000001';
@@ -346,6 +348,21 @@ class Harness {
     shopping: shopping,
     products: products,
     locations: StorageLocationRepository(database),
+    services: services,
+  );
+  final cameras = FakeCameras();
+  final lookup = FakeLookup();
+  final images = FakeImages();
+  final openedLinks = <Uri>[];
+  bool canOpenLinks = true;
+  late final services = AppServices(
+    lookup: lookup,
+    images: images,
+    createCamera: cameras.create,
+    openLink: (url) async {
+      openedLinks.add(url);
+      return canOpenLinks;
+    },
   );
   final network = FakeNetwork();
   final service = FakeDiscoveryService();

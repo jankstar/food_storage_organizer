@@ -68,6 +68,26 @@ void main() {
     eans: eans,
   );
 
+  test('keeps the picture and finds products by EAN, deleted or not', () async {
+    const url = 'https://images.openfoodfacts.org/a.jpg';
+    final id = await products.create(
+      const ProductDraft(name: 'Reis', imageUrl: url, eans: {_ean1}),
+    );
+    expect((await newChanges()).first.last, containsPair('image_url', url));
+    expect((await products.load(id))!.imageUrl, url);
+    expect((await products.findByEan(_ean1))!.imageUrl, url);
+    expect(await products.findByEan(_ean2), isNull);
+    await products.delete(id);
+    expect((await products.findByEan(_ean1))!.isDeleted, isTrue);
+    expect(await products.ownerOf(_ean1), isNull);
+    // Can be restored, so its picture is still needed.
+    expect(await products.imageUrls(), {url});
+    await products.restore(id);
+    await edit(id, (old) => ProductDraft(name: old.name));
+    expect(await products.findByEan(_ean1), isNull);
+    expect(await products.imageUrls(), isEmpty);
+  });
+
   test('creates a product with all fields', () async {
     final id = await products.create(
       const ProductDraft(

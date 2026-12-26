@@ -86,6 +86,7 @@ void main() {
       final app = await tester.runAsync(() async {
         await SettingsRepository(AppDatabase(executor)).setLanguage(language);
         return createApp(
+          services: Harness().services,
           executor: executor,
           createController: (settings) async {
             h = Harness(connectMode: settings.connectMode);
@@ -109,6 +110,7 @@ void main() {
     for (var i = 0; i < 2; i++) {
       final executor = NativeDatabase(File('${directory.path}/test.sqlite'));
       final app = await createApp(
+        services: Harness().services,
         executor: executor,
         createController: (_) async => Harness().controller,
       ) as FoodStorageApp;

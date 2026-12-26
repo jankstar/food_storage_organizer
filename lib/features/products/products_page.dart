@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/category.dart';
-import '../../core/category_style.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shortcuts.dart';
 import '../../data/repositories/product.dart';
@@ -10,7 +11,10 @@ import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/storage_location_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/value_labels.dart';
+import '../scanner/scanned_product.dart';
+import '../scanner/scanner_page.dart';
 import 'product_form_page.dart';
+import 'product_image.dart';
 
 /// List of products with search and filters (B-30, B-34).
 class ProductsPage extends StatefulWidget {
@@ -49,15 +53,29 @@ class _ProductsPageState extends State<ProductsPage> {
 
   void _onSearch() => _setFilter(category: _filter.category);
 
-  void _open([String? productId]) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => ProductFormPage(
-        products: widget.products,
-        locations: widget.locations,
-        productId: productId,
+  void _open([String? productId, String? scannedEan]) => unawaited(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProductFormPage(
+          products: widget.products,
+          locations: widget.locations,
+          productId: productId,
+          scannedEan: scannedEan,
+        ),
       ),
     ),
   );
+
+  /// Opens the product of an EAN, or a new one for it (B-47).
+  Future<void> _scan() async {
+    final ean = await Navigator.of(context)
+        .push(MaterialPageRoute<String>(builder: (_) => const ScannerPage()));
+    if (ean == null || !mounted) return;
+    final product = await resolveScan(context, widget.products, ean);
+    if (product == null || !mounted) return;
+    final id = product.productId;
+    _open(id, id == null ? ean : null);
+  }
 
   Future<void> _restore(ProductEntry product) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -80,6 +98,11 @@ class _ProductsPageState extends State<ProductsPage> {
         appBar: AppBar(
           title: Text(l10n.areaProducts),
           actions: [
+            IconButton(
+              onPressed: _scan,
+              tooltip: l10n.scan,
+              icon: const Icon(Icons.barcode_reader),
+            ),
             IconButton(
               onPressed: _open,
               tooltip: l10n.productNew,
@@ -192,23 +215,17 @@ class _ProductsPageState extends State<ProductsPage> {
     },
   );
 
-  Widget _tile(AppLocalizations l10n, ProductEntry product) {
-    final group = ProductCategory.tryParse(product.category)?.group;
-    return ListTile(
-      key: ValueKey(product.id),
-      leading: Icon(
-        group?.icon ?? Icons.label_outline,
-        color: group?.color(Theme.of(context).brightness),
-      ),
-      title: Text(product.name),
-      subtitle: Text(categoryLabel(l10n, product.category)),
-      trailing: product.isDeleted
-          ? TextButton(
-              onPressed: () => _restore(product),
-              child: Text(l10n.restore),
-            )
-          : null,
-      onTap: product.isDeleted ? null : () => _open(product.id),
-    );
-  }
+  Widget _tile(AppLocalizations l10n, ProductEntry product) => ListTile(
+    key: ValueKey(product.id),
+    leading: ProductImage(url: product.imageUrl, category: product.category),
+    title: Text(product.name),
+    subtitle: Text(categoryLabel(l10n, product.category)),
+    trailing: product.isDeleted
+        ? TextButton(
+            onPressed: () => _restore(product),
+            child: Text(l10n.restore),
+          )
+        : null,
+    onTap: product.isDeleted ? null : () => _open(product.id),
+  );
 }

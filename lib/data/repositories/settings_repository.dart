@@ -25,6 +25,7 @@ class SettingsRepository {
   static const _connectModeKey = 'connect_mode';
   static const _languageKey = 'language';
   static const _shoppingSortKey = 'shopping_sort';
+  static const _loadImagesKey = 'load_images';
 
   final AppDatabase _database;
 
@@ -62,6 +63,13 @@ class SettingsRepository {
 
   Future<void> setShoppingSort(ShoppingSort sort) =>
       _write(_shoppingSortKey, sort.name);
+
+  /// Whether pictures may be loaded from the internet, then every change
+  /// (B-31). On unless switched off.
+  Stream<bool> watchLoadImages() =>
+      _watch(_loadImagesKey).map((value) => value != 'false').distinct();
+
+  Future<void> setLoadImages(bool value) => _write(_loadImagesKey, '$value');
 
   /// Falls back to the default if the value is missing or unknown.
   static ConnectMode _parseMode(String? value) =>

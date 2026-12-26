@@ -27,6 +27,27 @@ void main() {
     });
   }
 
+  test('asks for the camera only', () {
+    for (final platform in ['ios', 'macos']) {
+      final plist = File('$platform/Runner/Info.plist').readAsStringSync();
+      expect(plist, contains('<key>NSCameraUsageDescription</key>'));
+      expect(plist, isNot(contains('NSMicrophone')));
+      expect(plist, isNot(contains('NSPhotoLibrary')));
+    }
+    for (final build in ['DebugProfile', 'Release']) {
+      final rights = File('macos/Runner/$build.entitlements')
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s+'), '');
+      expect(
+        rights,
+        contains('<key>com.apple.security.device.camera</key><true/>'),
+      );
+      for (final right in ['audio-input', 'microphone', 'photos-library']) {
+        expect(rights, isNot(contains(right)));
+      }
+    }
+  });
+
   test('product name and app id stay, they hold permissions and data', () {
     final config = File('macos/Runner/Configs/AppInfo.xcconfig')
         .readAsStringSync();

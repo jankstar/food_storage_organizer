@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_services.dart';
 import '../../core/category.dart';
 import '../../core/ean.dart';
 import '../../core/names.dart';
@@ -11,13 +12,19 @@ import '../../core/quantity.dart';
 import '../../core/unit.dart';
 import '../../core/widgets/discard_dialog.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/link_button.dart';
 import '../../core/widgets/page_shortcuts.dart';
 import '../../core/widgets/undo_snack_bar.dart';
+import '../../data/ean/links.dart';
+import '../../data/ean/open_food_facts.dart';
+import '../../data/ean/product_lookup.dart';
 import '../../data/repositories/product.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/storage_location_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/value_labels.dart';
+import '../scanner/scanner_page.dart';
+import 'product_image.dart';
 
 /// Creates or edits a product (B-32 to B-34).
 class ProductFormPage extends StatefulWidget {
@@ -27,6 +34,7 @@ class ProductFormPage extends StatefulWidget {
     required this.locations,
     this.productId,
     this.initialName = '',
+    this.scannedEan,
     this.onChosen,
   });
 
@@ -38,6 +46,10 @@ class ProductFormPage extends StatefulWidget {
 
   /// Suggested name of a new product.
   final String initialName;
+
+  /// Added to the product. For a new one, it is looked up on the internet
+  /// once (F-91, F-96).
+  final String? scannedEan;
 
   /// Called with the created product, or an existing one the user has chosen
   /// instead because of its name. Must not throw.
@@ -57,6 +69,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final TextEditingController _minStock = TextEditingController();
   final TextEditingController _maxStock = TextEditingController();
   final TextEditingController _ean = TextEditingController();
+  final FocusNode _nameFocus = FocusNode();
   final FocusNode _eanFocus = FocusNode();
   late final Stream<List<StorageLocation>> _locations = widget.locations
       .watchAll();
@@ -75,6 +88,16 @@ class _ProductFormPageState extends State<ProductFormPage> {
   Set<String> _eans = {};
   final Set<EanMove> _moves = {};
   EanError? _eanError;
+
+  String? _imageUrl;
+
+  /// Whether the scanned EAN is being looked up.
+  bool _isSearching = false;
+  final Completer<void> _lookupCancelled = Completer();
+  LookupResult? _lookup;
+
+  /// Package of a new product according to the lookup.
+  ({int quantity, String unit})? _suggestedPackage;
 
   /// Language the form was last shown in.
   String? _locale;
@@ -103,9 +126,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
     ),
   };
 
-  String _packageText(ProductDraft draft, String locale) => _isNew
-      ? _defaultPackage(draft.unit, locale).text
-      : _quantityText(draft.packageQuantity, locale);
+  String _packageText(ProductDraft draft, String locale) => !_isNew
+      ? _quantityText(draft.packageQuantity, locale)
+      : _suggestedPackage != null
+      ? formatQuantity(_suggestedPackage!.quantity, locale)
+      : _defaultPackage(draft.unit, locale).text;
 
   /// Also changes the package of a new product, unless the user has edited it.
   void _selectUnit(String unit) {
@@ -120,7 +145,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
   }
 
   // Positions in [_input].
+  static const _nameIndex = 0;
   static const _packageQuantityIndex = 3;
+  static const _packageUnitIndex = 4;
   static const _minStockIndex = 5;
   static const _maxStockIndex = 6;
 
@@ -184,9 +211,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   @override
   void dispose() {
+    _cancelLookup();
     for (final text in [_name, _packageQuantity, _minStock, _maxStock, _ean]) {
       text.dispose();
     }
+    _nameFocus.dispose();
     _eanFocus.dispose();
     super.dispose();
   }
@@ -195,7 +224,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   Future<void> _load() async {
     final id = widget.productId;
-    if (id == null) return _fill(ProductDraft(name: widget.initialName));
+    if (id == null) {
+      _fill(ProductDraft(name: widget.initialName));
+      if (widget.scannedEan case final ean?) await _lookUp(ean);
+      return;
+    }
     try {
       final draft = await widget.products.load(id);
       if (!mounted) return;
@@ -203,6 +236,56 @@ class _ProductFormPageState extends State<ProductFormPage> {
     } catch (_) {
       if (mounted) setState(() => _hasLoadError = true);
     }
+  }
+
+  void _cancelLookup() {
+    if (!_lookupCancelled.isCompleted) _lookupCancelled.complete();
+  }
+
+  Future<void> _lookUp(String ean) async {
+    _isSearching = true;
+    final result = await AppServicesScope.servicesOf(context).lookup
+        .byEan(ean, cancelled: _lookupCancelled.future);
+    if (!mounted || _lookupCancelled.isCompleted) return;
+    setState(() {
+      _isSearching = false;
+      _lookup = result;
+    });
+    if (result is LookupFound) _suggest(result.suggestion);
+    // The name is up to the user now, who may already be typing elsewhere.
+    if (_name.text.isEmpty && FocusScope.of(context).focusedChild == null) {
+      _nameFocus.requestFocus();
+    }
+  }
+
+  /// Fills what the user has left empty (F-94). This does not count as input
+  /// of the user, so leaving the page does not ask.
+  void _suggest(ProductSuggestion suggestion) {
+    final initialInput = [..._initialInput];
+    if (suggestion.name case final name? when _name.text.trim().isEmpty) {
+      _name.text = name;
+      initialInput[_nameIndex] = name;
+    }
+    final isPackageUntouched =
+        _packageQuantity.text.trim().isEmpty ||
+        (text: _packageQuantity.text, unit: _packageUnit) ==
+            _defaultPackage(_unit, _locale!);
+    if (suggestion
+        case ProductSuggestion(
+          packageQuantity: final quantity?,
+          packageUnit: final unit?,
+        )
+        when isPackageUntouched) {
+      _suggestedPackage = (quantity: quantity, unit: unit);
+      _packageUnit = unit;
+      _packageQuantity.text = formatQuantity(quantity, _locale!);
+      initialInput[_packageQuantityIndex] = _packageQuantity.text;
+      initialInput[_packageUnitIndex] = unit;
+    }
+    setState(() {
+      _imageUrl = suggestion.imageUrl;
+      _initialInput = initialInput;
+    });
   }
 
   void _fill(ProductDraft draft) {
@@ -214,7 +297,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
         : draft.packageUnit;
     _isStocked = draft.isStocked;
     _locationId = draft.defaultLocationId;
-    _eans = {...draft.eans};
+    _imageUrl = draft.imageUrl;
+    _eans = {...draft.eans, if (_isNew) ?widget.scannedEan};
     for (final (controller, text) in [
       (_name, draft.name),
       (_packageQuantity, _packageText(draft, _locale!)),
@@ -228,6 +312,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
         ..addListener(_onInput);
     }
     _initialInput = _input;
+    // Still has to be saved.
+    if (!_isNew) _eans.addAll({?widget.scannedEan});
   }
 
   ProductDraft _draft() {
@@ -247,6 +333,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       unit: _unit,
       packageQuantity: packageQuantity,
       packageUnit: _packageUnit,
+      imageUrl: _imageUrl,
       minStock: stock(_minStock, _original!.minStock),
       maxStock: stock(_maxStock, _original!.maxStock),
       isStocked: _isStocked,
@@ -267,7 +354,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
     // An EAN that was typed but not added yet.
     if (_ean.text.trim().isNotEmpty && !await _addEan()) return;
     if (!mounted || _isBusy) return;
-    setState(() => _isBusy = true);
+    // Late suggestions must not change what is being saved.
+    _cancelLookup();
+    setState(() {
+      _isBusy = true;
+      _isSearching = false;
+    });
     final isSaved = await _store();
     if (!mounted) return;
     setState(() => _isBusy = false);
@@ -302,7 +394,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         switch (await _askAboutName(error.existing)) {
           case _Conflict.open:
             await widget.onChosen?.call(error.existing.id);
-            _replaceWith(error.existing.id);
+            _replaceWith(error.existing.id, scannedEan: widget.scannedEan);
             return false;
           case _Conflict.proceed:
             allowSameName = true;
@@ -332,6 +424,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
       }
     }
     return false;
+  }
+
+  /// Fills the field for EANs only (B-40).
+  Future<void> _scan() async {
+    final ean = await Navigator.of(context)
+        .push(MaterialPageRoute<String>(builder: (_) => const ScannerPage()));
+    if (ean == null || !mounted) return;
+    _ean.text = ean;
+    await _addEan();
   }
 
   /// Adds the typed EAN. Returns whether there is nothing left to add.
@@ -425,7 +526,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       return;
     }
     await widget.onChosen?.call(productId);
-    _replaceWith(productId);
+    _replaceWith(productId, scannedEan: widget.scannedEan);
   }
 
   Future<_Conflict?> _ask({
@@ -455,7 +556,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
     ),
   );
 
-  void _replaceWith(String productId) {
+  /// A [scannedEan] is handed over, so that it can be saved there.
+  void _replaceWith(String productId, {String? scannedEan}) {
     if (!mounted) return;
     unawaited(
       Navigator.of(context).pushReplacement(
@@ -464,6 +566,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
             products: widget.products,
             locations: widget.locations,
             productId: productId,
+            scannedEan: scannedEan,
           ),
         ),
       ),
@@ -588,9 +691,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
+                Center(
+                  child: ProductImage(
+                    url: _imageUrl,
+                    category: _category,
+                    size: 96,
+                  ),
+                ),
+                ?_lookupInfo(l10n),
                 TextFormField(
                   controller: _name,
-                  autofocus: _isNew,
+                  focusNode: _nameFocus,
+                  autofocus: _isNew && widget.scannedEan == null,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(labelText: l10n.productName),
@@ -719,6 +831,46 @@ class _ProductFormPageState extends State<ProductFormPage> {
     ),
   );
 
+  /// State of the search, and the source of the data (B-43, B-44).
+  Widget? _lookupInfo(AppLocalizations l10n) {
+    final result = _lookup;
+    final source = switch (result) {
+      LookupFound(:final suggestion) => suggestion.sourceUrl,
+      _ => openFoodFactsPageOf(_imageUrl),
+    };
+    final text = switch (result) {
+      _ when _isSearching => l10n.lookupRunning,
+      null => source == null ? null : l10n.lookupFound,
+      LookupFound() => l10n.lookupFound,
+      LookupUnknown() => l10n.lookupUnknown,
+      LookupOffline() => l10n.lookupOffline,
+      LookupTimeout() => l10n.lookupTimeout,
+      LookupBusy() => l10n.lookupBusy,
+      LookupFailed() => l10n.lookupFailed,
+    };
+    if (text == null) return null;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Semantics(liveRegion: true, child: Text(text)),
+            if (source != null)
+              LinkButton(url: source, label: l10n.lookupSource),
+            if (result is LookupUnknown)
+              LinkButton(
+                url: Links.webSearch(widget.scannedEan!),
+                label: l10n.searchInternet,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _quantityField(
     AppLocalizations l10n, {
     required TextEditingController controller,
@@ -755,10 +907,20 @@ class _ProductFormPageState extends State<ProductFormPage> {
           labelText: l10n.productEan,
           errorText: _eanError?.label(l10n),
           errorMaxLines: 3,
-          suffixIcon: IconButton(
-            onPressed: _addEan,
-            tooltip: l10n.eanAdd,
-            icon: const Icon(Icons.add),
+          suffixIcon: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                onPressed: _scan,
+                tooltip: l10n.scan,
+                icon: const Icon(Icons.barcode_reader),
+              ),
+              IconButton(
+                onPressed: _addEan,
+                tooltip: l10n.eanAdd,
+                icon: const Icon(Icons.add),
+              ),
+            ],
           ),
         ),
         onChanged: (_) => _eanError = null,

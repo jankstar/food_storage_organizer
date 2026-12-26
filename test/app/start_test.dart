@@ -40,6 +40,7 @@ void main() {
           starts.add(settings);
           return Harness(connectMode: settings.connectMode).controller;
         },
+        services: Harness().services,
       );
       app as FoodStorageApp;
       expect(app.controller.connectMode, starts.last.connectMode);
@@ -60,6 +61,7 @@ void main() {
     final app = await createApp(
       executor: NativeDatabase(file),
       createController: (_) => fail('must not start'),
+      services: Harness().services,
     );
     expect(app, isA<DatabaseErrorApp>());
     expect(file.readAsBytesSync(), before);
@@ -71,6 +73,7 @@ void main() {
     Future<Widget> start() => createApp(
       executor: NativeDatabase.createInBackground(file),
       createController: (_) => fail('must not start'),
+      services: Harness().services,
     );
     final newer = AppDatabase(NativeDatabase(file));
     await newer.customStatement('PRAGMA user_version = 99');

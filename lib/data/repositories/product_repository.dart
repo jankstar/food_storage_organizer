@@ -119,6 +119,7 @@ class ProductRepository {
       unit: row.unit,
       packageQuantity: row.packageQuantity,
       packageUnit: row.packageUnit,
+      imageUrl: row.imageUrl,
       minStock: row.minStock,
       maxStock: row.maxStock,
       isStocked: row.stocked,
@@ -129,12 +130,24 @@ class ProductRepository {
 
   /// The product [ean] belongs to. Deleted products do not count (F-15).
   Future<ProductEntry?> ownerOf(String ean) async {
-    final row = await (_database.select(
-      _database.productEans,
-    )..where((e) => e.ean.equals(ean) & e.deleted.not())).getSingleOrNull();
-    if (row == null) return null;
-    final owner = await find(row.productId);
+    final owner = await findByEan(ean);
     return owner == null || owner.isDeleted ? null : owner;
+  }
+
+  /// The product [ean] is assigned to, deleted or not (F-98).
+  Future<ProductEntry?> findByEan(String ean) async {
+    final row = await _eanRow(ean);
+    return row == null || row.deleted ? null : find(row.productId);
+  }
+
+  /// Addresses of all pictures. Deleted products count, because they can be
+  /// restored.
+  Future<Set<String>> imageUrls() async {
+    final url = _database.products.imageUrl;
+    final query = _database.selectOnly(_database.products, distinct: true)
+      ..addColumns([url])
+      ..where(url.isNotNull());
+    return (await query.map((row) => row.read(url)!).get()).toSet();
   }
 
   /// Creates a product and returns its id.
@@ -371,6 +384,7 @@ class ProductRepository {
     id: row.id,
     name: row.name,
     category: row.category,
+    imageUrl: row.imageUrl,
     isDeleted: isDeleted,
   );
 
@@ -407,6 +421,7 @@ class ProductRepository {
     'unit': draft.unit,
     'package_quantity': draft.packageQuantity,
     'package_unit': draft.packageUnit,
+    'image_url': draft.imageUrl,
     'min_stock': draft.minStock,
     'max_stock': draft.maxStock,
     'stocked': draft.isStocked,
@@ -419,6 +434,7 @@ class ProductRepository {
     'unit': row.unit,
     'package_quantity': row.packageQuantity,
     'package_unit': row.packageUnit,
+    'image_url': row.imageUrl,
     'min_stock': row.minStock,
     'max_stock': row.maxStock,
     'stocked': row.stocked,

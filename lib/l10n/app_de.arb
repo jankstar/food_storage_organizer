@@ -347,5 +347,59 @@
   "categoryOfficeSupplies": "Schreibwaren/Möbel",
   "categoryFuels": "Kraftstoffe/Gas/Benzin",
   "categoryAppliances": "Elektrogeräte",
-  "categoryVehicles": "Fahrrad/Auto/Zubehör"
+  "categoryVehicles": "Fahrrad/Auto/Zubehör",
+  "scan": "Scannen",
+  "scanHint": "Halte den Barcode vor die Kamera.",
+  "torchOn": "Taschenlampe einschalten",
+  "torchOff": "Taschenlampe ausschalten",
+  "cameraStarting": "Kamera startet …",
+  "cameraDenied": "Die App darf die Kamera nicht verwenden.",
+  "cameraDeniedHint": "Zugriff erlauben: Einstellungen > Datenschutz & Sicherheit > Kamera. Du kannst die EAN auch oben eintippen.",
+  "cameraMissing": "Es wurde keine Kamera gefunden.",
+  "cameraMissingHint": "Du kannst die EAN oben eintippen.",
+  "cameraFailed": "Die Kamera lässt sich nicht starten.",
+  "eanType": "EAN eintippen",
+  "eanUse": "EAN übernehmen",
+  "eanDeletedText": "Die EAN {ean} gehört zum gelöschten Produkt „{name}“. Möchtest du es wiederherstellen oder ein neues Produkt anlegen?",
+  "@eanDeletedText": {
+    "placeholders": {
+      "ean": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lookupRunning": "Suche bei Open Food Facts …",
+  "lookupFound": "Angaben von Open Food Facts. Sie stammen von Freiwilligen, bitte prüfe sie.",
+  "lookupSource": "Produkt bei Open Food Facts ansehen",
+  "lookupUnknown": "Open Food Facts kennt diese EAN nicht. Bitte gib den Namen selbst ein.",
+  "lookupOffline": "Keine Internetverbindung. Bitte gib den Namen selbst ein.",
+  "lookupTimeout": "Open Food Facts antwortet nicht rechtzeitig. Bitte gib den Namen selbst ein.",
+  "lookupBusy": "Open Food Facts ist gerade überlastet. Bitte gib den Namen selbst ein.",
+  "lookupFailed": "Die Suche bei Open Food Facts ist fehlgeschlagen. Bitte gib den Namen selbst ein.",
+  "searchInternet": "Im Internet suchen",
+  "linkNotOpened": "Der Browser lässt sich nicht öffnen.",
+  "loadImages": "Bilder aus dem Internet laden",
+  "dataSources": "Datenquellen",
+  "openFoodFacts": "Open Food Facts",
+  "openFoodFactsText": "Produktdaten und Bilder, dazu Open Beauty Facts, Open Products Facts und Open Pet Food Facts",
+  "licenseDatabase": "Datenbank",
+  "licenseDatabaseText": "Open Database License (ODbL)",
+  "licenseContents": "Inhalte der Datenbank",
+  "licenseContentsText": "Database Contents License (DbCL)",
+  "licenseImages": "Bilder",
+  "licenseImagesText": "Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen (CC BY-SA)",
+  "itemScanned": "„{name}“ hinzugefügt, jetzt {quantity}",
+  "@itemScanned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  }
 }

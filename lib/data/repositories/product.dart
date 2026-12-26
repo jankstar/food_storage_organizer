@@ -6,6 +6,7 @@ class ProductEntry {
     required this.id,
     required this.name,
     this.category,
+    this.imageUrl,
     this.isDeleted = false,
   });
 
@@ -14,6 +15,9 @@ class ProductEntry {
 
   /// Code, possibly unknown to this version.
   final String? category;
+
+  /// Picture from Open Food Facts.
+  final String? imageUrl;
 
   /// False for a deleted product that is still in use (F-14).
   final bool isDeleted;
@@ -27,6 +31,7 @@ class ProductDraft {
     this.unit = 'piece',
     this.packageQuantity,
     this.packageUnit,
+    this.imageUrl,
     this.minStock,
     this.maxStock,
     this.isStocked = true,
@@ -44,6 +49,9 @@ class ProductDraft {
   /// unit may stand alone.
   final int? packageQuantity;
   final String? packageUnit;
+
+  /// Picture from Open Food Facts, not edited by hand (B-32).
+  final String? imageUrl;
   final int? minStock;
   final int? maxStock;
 

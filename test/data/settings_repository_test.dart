@@ -101,6 +101,19 @@ void main() {
     expect(await database.select(database.changes).get(), isEmpty);
   });
 
+  test('pictures are loaded unless switched off', () async {
+    final values = <bool>[];
+    final subscription = settings.watchLoadImages().listen(values.add);
+    await pumpEventQueue();
+    await settings.setLoadImages(false);
+    await pumpEventQueue();
+    await store('load_images', 'maybe');
+    await pumpEventQueue();
+    expect(values, [true, false, true]);
+    await subscription.cancel();
+    expect(await database.select(database.changes).get(), isEmpty);
+  });
+
   test('invalid values are replaced or ignored', () async {
     for (final value in ['', 'x', '3F2A0000-0000-4000-8000-000000000002']) {
       await store('device_id', value);
