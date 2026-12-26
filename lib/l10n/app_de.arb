@@ -6,6 +6,18 @@
   "shoppingEmpty": "Die Einkaufsliste ist leer.",
   "shoppingInput": "Was brauchst du?",
   "shoppingAdd": "Hinzufügen",
+  "shoppingModeAdd": "Einfügen",
+  "shoppingModeSearch": "Suchen",
+  "shoppingSearch": "Auf der Liste suchen",
+  "shoppingNotFound": "Nicht auf der Liste",
+  "shoppingPut": "„{name}“ auf die Liste setzen",
+  "@shoppingPut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "keyboardHide": "Tastatur schließen",
   "shoppingEmptyHint": "Tippe oben ein, was du brauchst, und bestätige mit der Eingabetaste.",
   "itemAdded": "„{name}“ hinzugefügt",

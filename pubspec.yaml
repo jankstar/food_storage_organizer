@@ -46,6 +46,8 @@ dependencies:
   intl: any
   mobile_scanner: ^7.5.1
   url_launcher: ^6.3.3
+  flutter_secure_storage: ^11.2.0
+  qr: ^4.0.1
 
 dev_dependencies:
   flutter_test:

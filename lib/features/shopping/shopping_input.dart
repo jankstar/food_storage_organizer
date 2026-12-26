@@ -11,24 +11,41 @@ import '../../data/repositories/product_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/value_labels.dart';
 
-/// Field for new entries with suggestions, which cover [child] (B-10).
+/// What the field on the shopping list is for (B-27).
+enum ShoppingMode { add, search }
+
+/// Field for new entries with suggestions, which cover the list below (B-10),
+/// or for searching this list (B-27).
 class ShoppingInput extends StatefulWidget {
   const ShoppingInput({
     super.key,
     required this.products,
+    required this.mode,
+    required this.onMode,
+    required this.controller,
+    required this.onChanged,
     required this.focusNode,
     required this.onText,
     required this.onProduct,
-    required this.child,
+    required this.builder,
   });
 
   final ProductRepository products;
+  final ShoppingMode mode;
+  final ValueChanged<ShoppingMode> onMode;
+  final TextEditingController controller;
+
+  /// After every change of the text, by the user or not.
+  final VoidCallback onChanged;
   final FocusNode focusNode;
 
   /// Return whether the entry was added.
   final Future<bool> Function(String text) onText;
   final Future<bool> Function(String productId) onProduct;
-  final Widget child;
+
+  /// Builds the list. The callback puts the text that was searched for on it
+  /// and changes to [ShoppingMode.add].
+  final Widget Function(VoidCallback putOnList) builder;
 
   @override
   State<ShoppingInput> createState() => _ShoppingInputState();
@@ -37,7 +54,6 @@ class ShoppingInput extends StatefulWidget {
 class _ShoppingInputState extends State<ShoppingInput> {
   static const _maxSuggestions = 8;
 
-  final TextEditingController _text = TextEditingController();
   final List<GlobalKey> _tiles = List.generate(
     _maxSuggestions,
     (_) => GlobalKey(),
@@ -49,23 +65,38 @@ class _ShoppingInputState extends State<ShoppingInput> {
   int? _marked;
   bool _isTooLong = false;
 
+  TextEditingController get _text => widget.controller;
+  bool get _isSearching => widget.mode == ShoppingMode.search;
+
+  @override
+  void didUpdateWidget(ShoppingInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The text stays, but means something else.
+    if (oldWidget.mode != widget.mode) _suggest();
+  }
+
   @override
   void dispose() {
     unawaited(_subscription?.cancel());
-    _text.dispose();
     super.dispose();
   }
 
   void _onChanged() {
+    setState(_suggest);
+    widget.onChanged();
+  }
+
+  /// Looks for suggestions for the current text.
+  void _suggest() {
     unawaited(_subscription?.cancel());
     _subscription = null;
     final text = _text.text;
-    setState(() {
-      _marked = null;
-      _isTooLong = false;
-      if (text.trim().isEmpty) _suggestions = const [];
-    });
-    if (text.trim().isEmpty) return;
+    _marked = null;
+    _isTooLong = false;
+    if (_isSearching || text.trim().isEmpty) {
+      _suggestions = const [];
+      return;
+    }
     // Until the new suggestions are there, the old ones stay.
     _subscription = widget.products
         .watch(ProductFilter(text: text), limit: _maxSuggestions)
@@ -127,22 +158,27 @@ class _ShoppingInputState extends State<ShoppingInput> {
   }
 
   void _submit() {
+    if (_isSearching) return;
     if (_marked case final marked? when marked < _suggestions.length) {
       return _add(() => widget.onProduct(_suggestions[marked].id));
     }
+    _addText();
+    widget.focusNode.requestFocus();
+  }
+
+  void _addText() {
     final text = normalizeName(_text.text);
     if (isNameTooLong(text)) {
       setState(() => _isTooLong = true);
     } else if (text.isNotEmpty) {
       _add(() => widget.onText(text));
     }
-    widget.focusNode.requestFocus();
   }
 
-  /// "Done" on the keyboard.
+  /// "Done" on the keyboard. Never adds anything while searching.
   void _onDone() {
     if (defaultTargetPlatform == TargetPlatform.iOS &&
-        _text.text.trim().isEmpty) {
+        (_isSearching || _text.text.trim().isEmpty)) {
       return widget.focusNode.unfocus();
     }
     _submit();
@@ -153,8 +189,8 @@ class _ShoppingInputState extends State<ShoppingInput> {
     final text = _text.text;
     // Evaluated before the suggestions are gone.
     final result = action();
-    _text.clear();
-    _onChanged();
+    _clear();
+    if (_isSearching) widget.onMode(ShoppingMode.add);
     widget.focusNode.requestFocus();
     unawaited(
       result.then((isAdded) {
@@ -165,62 +201,108 @@ class _ShoppingInputState extends State<ShoppingInput> {
     );
   }
 
+  void _clear() {
+    _text.clear();
+    _onChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: _onKey,
-            child: TextField(
-              controller: _text,
-              focusNode: widget.focusNode,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                labelText: l10n.shoppingInput,
-                errorText: _isTooLong ? l10n.nameTooLong(maxNameLength) : null,
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (KeyboardDismisser.isKeyboardVisibleOf(context))
-                      IconButton(
-                        key: const ValueKey(Icons.keyboard_hide),
-                        onPressed: widget.focusNode.unfocus,
-                        tooltip: l10n.keyboardHide,
-                        icon: const Icon(Icons.keyboard_hide),
-                      ),
-                    IconButton(
-                      key: const ValueKey(Icons.add),
-                      onPressed: _submit,
-                      tooltip: l10n.shoppingAdd,
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          ConstrainedBox(
+            // Leaves something of the list with large text and the keyboard.
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.7),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Column(
+                spacing: 8,
+                children: [_modes(l10n), _field(context, l10n)],
               ),
-              onChanged: (_) => _onChanged(),
-              // Keeps the focus for the next entry.
-              onEditingComplete: () {},
-              onSubmitted: (_) => _onDone(),
             ),
           ),
-        ),
-        Expanded(
-          child: Stack(
-            children: [
-              Positioned.fill(child: widget.child),
-              if (_suggestions.isNotEmpty) _list(l10n),
-            ],
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(child: widget.builder(_addText)),
+                if (_suggestions.isNotEmpty) _list(l10n),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+
+  // Belongs to the field, so that the keyboard stays as it is.
+  Widget _modes(AppLocalizations l10n) => TextFieldTapRegion(
+    child: SegmentedButton(
+      expandedInsets: EdgeInsets.zero,
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment(
+          value: ShoppingMode.add,
+          icon: const Icon(Icons.playlist_add),
+          label: Text(l10n.shoppingModeAdd),
+        ),
+        ButtonSegment(
+          value: ShoppingMode.search,
+          icon: const Icon(Icons.search),
+          label: Text(l10n.shoppingModeSearch),
+        ),
+      ],
+      selected: {widget.mode},
+      onSelectionChanged: (modes) => widget.onMode(modes.single),
+    ),
+  );
+
+  Widget _field(BuildContext context, AppLocalizations l10n) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: _onKey,
+    child: TextField(
+      controller: _text,
+      focusNode: widget.focusNode,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: TextInputAction.done,
+      decoration: InputDecoration(
+        labelText: _isSearching ? l10n.shoppingSearch : l10n.shoppingInput,
+        errorText: _isTooLong ? l10n.nameTooLong(maxNameLength) : null,
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (KeyboardDismisser.isKeyboardVisibleOf(context))
+              IconButton(
+                key: const ValueKey(Icons.keyboard_hide),
+                onPressed: widget.focusNode.unfocus,
+                tooltip: l10n.keyboardHide,
+                icon: const Icon(Icons.keyboard_hide),
+              ),
+            if (_isSearching)
+              IconButton(
+                key: const ValueKey(Icons.clear),
+                onPressed: _text.text.isEmpty ? null : _clear,
+                tooltip: l10n.searchClear,
+                icon: const Icon(Icons.clear),
+              )
+            else
+              IconButton(
+                key: const ValueKey(Icons.add),
+                onPressed: _submit,
+                tooltip: l10n.shoppingAdd,
+                icon: const Icon(Icons.add),
+              ),
+          ],
+        ),
+      ),
+      onChanged: (_) => _onChanged(),
+      // Keeps the focus for the next entry.
+      onEditingComplete: () {},
+      onSubmitted: (_) => _onDone(),
+    ),
+  );
 
   // Belongs to the field, so that a tap does not take its focus.
   Widget _list(AppLocalizations l10n) => TextFieldTapRegion(

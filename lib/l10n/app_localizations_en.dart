@@ -28,6 +28,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingAdd => 'Add';
 
   @override
+  String get shoppingModeAdd => 'Add';
+
+  @override
+  String get shoppingModeSearch => 'Search';
+
+  @override
+  String get shoppingSearch => 'Search the list';
+
+  @override
+  String get shoppingNotFound => 'Not on the list';
+
+  @override
+  String shoppingPut(String name) {
+    return 'Put “$name” on the list';
+  }
+
+  @override
   String get keyboardHide => 'Hide keyboard';
 
   @override

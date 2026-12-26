@@ -28,6 +28,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shoppingAdd => 'Hinzufügen';
 
   @override
+  String get shoppingModeAdd => 'Einfügen';
+
+  @override
+  String get shoppingModeSearch => 'Suchen';
+
+  @override
+  String get shoppingSearch => 'Auf der Liste suchen';
+
+  @override
+  String get shoppingNotFound => 'Nicht auf der Liste';
+
+  @override
+  String shoppingPut(String name) {
+    return '„$name“ auf die Liste setzen';
+  }
+
+  @override
   String get keyboardHide => 'Tastatur schließen';
 
   @override

@@ -72,6 +72,12 @@ class ShoppingEntry {
   final ({int quantity, String unit})? package;
 
   late final String sortName = searchTextOf(name ?? '');
+  late final String _searchNote = searchTextOf(note ?? '');
+
+  /// Whether name or note contain [text], which comes from [searchTextOf]
+  /// (B-27).
+  bool matches(String text) =>
+      sortName.contains(text) || _searchNote.contains(text);
 
   bool get canDecrease => quantity - step >= step;
 

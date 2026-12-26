@@ -7,6 +7,7 @@ class EmptyState extends StatelessWidget {
     required this.icon,
     required this.text,
     this.hint,
+    this.action,
   });
 
   final IconData icon;
@@ -14,6 +15,7 @@ class EmptyState extends StatelessWidget {
 
   /// How to begin.
   final String? hint;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -29,6 +31,7 @@ class EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           if (hint case final hint?) Text(hint, textAlign: TextAlign.center),
+          ?action,
         ],
       ),
     ),

@@ -131,6 +131,36 @@ abstract class AppLocalizations {
   /// **'Hinzufügen'**
   String get shoppingAdd;
 
+  /// No description provided for @shoppingModeAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Einfügen'**
+  String get shoppingModeAdd;
+
+  /// No description provided for @shoppingModeSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get shoppingModeSearch;
+
+  /// No description provided for @shoppingSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Liste suchen'**
+  String get shoppingSearch;
+
+  /// No description provided for @shoppingNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht auf der Liste'**
+  String get shoppingNotFound;
+
+  /// No description provided for @shoppingPut.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ auf die Liste setzen'**
+  String shoppingPut(String name);
+
   /// No description provided for @keyboardHide.
   ///
   /// In de, this message translates to:

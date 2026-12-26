@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/category_style.dart';
+import '../../core/names.dart';
 import '../../core/shopping_sort.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shortcuts.dart';
@@ -45,6 +46,10 @@ class ShoppingPage extends StatefulWidget {
 class _ShoppingPageState extends State<ShoppingPage>
     implements ShoppingActions {
   final FocusNode _inputFocus = FocusNode();
+  final TextEditingController _input = TextEditingController();
+
+  /// Not stored (B-27).
+  ShoppingMode _mode = ShoppingMode.add;
   final Map<String, FocusNode> _nodes = {};
   late final StreamSubscription<List<ShoppingEntry>> _entriesSubscription;
   late final StreamSubscription<ShoppingSort> _sortSubscription;
@@ -59,6 +64,9 @@ class _ShoppingPageState extends State<ShoppingPage>
 
   /// A [ShoppingSection] for its heading, or a [ShoppingEntry].
   List<Object> _rows = const [];
+
+  /// What [_rows] are filtered by. Empty for the whole list.
+  String _filter = '';
   Map<String, int> _positions = const {};
 
   @override
@@ -81,6 +89,7 @@ class _ShoppingPageState extends State<ShoppingPage>
     unawaited(_entriesSubscription.cancel());
     unawaited(_sortSubscription.cancel());
     _inputFocus.dispose();
+    _input.dispose();
     super.dispose();
   }
 
@@ -88,10 +97,11 @@ class _ShoppingPageState extends State<ShoppingPage>
     final (entries, sort) = (_entries, _sort);
     if (entries == null || sort == null) return;
     setState(() {
+      _filter = _mode == ShoppingMode.search ? searchTextOf(_input.text) : '';
       _rows = [
         for (final section in sectionsOf([
           for (final entry in entries)
-            if (!_swiped.contains(entry.id)) entry,
+            if (!_swiped.contains(entry.id) && entry.matches(_filter)) entry,
         ], sort)) ...[
           if (section.kind != SectionKind.plain) section,
           ...section.entries,
@@ -102,6 +112,17 @@ class _ShoppingPageState extends State<ShoppingPage>
           if (row is ShoppingEntry) row.id: index,
       };
     });
+  }
+
+  void _setMode(ShoppingMode mode) {
+    setState(() => _mode = mode);
+    _arrange();
+  }
+
+  /// With a shortcut (B-17).
+  void _enter(ShoppingMode mode) {
+    _setMode(mode);
+    _inputFocus.requestFocus();
   }
 
   /// Runs a change of the database and reports a failure. Returns null then.
@@ -299,8 +320,10 @@ class _ShoppingPageState extends State<ShoppingPage>
         (_rows.last as ShoppingEntry).isInCart;
     return PageShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyN, meta: true):
-            _inputFocus.requestFocus,
+        const SingleActivator(LogicalKeyboardKey.keyN, meta: true): () =>
+            _enter(ShoppingMode.add),
+        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () =>
+            _enter(ShoppingMode.search),
       },
       child: Scaffold(
         appBar: AppBar(
@@ -314,42 +337,67 @@ class _ShoppingPageState extends State<ShoppingPage>
           ],
         ),
         body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: ShoppingInput(
-                  products: widget.products,
-                  focusNode: _inputFocus,
-                  onText: (text) => _add(() => widget.shopping.addText(text)),
-                  onProduct: (id) => _add(() => widget.shopping.addProduct(id)),
-                  child: _list(l10n),
-                ),
-              ),
-              if (isAnyInCart)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _complete,
-                      icon: const Icon(Icons.done_all),
-                      label: Text(l10n.completeShopping),
-                    ),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              children: [
+                Expanded(
+                  child: ShoppingInput(
+                    products: widget.products,
+                    mode: _mode,
+                    onMode: _setMode,
+                    controller: _input,
+                    onChanged: _arrange,
+                    focusNode: _inputFocus,
+                    onText: (text) => _add(() => widget.shopping.addText(text)),
+                    onProduct: (id) =>
+                        _add(() => widget.shopping.addProduct(id)),
+                    builder: (putOnList) => _list(l10n, putOnList),
                   ),
                 ),
-            ],
+                // Would also affect entries that are not shown. With very large
+                // text and the keyboard, there is only room for the field.
+                if (isAnyInCart &&
+                    _filter.isEmpty &&
+                    constraints.maxHeight >=
+                        MediaQuery.textScalerOf(context).scale(120))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _complete,
+                        icon: const Icon(Icons.done_all),
+                        label: Text(l10n.completeShopping),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _list(AppLocalizations l10n) {
+  Widget _list(AppLocalizations l10n, VoidCallback putOnList) {
     if (_hasError) {
       return EmptyState(icon: Icons.error_outline, text: l10n.loadFailed);
     }
     final sort = _sort;
     if (_entries == null || sort == null) return const SizedBox();
+    if (_rows.isEmpty && _filter.isNotEmpty) {
+      return EmptyState(
+        icon: Icons.search_off,
+        text: l10n.shoppingNotFound,
+        // Belongs to the field, so that the keyboard stays open.
+        action: TextFieldTapRegion(
+          child: FilledButton(
+            onPressed: putOnList,
+            child: Text(l10n.shoppingPut(normalizeName(_input.text))),
+          ),
+        ),
+      );
+    }
     if (_rows.isEmpty) {
       return EmptyState(
         icon: Icons.shopping_cart_outlined,
@@ -358,6 +406,8 @@ class _ShoppingPageState extends State<ShoppingPage>
       );
     }
     return CustomScrollView(
+      // Another search begins at the top.
+      key: ValueKey(_filter),
       slivers: [
         SliverToBoxAdapter(child: _sortField(l10n, sort)),
         SliverList.builder(
