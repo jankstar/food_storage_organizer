@@ -186,15 +186,20 @@ void main() {
 
   test('codes of units and categories', () {
     expect(Unit.values.map((unit) => unit.code), [
-      'piece', 'l', 'ml', 'kg', 'g', 'bottle', 'can', 'jar', 'bag', 'net', //
+      'piece', 'l', 'ml', 'kg', 'g', 'bottle', 'can', 'jar', 'bag', 'box',
+      'net', //
     ]);
     expect(Unit.tryParse('barrel'), isNull);
+    for (final other in ['piece', 'g', 'net']) {
+      expect(convertQuantity(1000, from: 'box', to: other), isNull);
+      expect(convertQuantity(1000, from: other, to: 'box'), isNull);
+    }
     expect(
       {
         for (final unit in Unit.values)
           if (unit.defaultPackageQuantity == 1000) unit.code,
       },
-      {'piece', 'kg', 'bottle', 'can', 'jar', 'bag', 'net'},
+      {'piece', 'kg', 'bottle', 'can', 'jar', 'bag', 'box', 'net'},
     );
     expect(ProductCategory.values, hasLength(30));
     expect(

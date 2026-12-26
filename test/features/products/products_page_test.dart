@@ -584,6 +584,32 @@ void main() {
     await stopApp(tester);
   });
 
+  testWidgets('a box with six pieces', (tester) async {
+    TextEditingController package() =>
+        tester.widget<TextField>(field('Inhalt je Packung')).controller!;
+    await startApp(tester);
+    await tap(tester, find.byTooltip('Neues Produkt'));
+    await enter(tester, 'Name', 'Eier');
+    await choose(tester, 'Einheit', 'Gramm');
+    expect(package().text, '');
+    await choose(tester, 'Einheit', 'Schachtel');
+    expect(package().text, '1,0');
+    // As unit of the product, of the package and of both stocks.
+    expect(find.text('Schachtel'), findsNWidgets(4));
+    await enter(tester, 'Inhalt je Packung', '6');
+    await choose(tester, 'Einheit der Packung', 'Stück');
+    await tapText(tester, 'Speichern');
+    final draft = await storedDraft(tester, 'Eier');
+    expect(draft.unit, 'box');
+    expect((draft.packageQuantity, draft.packageUnit), (6000, 'piece'));
+
+    await tapText(tester, 'Eier');
+    expect(package().text, '6');
+    expect(find.text('Stück'), findsOneWidget);
+    expect(find.text('Schachtel'), findsNWidgets(3));
+    await stopApp(tester);
+  }, variant: both);
+
   testWidgets('minimum and maximum stock may be zero or empty', (tester) async {
     await startApp(tester);
     await tap(tester, find.byTooltip('Neues Produkt'));

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_language.dart';
+import '../core/widgets/keyboard_dismisser.dart';
 import '../data/repositories/product_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/shopping_repository.dart';
@@ -103,6 +104,7 @@ class _FoodStorageAppState extends State<FoodStorageApp>
       supportedLocales: AppLocalizations.supportedLocales,
       theme: lightTheme,
       darkTheme: darkTheme,
+      builder: (_, child) => KeyboardDismisser(child: child!),
       home: HomePage(
         controller: widget.controller,
         settings: widget.settings,

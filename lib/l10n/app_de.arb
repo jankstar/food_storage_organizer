@@ -6,6 +6,7 @@
   "shoppingEmpty": "Die Einkaufsliste ist leer.",
   "shoppingInput": "Was brauchst du?",
   "shoppingAdd": "Hinzufügen",
+  "keyboardHide": "Tastatur schließen",
   "shoppingEmptyHint": "Tippe oben ein, was du brauchst, und bestätige mit der Eingabetaste.",
   "itemAdded": "„{name}“ hinzugefügt",
   "@itemAdded": {
@@ -318,7 +319,64 @@
   "unitCan": "Dose",
   "unitJar": "Glas",
   "unitBag": "Tüte",
+  "unitBox": "Schachtel",
   "unitNet": "Netz",
+  "unitsPiece": "{count, plural, one{Stück} other{Stück}}",
+  "@unitsPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsBottle": "{count, plural, one{Flasche} other{Flaschen}}",
+  "@unitsBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsCan": "{count, plural, one{Dose} other{Dosen}}",
+  "@unitsCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsJar": "{count, plural, one{Glas} other{Gläser}}",
+  "@unitsJar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsBag": "{count, plural, one{Tüte} other{Tüten}}",
+  "@unitsBag": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsBox": "{count, plural, one{Schachtel} other{Schachteln}}",
+  "@unitsBox": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsNet": "{count, plural, one{Netz} other{Netze}}",
+  "@unitsNet": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "locationCellar": "Keller",
   "locationKitchen": "Küche",
   "locationFridge": "Kühlschrank",

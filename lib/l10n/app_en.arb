@@ -6,6 +6,7 @@
   "shoppingEmpty": "The shopping list is empty.",
   "shoppingInput": "What do you need?",
   "shoppingAdd": "Add",
+  "keyboardHide": "Hide keyboard",
   "shoppingEmptyHint": "Type what you need at the top and press Enter.",
   "itemAdded": "“{name}” added",
   "itemIncreased": "“{name}” increased to {quantity}",
@@ -173,7 +174,64 @@
   "unitCan": "Can",
   "unitJar": "Jar",
   "unitBag": "Bag",
+  "unitBox": "Box",
   "unitNet": "Net bag",
+  "unitsPiece": "{count, plural, one{Piece} other{Pieces}}",
+  "@unitsPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsBottle": "{count, plural, one{Bottle} other{Bottles}}",
+  "@unitsBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsCan": "{count, plural, one{Can} other{Cans}}",
+  "@unitsCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsJar": "{count, plural, one{Jar} other{Jars}}",
+  "@unitsJar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsBag": "{count, plural, one{Bag} other{Bags}}",
+  "@unitsBag": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsBox": "{count, plural, one{Box} other{Boxes}}",
+  "@unitsBox": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitsNet": "{count, plural, one{Net bag} other{Net bags}}",
+  "@unitsNet": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "locationCellar": "Cellar",
   "locationKitchen": "Kitchen",
   "locationFridge": "Fridge",

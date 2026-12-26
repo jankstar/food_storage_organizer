@@ -284,6 +284,99 @@ void main() {
     await stopApp(tester);
   });
 
+  testWidgets('shows what one package holds', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final (language, one, two, bottle) in [
+      (
+        'de',
+        '1 × Schachtel (6 Stück)',
+        '2 × Schachtel (6 Stück)',
+        '1 × Flasche (0,75 l)',
+      ),
+      ('en', '1 × Box (6 Pieces)', '2 × Box (6 Pieces)', '1 × Bottle (0.75 l)'),
+    ]) {
+      await startApp(
+        tester,
+        language: language,
+        products: const [
+          ProductDraft(
+            name: 'Eier',
+            unit: 'box',
+            packageQuantity: 6000,
+            packageUnit: 'piece',
+          ),
+          ProductDraft(
+            name: 'Wein',
+            unit: 'bottle',
+            packageQuantity: 750,
+            packageUnit: 'l',
+          ),
+        ],
+        texts: ['Eier', 'Wein'],
+      );
+      expect(inTile('Eier', find.text(one)), findsOneWidget);
+      expect(inTile('Wein', find.text(bottle)), findsOneWidget);
+      expect(find.bySemanticsLabel('Eier, $one'), findsOneWidget);
+      await tap(tester, inTile('Eier', find.byIcon(Icons.add)));
+      expect(inTile('Eier', find.text(two)), findsOneWidget);
+      expect(find.bySemanticsLabel('Eier, $two'), findsOneWidget);
+
+      // Follows the product.
+      final id = (await stored(tester))['Eier']!.productId!;
+      final original = (await wait(tester, h.products.load(id)))!;
+      await wait(
+        tester,
+        h.products.update(
+          id,
+          original: original,
+          draft: const ProductDraft(
+            name: 'Eier',
+            unit: 'box',
+            packageQuantity: 10000,
+            packageUnit: 'piece',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(two.replaceFirst('6', '10')), findsOneWidget);
+      await stopApp(tester);
+    }
+    semantics.dispose();
+  }, variant: both);
+
+  testWidgets('package contents fit with large text', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 2.0, 3.1]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await startApp(
+        tester,
+        products: const [
+          ProductDraft(
+            name: 'Eier',
+            unit: 'box',
+            packageQuantity: 6000,
+            packageUnit: 'piece',
+          ),
+        ],
+        texts: ['Eier'],
+        size: const Size(320, 568),
+      );
+      // Below the screen with the largest text.
+      await tester.scrollUntilVisible(
+        find.text('1 × Schachtel (6 Stück)'),
+        50,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(tester.takeException(), isNull, reason: '$scale');
+      await stopApp(tester);
+    }
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   testWidgets('VoiceOver has the same actions', (tester) async {
     final semantics = tester.ensureSemantics();
     await startApp(tester, texts: ['Brot']);

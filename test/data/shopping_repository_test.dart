@@ -574,6 +574,60 @@ void main() {
     ]);
   });
 
+  test('contents of a package, only where they say something', () async {
+    for (final (unit, package, packageUnit, itemUnit, expected) in [
+      ('box', 6000, 'piece', 'box', (quantity: 6000, unit: 'piece')),
+      ('bottle', 750000, 'ml', 'bottle', (quantity: 750000, unit: 'ml')),
+      ('piece', 500000, 'g', 'piece', (quantity: 500000, unit: 'g')),
+      // Weights and volumes.
+      ('g', 500000, 'g', 'g', null),
+      ('g', 1000, 'bag', 'g', null),
+      ('kg', 1000, 'bag', 'kg', null),
+      ('ml', 1000, 'bottle', 'ml', null),
+      ('l', 1000, 'bottle', 'l', null),
+      // Incomplete.
+      ('box', null, 'piece', 'box', null),
+      ('box', null, null, 'box', null),
+      ('box', 0, 'piece', 'box', null),
+      // The default.
+      ('box', 1000, 'box', 'box', null),
+      // The entry has another unit.
+      ('box', 6000, 'piece', 'bag', null),
+      ('box', 6000, 'piece', 'piece', null),
+    ]) {
+      final id = await product(
+        'x',
+        unit: unit,
+        package: package,
+        packageUnit: packageUnit,
+      );
+      final item = (await shopping.addProduct(id)).itemId;
+      if (itemUnit != unit) {
+        final entry = (await entries()).singleWhere((e) => e.id == item);
+        final original = ShoppingDraft.of(entry);
+        await shopping.update(
+          item,
+          original: original,
+          draft: ShoppingDraft(quantity: 1000, unit: itemUnit),
+        );
+      }
+      final entry = (await entries()).singleWhere((e) => e.id == item);
+      expect(entry.unit, itemUnit);
+      expect(entry.package, expected, reason: '$unit $package $packageUnit');
+    }
+    // A quantity without unit cannot be saved, but may arrive.
+    final id = await product('y', unit: 'box', package: 1, packageUnit: 'g');
+    final item = (await shopping.addProduct(id)).itemId;
+    await (database.update(database.products)..where((p) => p.id.equals(id)))
+        .write(const ProductsCompanion(packageUnit: Value(null)));
+    expect((await entries()).singleWhere((e) => e.id == item).package, isNull);
+    final simple = (await shopping.addText('Blumen')).itemId;
+    expect(
+      (await entries()).singleWhere((e) => e.id == simple).package,
+      isNull,
+    );
+  });
+
   test('sections in all three orders', () async {
     for (final (name, category) in [
       ('Zucker', 'food_spices'),

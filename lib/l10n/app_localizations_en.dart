@@ -28,6 +28,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingAdd => 'Add';
 
   @override
+  String get keyboardHide => 'Hide keyboard';
+
+  @override
   String get shoppingEmptyHint =>
       'Type what you need at the top and press Enter.';
 
@@ -580,7 +583,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitBag => 'Bag';
 
   @override
+  String get unitBox => 'Box';
+
+  @override
   String get unitNet => 'Net bag';
+
+  @override
+  String unitsPiece(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pieces',
+      one: 'Piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsBottle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bottles',
+      one: 'Bottle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsCan(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cans',
+      one: 'Can',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsJar(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jars',
+      one: 'Jar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsBag(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bags',
+      one: 'Bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsBox(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Boxes',
+      one: 'Box',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsNet(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Net bags',
+      one: 'Net bag',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get locationCellar => 'Cellar';

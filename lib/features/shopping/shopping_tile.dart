@@ -141,7 +141,7 @@ class _ShoppingTileState extends State<ShoppingTile> {
         child: Semantics(
           label: [
             entryName(l10n, _entry),
-            quantityLabel(l10n, _entry.quantity, _entry.unit),
+            entryQuantityLabel(l10n, _entry),
             ?_entry.note,
           ].join(', '),
           customSemanticsActions: {
@@ -186,7 +186,7 @@ class _ShoppingTileState extends State<ShoppingTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(quantityLabel(l10n, _entry.quantity, _entry.unit)),
+            Text(entryQuantityLabel(l10n, _entry)),
             if (_entry.note case final note?)
               Text(note, maxLines: 2, overflow: TextOverflow.ellipsis),
           ],

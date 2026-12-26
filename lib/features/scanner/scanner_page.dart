@@ -154,6 +154,17 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
     unawaited(_handle(ean));
   }
 
+  /// "Done" on the keyboard. In an empty field it closes the keyboard of the
+  /// iPhone, as on the shopping list (B-08).
+  void _onDone() {
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        _text.text.trim().isEmpty) {
+      setState(() => _error = null);
+      return _textFocus.unfocus();
+    }
+    _submit();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -198,7 +209,7 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
                   ),
                   onChanged: (_) => setState(() => _error = null),
                   onEditingComplete: () {},
-                  onSubmitted: (_) => _submit(),
+                  onSubmitted: (_) => _onDone(),
                 ),
               ),
               Expanded(child: _view(l10n)),

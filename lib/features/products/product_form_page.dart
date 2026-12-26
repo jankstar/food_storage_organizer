@@ -11,6 +11,7 @@ import '../../core/names.dart';
 import '../../core/quantity.dart';
 import '../../core/unit.dart';
 import '../../core/widgets/discard_dialog.dart';
+import '../../core/widgets/keyboard_dismisser.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/link_button.dart';
 import '../../core/widgets/page_shortcuts.dart';
@@ -681,6 +682,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   Widget _fields(AppLocalizations l10n) => SafeArea(
     child: SingleChildScrollView(
+      physics: KeyboardDismisser.scrollPhysics,
       padding: const EdgeInsets.all(16),
       child: Center(
         child: ConstrainedBox(

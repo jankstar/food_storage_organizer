@@ -131,6 +131,12 @@ abstract class AppLocalizations {
   /// **'Hinzufügen'**
   String get shoppingAdd;
 
+  /// No description provided for @keyboardHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Tastatur schließen'**
+  String get keyboardHide;
+
   /// No description provided for @shoppingEmptyHint.
   ///
   /// In de, this message translates to:
@@ -1133,11 +1139,59 @@ abstract class AppLocalizations {
   /// **'Tüte'**
   String get unitBag;
 
+  /// No description provided for @unitBox.
+  ///
+  /// In de, this message translates to:
+  /// **'Schachtel'**
+  String get unitBox;
+
   /// No description provided for @unitNet.
   ///
   /// In de, this message translates to:
   /// **'Netz'**
   String get unitNet;
+
+  /// No description provided for @unitsPiece.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Stück} other{Stück}}'**
+  String unitsPiece(num count);
+
+  /// No description provided for @unitsBottle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Flasche} other{Flaschen}}'**
+  String unitsBottle(num count);
+
+  /// No description provided for @unitsCan.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Dose} other{Dosen}}'**
+  String unitsCan(num count);
+
+  /// No description provided for @unitsJar.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Glas} other{Gläser}}'**
+  String unitsJar(num count);
+
+  /// No description provided for @unitsBag.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Tüte} other{Tüten}}'**
+  String unitsBag(num count);
+
+  /// No description provided for @unitsBox.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Schachtel} other{Schachteln}}'**
+  String unitsBox(num count);
+
+  /// No description provided for @unitsNet.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Netz} other{Netze}}'**
+  String unitsNet(num count);
 
   /// No description provided for @locationCellar.
   ///

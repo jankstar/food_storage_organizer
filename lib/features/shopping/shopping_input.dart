@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/names.dart';
+import '../../core/widgets/keyboard_dismisser.dart';
 import '../../data/repositories/product.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -137,6 +139,15 @@ class _ShoppingInputState extends State<ShoppingInput> {
     widget.focusNode.requestFocus();
   }
 
+  /// "Done" on the keyboard.
+  void _onDone() {
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        _text.text.trim().isEmpty) {
+      return widget.focusNode.unfocus();
+    }
+    _submit();
+  }
+
   /// Empties the field at once, so that a second press adds nothing twice.
   void _add(Future<bool> Function() action) {
     final text = _text.text;
@@ -173,16 +184,29 @@ class _ShoppingInputState extends State<ShoppingInput> {
               decoration: InputDecoration(
                 labelText: l10n.shoppingInput,
                 errorText: _isTooLong ? l10n.nameTooLong(maxNameLength) : null,
-                suffixIcon: IconButton(
-                  onPressed: _submit,
-                  tooltip: l10n.shoppingAdd,
-                  icon: const Icon(Icons.add),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (KeyboardDismisser.isKeyboardVisibleOf(context))
+                      IconButton(
+                        key: const ValueKey(Icons.keyboard_hide),
+                        onPressed: widget.focusNode.unfocus,
+                        tooltip: l10n.keyboardHide,
+                        icon: const Icon(Icons.keyboard_hide),
+                      ),
+                    IconButton(
+                      key: const ValueKey(Icons.add),
+                      onPressed: _submit,
+                      tooltip: l10n.shoppingAdd,
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
                 ),
               ),
               onChanged: (_) => _onChanged(),
               // Keeps the focus for the next entry.
               onEditingComplete: () {},
-              onSubmitted: (_) => _submit(),
+              onSubmitted: (_) => _onDone(),
             ),
           ),
         ),
@@ -206,6 +230,7 @@ class _ShoppingInputState extends State<ShoppingInput> {
         elevation: 4,
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
+          physics: KeyboardDismisser.scrollPhysics,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

@@ -39,7 +39,8 @@ class ShoppingEntry {
       note = item.note,
       isInCart = item.status == ShoppingStatus.inCart.code,
       addedAt = item.addedAt,
-      step = stepOf(item, product);
+      step = stepOf(item, product),
+      package = _packageOf(item, product);
 
   final String id;
 
@@ -65,6 +66,10 @@ class ShoppingEntry {
 
   /// Change of the quantity by plus and minus (F-24).
   final int step;
+
+  /// What one package holds, as set at the product. Null if there is nothing
+  /// to add to the quantity (B-26).
+  final ({int quantity, String unit})? package;
 
   late final String sortName = searchTextOf(name ?? '');
 
@@ -92,6 +97,22 @@ class ShoppingEntry {
       if (step != null) return step;
     }
     return _simpleStep(item.unit);
+  }
+
+  static ({int quantity, String unit})? _packageOf(
+    ShoppingItemRow item,
+    ProductRow? product,
+  ) {
+    final (quantity, unit) = (product?.packageQuantity, product?.packageUnit);
+    if (quantity == null ||
+        quantity == 0 ||
+        unit == null ||
+        unit == item.unit ||
+        item.unit != product?.unit ||
+        isMeasure(item.unit)) {
+      return null;
+    }
+    return (quantity: quantity, unit: unit);
   }
 
   static int _simpleStep(String unit) =>

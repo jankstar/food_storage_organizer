@@ -9,6 +9,7 @@ enum Unit {
   can,
   jar,
   bag,
+  box,
   net;
 
   /// Stored and transmitted.
@@ -17,7 +18,7 @@ enum Unit {
   /// What a package of a new product holds unless changed, in thousandths of
   /// this unit (B-32). Null for no suggestion.
   int? get defaultPackageQuantity => switch (this) {
-    piece || kg || bottle || can || jar || bag || net => 1000,
+    piece || kg || bottle || can || jar || bag || box || net => 1000,
     l || ml || g => null,
   };
 
@@ -32,6 +33,9 @@ const _measures = {
   Unit.ml: (Unit.ml, 1),
   Unit.l: (Unit.ml, 1000),
 };
+
+/// Whether [code] is a weight or a volume and no package or piece.
+bool isMeasure(String code) => _measures.containsKey(Unit.tryParse(code));
 
 /// [quantity] in another unit, or null if the units do not fit together or the
 /// result is no whole number of thousandths (F-02).

@@ -3,7 +3,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-final _placeholder = RegExp(r'\{\s*(\w+)\s*[,}]');
+/// Not the text of a plural form, such as "one{Bottle}".
+final _placeholder = RegExp(
+  r'(?<!\b(?:zero|one|two|few|many|other)|=\d+)\{\s*(\w+)\s*[,}]',
+);
 
 Map<String, String> _messages(String language) {
   final json = jsonDecode(
@@ -21,6 +24,15 @@ Set<String> _placeholders(String message) => {
 };
 
 void main() {
+  test('texts of plural forms are no placeholders', () {
+    expect(
+      _placeholders(
+        '{count, plural, =1{One} one{Box} other{{count} of {name}}}',
+      ),
+      {'count', 'name'},
+    );
+  });
+
   test('both languages have the same keys and placeholders', () {
     final german = _messages('de');
     final english = _messages('en');

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/names.dart';
 import '../../core/quantity.dart';
 import '../../core/widgets/discard_dialog.dart';
+import '../../core/widgets/keyboard_dismisser.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shortcuts.dart';
 import '../../data/repositories/product_repository.dart';
@@ -247,6 +248,7 @@ class _ShoppingItemPageState extends State<ShoppingItemPage> {
 
   Widget _fields(AppLocalizations l10n, ShoppingEntry entry) => SafeArea(
     child: SingleChildScrollView(
+      physics: KeyboardDismisser.scrollPhysics,
       padding: const EdgeInsets.all(16),
       child: Center(
         child: ConstrainedBox(

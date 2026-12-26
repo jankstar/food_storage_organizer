@@ -126,6 +126,7 @@ extension UnitLabel on Unit {
     Unit.can => l10n.unitCan,
     Unit.jar => l10n.unitJar,
     Unit.bag => l10n.unitBag,
+    Unit.box => l10n.unitBox,
     Unit.net => l10n.unitNet,
   };
 }
@@ -151,6 +152,28 @@ String quantityLabel(AppLocalizations l10n, int quantity, String unit) {
     Unit.l || Unit.ml || Unit.kg || Unit.g => '$number $unit',
     _ => '$number × ${unitLabel(l10n, unit)}',
   };
+}
+
+/// Quantity of an entry with what one package holds, such as
+/// "2 × Bottle (750 ml)" (B-26).
+String entryQuantityLabel(AppLocalizations l10n, ShoppingEntry entry) {
+  final label = quantityLabel(l10n, entry.quantity, entry.unit);
+  final package = entry.package;
+  if (package == null) return label;
+  final number = formatQuantity(package.quantity, l10n.localeName);
+  final count = package.quantity / 1000;
+  final unit = switch (Unit.tryParse(package.unit)) {
+    Unit.piece => l10n.unitsPiece(count),
+    Unit.bottle => l10n.unitsBottle(count),
+    Unit.can => l10n.unitsCan(count),
+    Unit.jar => l10n.unitsJar(count),
+    Unit.bag => l10n.unitsBag(count),
+    Unit.box => l10n.unitsBox(count),
+    Unit.net => l10n.unitsNet(count),
+    // Symbols, and codes of newer versions.
+    Unit.l || Unit.ml || Unit.kg || Unit.g || null => package.unit,
+  };
+  return '$label ($number $unit)';
 }
 
 extension ShoppingSortLabel on ShoppingSort {

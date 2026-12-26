@@ -28,6 +28,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shoppingAdd => 'Hinzufügen';
 
   @override
+  String get keyboardHide => 'Tastatur schließen';
+
+  @override
   String get shoppingEmptyHint =>
       'Tippe oben ein, was du brauchst, und bestätige mit der Eingabetaste.';
 
@@ -583,7 +586,87 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unitBag => 'Tüte';
 
   @override
+  String get unitBox => 'Schachtel';
+
+  @override
   String get unitNet => 'Netz';
+
+  @override
+  String unitsPiece(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stück',
+      one: 'Stück',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsBottle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Flaschen',
+      one: 'Flasche',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsCan(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dosen',
+      one: 'Dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsJar(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gläser',
+      one: 'Glas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsBag(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tüten',
+      one: 'Tüte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsBox(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Schachteln',
+      one: 'Schachtel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsNet(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Netze',
+      one: 'Netz',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get locationCellar => 'Keller';
