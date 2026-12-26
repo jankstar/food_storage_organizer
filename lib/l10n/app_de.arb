@@ -10,6 +10,8 @@
   "connectMode": "Verbindung",
   "connectModeAutomatic": "Automatisch",
   "connectModeButton": "Button",
+  "language": "Sprache",
+  "languageSystem": "System",
   "settingNotSaved": "Die Einstellung konnte nicht gespeichert werden.",
   "databaseErrorTitle": "Die Datenbank lässt sich nicht öffnen.",
   "databaseErrorHint": "Deine Daten wurden nicht verändert oder gelöscht. Beende die App und starte sie erneut. Hilft das nicht, prüfe, ob eine neuere Version der App verfügbar ist.",
@@ -116,5 +118,173 @@
   "testUnchanged": "unverändert angekommen",
   "testChanged": "verändert",
   "testTooLong": "zu lang, höchstens 16 KB",
-  "testFailed": "nicht gesendet"
+  "testFailed": "nicht gesendet",
+  "productNew": "Neues Produkt",
+  "productEdit": "Produkt bearbeiten",
+  "productsSearch": "Name oder EAN suchen",
+  "searchClear": "Suche leeren",
+  "productsDeleted": "Gelöschte",
+  "productsNotFound": "Kein passendes Produkt gefunden.",
+  "productsNoneDeleted": "Es gibt keine gelöschten Produkte.",
+  "productName": "Name",
+  "productCategory": "Kategorie",
+  "productUnit": "Einheit",
+  "productPackage": "Inhalt je Packung",
+  "productPackageHint": "z. B. 500",
+  "productPackageUnit": "Einheit der Packung",
+  "productEan": "EAN",
+  "productStocked": "Lagerhaltung",
+  "productMinStock": "Mindestbestand",
+  "productMaxStock": "Höchstbestand",
+  "maxStockTooSmall": "Darf nicht kleiner als der Mindestbestand sein.",
+  "productLocation": "Standard-Lagerort",
+  "productMissing": "Dieses Produkt gibt es nicht mehr.",
+  "productNotSaved": "Das Produkt konnte nicht gespeichert werden.",
+  "productNotDeleted": "Das Produkt konnte nicht gelöscht werden.",
+  "productDeleted": "„{name}“ gelöscht",
+  "@productDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productInUseTitle": "Produkt wird noch verwendet",
+  "productInUseText": "„{name}“ kann nicht gelöscht werden. Es wird noch verwendet: {places}.",
+  "@productInUseText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "usedOnShoppingList": "Einkaufsliste",
+  "usedInStorage": "Lager",
+  "loadFailed": "Die Daten konnten nicht geladen werden.",
+  "none": "Keine Angabe",
+  "save": "Speichern",
+  "delete": "Löschen",
+  "undo": "Rückgängig",
+  "restore": "Wiederherstellen",
+  "cancel": "Abbrechen",
+  "ok": "OK",
+  "open": "Öffnen",
+  "discardTitle": "Änderungen verwerfen?",
+  "discardText": "Deine Eingaben sind noch nicht gespeichert.",
+  "discardCancel": "Weiter bearbeiten",
+  "discard": "Verwerfen",
+  "nameMissing": "Bitte einen Namen eingeben.",
+  "nameTooLong": "Höchstens {max} Zeichen.",
+  "@nameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nameExistsTitle": "Produkt schon vorhanden",
+  "nameExistsText": "„{name}“ gibt es schon. Möchtest du das vorhandene Produkt verwenden? Deine Eingaben werden dann verworfen.",
+  "@nameExistsText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameExistsOpen": "Vorhandenes verwenden",
+  "nameExistsCreate": "Trotzdem anlegen",
+  "nameExistsRenameText": "„{name}“ gibt es schon. Möchtest du das vorhandene Produkt öffnen? Deine Eingaben werden dann verworfen.",
+  "@nameExistsRenameText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameExistsRenameOpen": "Vorhandenes öffnen",
+  "nameExistsRename": "Namen trotzdem verwenden",
+  "nameDeletedTitle": "Gelöschtes Produkt vorhanden",
+  "nameDeletedText": "„{name}“ gibt es als gelöschtes Produkt. Beim Wiederherstellen öffnet es sich mit seinen bisherigen Angaben. Deine neuen Eingaben werden nicht übernommen.",
+  "@nameDeletedText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameDeletedCreate": "Neu anlegen",
+  "eanAdd": "EAN hinzufügen",
+  "eanRemove": "EAN {ean} entfernen",
+  "@eanRemove": {
+    "placeholders": {
+      "ean": {
+        "type": "String"
+      }
+    }
+  },
+  "eanMissing": "Bitte eine EAN eingeben.",
+  "eanInvalid": "Eine EAN hat 8 oder 13 Ziffern.",
+  "eanCheckDigit": "Die Prüfziffer stimmt nicht. Bitte die EAN prüfen.",
+  "eanTakenTitle": "EAN schon vergeben",
+  "eanTakenText": "Die EAN {ean} gehört zu „{name}“.",
+  "@eanTakenText": {
+    "placeholders": {
+      "ean": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eanMove": "EAN umhängen",
+  "quantityMissing": "Bitte eine Menge eingeben.",
+  "quantityInvalid": "Bitte eine Zahl eingeben.",
+  "quantityNegative": "Die Menge darf nicht negativ sein.",
+  "quantityAmbiguous": "Mehrdeutig. Bitte ohne Tausendertrennung eingeben.",
+  "quantityTooManyDecimals": "Höchstens drei Nachkommastellen.",
+  "quantityTooLarge": "Die Menge ist zu groß.",
+  "unitMissing": "Bitte eine Einheit wählen.",
+  "unitPiece": "Stück",
+  "unitLitre": "Liter",
+  "unitMillilitre": "Milliliter",
+  "unitKilogram": "Kilogramm",
+  "unitGram": "Gramm",
+  "unitBottle": "Flasche",
+  "unitCan": "Dose",
+  "unitJar": "Glas",
+  "unitBag": "Tüte",
+  "unitNet": "Netz",
+  "locationCellar": "Keller",
+  "locationKitchen": "Küche",
+  "locationFridge": "Kühlschrank",
+  "locationColdRoom": "Kühlraum",
+  "locationOther": "Sonstiges",
+  "locationUnknown": "Unbekannter Lagerort",
+  "categoryAll": "Alle Kategorien",
+  "categoryNone": "Ohne Kategorie",
+  "categoryOther": "Sonstige",
+  "categorySpices": "Gewürze/Salz/Zucker",
+  "categoryStaples": "Mehl/Reis/Hülsenfrüchte",
+  "categoryProduce": "Kartoffeln/Gemüse/Obst",
+  "categoryMeatFish": "Fleisch/Wurst/Fisch",
+  "categoryDairyVegan": "Käse/Milchprodukte/Vegan",
+  "categoryDrinks": "Getränke",
+  "categoryOilsFats": "Speiseöl/-fett/Margarine",
+  "categorySnacks": "Snacks/Dauergebäck",
+  "categoryCannedSoups": "Suppen/Soßen/Konserven",
+  "categorySweets": "Süßwaren",
+  "categoryCutlery": "Messer/Besteck",
+  "categoryCleaning": "Reinigung/Pflege",
+  "categoryTextiles": "Textilien/Schuhe/Taschen",
+  "categoryPackaging": "Verpackung/Lagerung",
+  "categoryCosmetics": "Kosmetik/Körperpflege",
+  "categoryDrugs": "Arzneimittel",
+  "categoryOfficeSupplies": "Schreibwaren/Möbel",
+  "categoryFuels": "Kraftstoffe/Gas/Benzin",
+  "categoryAppliances": "Elektrogeräte",
+  "categoryVehicles": "Fahrrad/Auto/Zubehör"
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:food_storage_organizer/app/app.dart';
 import 'package:food_storage_organizer/app/app_version.dart';
 import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,9 +24,7 @@ void main() {
   Future<void> startApp(WidgetTester tester) async {
     h = Harness();
     useLanguages(tester, ['de']);
-    await tester.pumpWidget(
-      FoodStorageApp(controller: h.controller, settings: h.settings),
-    );
+    await tester.pumpWidget(h.app);
     await tester.pumpAndSettle();
   }
 
@@ -145,9 +142,7 @@ void main() {
     h = Harness(connectMode: ConnectMode.button);
     useLanguages(tester, ['de']);
     await h.settings.setConnectMode(ConnectMode.button);
-    await tester.pumpWidget(
-      FoodStorageApp(controller: h.controller, settings: h.settings),
-    );
+    await tester.pumpWidget(h.app);
     // Even before the settings report the mode.
     await tester.pump();
     h.service.emit!(seen(txt()));

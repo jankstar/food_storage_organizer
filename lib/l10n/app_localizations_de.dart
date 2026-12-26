@@ -40,6 +40,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectModeButton => 'Button';
 
   @override
+  String get language => 'Sprache';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
   String get settingNotSaved =>
       'Die Einstellung konnte nicht gespeichert werden.';
 
@@ -222,4 +228,341 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get testFailed => 'nicht gesendet';
+
+  @override
+  String get productNew => 'Neues Produkt';
+
+  @override
+  String get productEdit => 'Produkt bearbeiten';
+
+  @override
+  String get productsSearch => 'Name oder EAN suchen';
+
+  @override
+  String get searchClear => 'Suche leeren';
+
+  @override
+  String get productsDeleted => 'Gelöschte';
+
+  @override
+  String get productsNotFound => 'Kein passendes Produkt gefunden.';
+
+  @override
+  String get productsNoneDeleted => 'Es gibt keine gelöschten Produkte.';
+
+  @override
+  String get productName => 'Name';
+
+  @override
+  String get productCategory => 'Kategorie';
+
+  @override
+  String get productUnit => 'Einheit';
+
+  @override
+  String get productPackage => 'Inhalt je Packung';
+
+  @override
+  String get productPackageHint => 'z. B. 500';
+
+  @override
+  String get productPackageUnit => 'Einheit der Packung';
+
+  @override
+  String get productEan => 'EAN';
+
+  @override
+  String get productStocked => 'Lagerhaltung';
+
+  @override
+  String get productMinStock => 'Mindestbestand';
+
+  @override
+  String get productMaxStock => 'Höchstbestand';
+
+  @override
+  String get maxStockTooSmall =>
+      'Darf nicht kleiner als der Mindestbestand sein.';
+
+  @override
+  String get productLocation => 'Standard-Lagerort';
+
+  @override
+  String get productMissing => 'Dieses Produkt gibt es nicht mehr.';
+
+  @override
+  String get productNotSaved => 'Das Produkt konnte nicht gespeichert werden.';
+
+  @override
+  String get productNotDeleted => 'Das Produkt konnte nicht gelöscht werden.';
+
+  @override
+  String productDeleted(String name) {
+    return '„$name“ gelöscht';
+  }
+
+  @override
+  String get productInUseTitle => 'Produkt wird noch verwendet';
+
+  @override
+  String productInUseText(String name, String places) {
+    return '„$name“ kann nicht gelöscht werden. Es wird noch verwendet: $places.';
+  }
+
+  @override
+  String get usedOnShoppingList => 'Einkaufsliste';
+
+  @override
+  String get usedInStorage => 'Lager';
+
+  @override
+  String get loadFailed => 'Die Daten konnten nicht geladen werden.';
+
+  @override
+  String get none => 'Keine Angabe';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get delete => 'Löschen';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get restore => 'Wiederherstellen';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get open => 'Öffnen';
+
+  @override
+  String get discardTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get discardText => 'Deine Eingaben sind noch nicht gespeichert.';
+
+  @override
+  String get discardCancel => 'Weiter bearbeiten';
+
+  @override
+  String get discard => 'Verwerfen';
+
+  @override
+  String get nameMissing => 'Bitte einen Namen eingeben.';
+
+  @override
+  String nameTooLong(int max) {
+    return 'Höchstens $max Zeichen.';
+  }
+
+  @override
+  String get nameExistsTitle => 'Produkt schon vorhanden';
+
+  @override
+  String nameExistsText(String name) {
+    return '„$name“ gibt es schon. Möchtest du das vorhandene Produkt verwenden? Deine Eingaben werden dann verworfen.';
+  }
+
+  @override
+  String get nameExistsOpen => 'Vorhandenes verwenden';
+
+  @override
+  String get nameExistsCreate => 'Trotzdem anlegen';
+
+  @override
+  String nameExistsRenameText(String name) {
+    return '„$name“ gibt es schon. Möchtest du das vorhandene Produkt öffnen? Deine Eingaben werden dann verworfen.';
+  }
+
+  @override
+  String get nameExistsRenameOpen => 'Vorhandenes öffnen';
+
+  @override
+  String get nameExistsRename => 'Namen trotzdem verwenden';
+
+  @override
+  String get nameDeletedTitle => 'Gelöschtes Produkt vorhanden';
+
+  @override
+  String nameDeletedText(String name) {
+    return '„$name“ gibt es als gelöschtes Produkt. Beim Wiederherstellen öffnet es sich mit seinen bisherigen Angaben. Deine neuen Eingaben werden nicht übernommen.';
+  }
+
+  @override
+  String get nameDeletedCreate => 'Neu anlegen';
+
+  @override
+  String get eanAdd => 'EAN hinzufügen';
+
+  @override
+  String eanRemove(String ean) {
+    return 'EAN $ean entfernen';
+  }
+
+  @override
+  String get eanMissing => 'Bitte eine EAN eingeben.';
+
+  @override
+  String get eanInvalid => 'Eine EAN hat 8 oder 13 Ziffern.';
+
+  @override
+  String get eanCheckDigit =>
+      'Die Prüfziffer stimmt nicht. Bitte die EAN prüfen.';
+
+  @override
+  String get eanTakenTitle => 'EAN schon vergeben';
+
+  @override
+  String eanTakenText(String ean, String name) {
+    return 'Die EAN $ean gehört zu „$name“.';
+  }
+
+  @override
+  String get eanMove => 'EAN umhängen';
+
+  @override
+  String get quantityMissing => 'Bitte eine Menge eingeben.';
+
+  @override
+  String get quantityInvalid => 'Bitte eine Zahl eingeben.';
+
+  @override
+  String get quantityNegative => 'Die Menge darf nicht negativ sein.';
+
+  @override
+  String get quantityAmbiguous =>
+      'Mehrdeutig. Bitte ohne Tausendertrennung eingeben.';
+
+  @override
+  String get quantityTooManyDecimals => 'Höchstens drei Nachkommastellen.';
+
+  @override
+  String get quantityTooLarge => 'Die Menge ist zu groß.';
+
+  @override
+  String get unitMissing => 'Bitte eine Einheit wählen.';
+
+  @override
+  String get unitPiece => 'Stück';
+
+  @override
+  String get unitLitre => 'Liter';
+
+  @override
+  String get unitMillilitre => 'Milliliter';
+
+  @override
+  String get unitKilogram => 'Kilogramm';
+
+  @override
+  String get unitGram => 'Gramm';
+
+  @override
+  String get unitBottle => 'Flasche';
+
+  @override
+  String get unitCan => 'Dose';
+
+  @override
+  String get unitJar => 'Glas';
+
+  @override
+  String get unitBag => 'Tüte';
+
+  @override
+  String get unitNet => 'Netz';
+
+  @override
+  String get locationCellar => 'Keller';
+
+  @override
+  String get locationKitchen => 'Küche';
+
+  @override
+  String get locationFridge => 'Kühlschrank';
+
+  @override
+  String get locationColdRoom => 'Kühlraum';
+
+  @override
+  String get locationOther => 'Sonstiges';
+
+  @override
+  String get locationUnknown => 'Unbekannter Lagerort';
+
+  @override
+  String get categoryAll => 'Alle Kategorien';
+
+  @override
+  String get categoryNone => 'Ohne Kategorie';
+
+  @override
+  String get categoryOther => 'Sonstige';
+
+  @override
+  String get categorySpices => 'Gewürze/Salz/Zucker';
+
+  @override
+  String get categoryStaples => 'Mehl/Reis/Hülsenfrüchte';
+
+  @override
+  String get categoryProduce => 'Kartoffeln/Gemüse/Obst';
+
+  @override
+  String get categoryMeatFish => 'Fleisch/Wurst/Fisch';
+
+  @override
+  String get categoryDairyVegan => 'Käse/Milchprodukte/Vegan';
+
+  @override
+  String get categoryDrinks => 'Getränke';
+
+  @override
+  String get categoryOilsFats => 'Speiseöl/-fett/Margarine';
+
+  @override
+  String get categorySnacks => 'Snacks/Dauergebäck';
+
+  @override
+  String get categoryCannedSoups => 'Suppen/Soßen/Konserven';
+
+  @override
+  String get categorySweets => 'Süßwaren';
+
+  @override
+  String get categoryCutlery => 'Messer/Besteck';
+
+  @override
+  String get categoryCleaning => 'Reinigung/Pflege';
+
+  @override
+  String get categoryTextiles => 'Textilien/Schuhe/Taschen';
+
+  @override
+  String get categoryPackaging => 'Verpackung/Lagerung';
+
+  @override
+  String get categoryCosmetics => 'Kosmetik/Körperpflege';
+
+  @override
+  String get categoryDrugs => 'Arzneimittel';
+
+  @override
+  String get categoryOfficeSupplies => 'Schreibwaren/Möbel';
+
+  @override
+  String get categoryFuels => 'Kraftstoffe/Gas/Benzin';
+
+  @override
+  String get categoryAppliances => 'Elektrogeräte';
+
+  @override
+  String get categoryVehicles => 'Fahrrad/Auto/Zubehör';
 }

@@ -2,6 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'app_database.steps.dart';
+import 'default_locations.dart';
+
 part 'app_database.g.dart';
 
 /// Change log of all devices. Entries are only added (A-11).
@@ -61,6 +64,78 @@ class Settings extends Table {
   bool get isStrict => true;
 }
 
+/// Products. The columns, except [searchText], have the names of the fields in
+/// the change log.
+@DataClassName('ProductRow')
+class Products extends Table {
+  @override
+  String get tableName => 'product';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// Codes of newer versions are kept, like those of the units.
+  TextColumn get category => text().nullable()();
+  TextColumn get unit => text()();
+
+  /// Quantities in thousandths (F-02).
+  IntColumn get packageQuantity => integer().nullable()();
+  TextColumn get packageUnit => text().nullable()();
+  TextColumn get imageUrl => text().nullable()();
+  IntColumn get minStock => integer().nullable()();
+  IntColumn get maxStock => integer().nullable()();
+
+  /// Whether the product is put into storage at all.
+  BoolColumn get stocked => boolean().withDefault(const Constant(true))();
+  TextColumn get defaultLocationId => text().nullable()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  /// Prepared name for searching and sorting (B-30). Local, never in the log.
+  TextColumn get searchText => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// Which product an EAN belongs to (F-11).
+@DataClassName('ProductEanRow')
+@TableIndex(name: 'product_ean_product', columns: {#productId})
+class ProductEans extends Table {
+  @override
+  String get tableName => 'product_ean';
+
+  TextColumn get ean => text()();
+  TextColumn get productId => text()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {ean};
+
+  @override
+  bool get isStrict => true;
+}
+
+@DataClassName('StorageLocationRow')
+class StorageLocations extends Table {
+  @override
+  String get tableName => 'storage_location';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get symbol => text()();
+  IntColumn get position => integer()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
 /// The file has a schema this version of the app cannot handle, most likely
 /// because a newer version has written it.
 class UnsupportedSchemaException implements Exception {
@@ -74,7 +149,16 @@ class UnsupportedSchemaException implements Exception {
       'Unsupported schema version $found (expected: $supported)';
 }
 
-@DriftDatabase(tables: [Changes, FieldClocks, Settings])
+@DriftDatabase(
+  tables: [
+    Changes,
+    FieldClocks,
+    Settings,
+    Products,
+    ProductEans,
+    StorageLocations,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -85,15 +169,59 @@ class AppDatabase extends _$AppDatabase {
   UnsupportedSchemaException? get schemaError => _schemaError;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    // Also called for files of a newer version. Without the error, drift would
-    // go on and overwrite their version number (A-13).
-    onUpgrade: (_, from, to) async =>
-        throw _schemaError = UnsupportedSchemaException(from, to),
+    onCreate: (m) => _changeSchema(schemaVersion, () async {
+      await m.createAll();
+      await _insertDefaultLocations();
+    }),
+    onUpgrade: (m, from, to) async {
+      // Also called for files of a newer version. Without the error, drift
+      // would go on and overwrite their version number (A-13).
+      if (from > to) throw _schemaError = UnsupportedSchemaException(from, to);
+      await _changeSchema(
+        to,
+        () => m.runMigrationSteps(
+          from: from,
+          to: to,
+          steps: migrationSteps(
+            from1To2: (m, schema) async {
+              await m.createTable(schema.product);
+              await m.createTable(schema.productEan);
+              await m.createIndex(schema.productEanProduct);
+              await m.createTable(schema.storageLocation);
+              await _insertDefaultLocations();
+            },
+            from2To3: (m, schema) =>
+                m.addColumn(schema.product, schema.product.maxStock),
+          ),
+        ),
+      );
+    },
   );
+
+  /// Changes the tables and the version number together, so that a crash in
+  /// between leaves the old state.
+  Future<void> _changeSchema(int version, Future<void> Function() action) =>
+      transaction(() async {
+        await action();
+        await customStatement('PRAGMA user_version = $version');
+      });
+
+  /// Not in the change log, so that these names never replace a new one of
+  /// another device (F-31).
+  Future<void> _insertDefaultLocations() async {
+    // Plain SQL, because migrations run on the tables of an older version.
+    for (final (position, location) in defaultLocations.indexed) {
+      await customStatement(
+        'INSERT OR IGNORE INTO storage_location (id, name, symbol, position) '
+        'VALUES (?, ?, ?, ?)',
+        [location.id, location.name, location.symbol, position],
+      );
+    }
+  }
 }
 
 /// Opens the database file in "Application Support" (A-12), on a background

@@ -73,15 +73,15 @@ void main() {
       createController: (_) => fail('must not start'),
     );
     final newer = AppDatabase(NativeDatabase(file));
-    await newer.customStatement('PRAGMA user_version = 2');
+    await newer.customStatement('PRAGMA user_version = 99');
     await newer.close();
     var before = file.readAsBytesSync();
     final app = await start();
     expect(
       (app as DatabaseErrorApp).error,
       isA<UnsupportedSchemaException>()
-          .having((e) => e.found, 'found', 2)
-          .having((e) => e.supported, 'supported', 1),
+          .having((e) => e.found, 'found', 99)
+          .having((e) => e.supported, 'supported', 3),
     );
     expect(file.readAsBytesSync(), before);
 

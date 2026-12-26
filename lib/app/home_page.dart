@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/repositories/product_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/storage_location_repository.dart';
 import '../features/household/household_page.dart';
 import '../features/products/products_page.dart';
 import '../features/shopping/shopping_page.dart';
@@ -30,10 +34,18 @@ enum HomeArea {
 /// Switches between the areas, with a bar at the bottom on the iPhone and a
 /// sidebar on the Mac.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.controller, required this.settings});
+  const HomePage({
+    super.key,
+    required this.controller,
+    required this.settings,
+    required this.products,
+    required this.locations,
+  });
 
   final DiscoveryController controller;
   final SettingsRepository settings;
+  final ProductRepository products;
+  final StorageLocationRepository locations;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -88,15 +100,37 @@ class _HomePageState extends State<HomePage> {
     final area = HomeArea.values[index];
     if (area == _area) {
       // Selecting the current area leads back to its first page.
-      _navigators[area]!.currentState?.popUntil((route) => route.isFirst);
+      unawaited(_backToFirst(_navigators[area]!.currentState!));
     } else {
       setState(() => _area = area);
     }
   }
 
+  /// Leaves page after page, until one refuses because of unsaved input
+  /// (B-33).
+  static Future<void> _backToFirst(NavigatorState navigator) async {
+    Route<dynamic> current() {
+      late Route<dynamic> current;
+      navigator.popUntil((route) {
+        current = route;
+        return true;
+      });
+      return current;
+    }
+
+    while (navigator.mounted && navigator.canPop()) {
+      final before = current();
+      await navigator.maybePop();
+      if (!navigator.mounted || current() == before) return;
+    }
+  }
+
   Widget _pageOf(HomeArea area) => switch (area) {
     HomeArea.shopping => const ShoppingPage(),
-    HomeArea.products => const ProductsPage(),
+    HomeArea.products => ProductsPage(
+      products: widget.products,
+      locations: widget.locations,
+    ),
     HomeArea.household => HouseholdPage(
       controller: widget.controller,
       settings: widget.settings,

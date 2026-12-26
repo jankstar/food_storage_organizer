@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../network/discovery/discovery_controller.dart';
 import '../diagnostics/diagnostics_page.dart';
 import 'connect_mode_tile.dart';
+import 'language_tile.dart';
 
 /// Household. In stage 2 only settings and the link to the diagnostics (B-54).
 class HouseholdPage extends StatelessWidget {
@@ -24,6 +25,7 @@ class HouseholdPage extends StatelessWidget {
     body: ListView(
       children: [
         ConnectModeTile(settings: settings),
+        LanguageTile(settings: settings),
         ListTile(
           title: Text(AppLocalizations.of(context).appVersion),
           subtitle: const Text(appVersion),

@@ -1,6 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+import '../core/app_language.dart';
+import '../core/category.dart';
+import '../core/ean.dart';
+import '../core/quantity.dart';
+import '../core/unit.dart';
+import '../data/repositories/product_usage.dart';
+import '../data/repositories/storage_location_repository.dart';
 import '../network/discovery/discovery_controller.dart';
 import '../network/signaling/connect_policy.dart';
 import '../network/signaling/handshake_result.dart';
@@ -8,13 +15,22 @@ import '../network/transport/sync_transport.dart';
 import '../network/transport/test_messages.dart';
 import 'app_localizations.dart';
 
-// Translates values of the network code for the user interface. The event log
+// Translates values of the other layers for the user interface. The event log
 // has its own texts.
 
 extension ConnectModeLabel on ConnectMode {
   String label(AppLocalizations l10n) => switch (this) {
     ConnectMode.automatic => l10n.connectModeAutomatic,
     ConnectMode.button => l10n.connectModeButton,
+  };
+}
+
+extension AppLanguageLabel on AppLanguage {
+  /// Languages are always named in their own language (B-07).
+  String label(AppLocalizations l10n) => switch (this) {
+    AppLanguage.system => l10n.languageSystem,
+    AppLanguage.german => 'Deutsch',
+    AppLanguage.english => 'English',
   };
 }
 
@@ -54,6 +70,93 @@ extension TestResultLabel on TestResult {
     TestResult.changed => l10n.testChanged,
     TestResult.tooLong => l10n.testTooLong,
     TestResult.failed => l10n.testFailed,
+  };
+}
+
+extension ProductCategoryLabel on ProductCategory {
+  String label(AppLocalizations l10n) => switch (this) {
+    ProductCategory.spices => l10n.categorySpices,
+    ProductCategory.staples => l10n.categoryStaples,
+    ProductCategory.produce => l10n.categoryProduce,
+    ProductCategory.meatFish => l10n.categoryMeatFish,
+    ProductCategory.dairyVegan => l10n.categoryDairyVegan,
+    ProductCategory.drinks => l10n.categoryDrinks,
+    ProductCategory.oilsFats => l10n.categoryOilsFats,
+    ProductCategory.snacks => l10n.categorySnacks,
+    ProductCategory.cannedSoups => l10n.categoryCannedSoups,
+    ProductCategory.sweets => l10n.categorySweets,
+    ProductCategory.cutlery => l10n.categoryCutlery,
+    ProductCategory.cleaning => l10n.categoryCleaning,
+    ProductCategory.textiles => l10n.categoryTextiles,
+    ProductCategory.packaging => l10n.categoryPackaging,
+    ProductCategory.cosmetics => l10n.categoryCosmetics,
+    ProductCategory.drugs => l10n.categoryDrugs,
+    ProductCategory.officeSupplies => l10n.categoryOfficeSupplies,
+    ProductCategory.fuels => l10n.categoryFuels,
+    ProductCategory.appliances => l10n.categoryAppliances,
+    ProductCategory.vehicles => l10n.categoryVehicles,
+  };
+}
+
+/// Label of a stored category code, which this version may not know.
+String categoryLabel(AppLocalizations l10n, String? code) => code == null
+    ? l10n.categoryNone
+    : ProductCategory.tryParse(code)?.label(l10n) ?? l10n.categoryOther;
+
+extension UnitLabel on Unit {
+  String label(AppLocalizations l10n) => switch (this) {
+    Unit.piece => l10n.unitPiece,
+    Unit.l => l10n.unitLitre,
+    Unit.ml => l10n.unitMillilitre,
+    Unit.kg => l10n.unitKilogram,
+    Unit.g => l10n.unitGram,
+    Unit.bottle => l10n.unitBottle,
+    Unit.can => l10n.unitCan,
+    Unit.jar => l10n.unitJar,
+    Unit.bag => l10n.unitBag,
+    Unit.net => l10n.unitNet,
+  };
+}
+
+/// Label of a stored unit code. An unknown one is shown as it is.
+String unitLabel(AppLocalizations l10n, String code) =>
+    Unit.tryParse(code)?.label(l10n) ?? code;
+
+extension QuantityErrorLabel on QuantityError {
+  String label(AppLocalizations l10n) => switch (this) {
+    QuantityError.empty => l10n.quantityMissing,
+    QuantityError.invalid => l10n.quantityInvalid,
+    QuantityError.negative => l10n.quantityNegative,
+    QuantityError.ambiguous => l10n.quantityAmbiguous,
+    QuantityError.tooManyDecimals => l10n.quantityTooManyDecimals,
+    QuantityError.tooLarge => l10n.quantityTooLarge,
+  };
+}
+
+extension EanErrorLabel on EanError {
+  String label(AppLocalizations l10n) => switch (this) {
+    EanError.empty => l10n.eanMissing,
+    EanError.invalid => l10n.eanInvalid,
+    EanError.checkDigit => l10n.eanCheckDigit,
+  };
+}
+
+extension ProductUsePlaceLabel on ProductUsePlace {
+  String label(AppLocalizations l10n) => switch (this) {
+    ProductUsePlace.shoppingList => l10n.usedOnShoppingList,
+    ProductUsePlace.storage => l10n.usedInStorage,
+  };
+}
+
+extension StorageLocationLabel on StorageLocation {
+  /// Names given by the user stay as they are.
+  String label(AppLocalizations l10n) => switch (defaultSymbol) {
+    'cellar' => l10n.locationCellar,
+    'kitchen' => l10n.locationKitchen,
+    'fridge' => l10n.locationFridge,
+    'cold_room' => l10n.locationColdRoom,
+    'other' => l10n.locationOther,
+    _ => name,
   };
 }
 

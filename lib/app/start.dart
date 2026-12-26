@@ -2,7 +2,10 @@ import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:flutter/widgets.dart';
 
 import '../data/db/app_database.dart';
+import '../data/db/change_log.dart';
+import '../data/repositories/product_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/storage_location_repository.dart';
 import '../network/discovery/discovery_controller.dart';
 import 'app.dart';
 import 'database_error_app.dart';
@@ -25,5 +28,11 @@ Future<Widget> createApp({
   return FoodStorageApp(
     controller: await createController(settings),
     settings: repository,
+    language: settings.language,
+    products: ProductRepository(
+      database,
+      ChangeLog(database, deviceId: settings.deviceId),
+    ),
+    locations: StorageLocationRepository(database),
   );
 }

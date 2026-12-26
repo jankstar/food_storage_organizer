@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_storage_organizer/core/app_language.dart';
 import 'package:food_storage_organizer/data/db/app_database.dart';
 import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
 import 'package:food_storage_organizer/network/discovery/device_id.dart';
@@ -46,6 +47,40 @@ void main() {
     await pumpEventQueue();
     expect(modes, [ConnectMode.automatic, ConnectMode.button]);
     await subscription.cancel();
+  });
+
+  test('keeps the language and reports its changes', () async {
+    expect((await settings.load()).language, AppLanguage.system);
+    final languages = <AppLanguage>[];
+    final subscription = settings.watchLanguage().listen(languages.add);
+    await pumpEventQueue();
+    for (final language in [
+      AppLanguage.english,
+      AppLanguage.german,
+      AppLanguage.system,
+    ]) {
+      await settings.setLanguage(language);
+      await pumpEventQueue();
+      final loaded = await SettingsRepository(database).load();
+      expect(loaded.language, language);
+    }
+    expect(languages, [
+      AppLanguage.system,
+      AppLanguage.english,
+      AppLanguage.german,
+      AppLanguage.system,
+    ]);
+    await subscription.cancel();
+    // Only on this device.
+    expect(await database.select(database.changes).get(), isEmpty);
+  });
+
+  test('an unknown language counts as the one of the system', () async {
+    for (final value in ['', 'fr', 'EN', 'english']) {
+      await store('language', value);
+      expect((await settings.load()).language, AppLanguage.system);
+      expect(await settings.watchLanguage().first, AppLanguage.system);
+    }
   });
 
   test('invalid values are replaced or ignored', () async {

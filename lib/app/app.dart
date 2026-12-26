@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_language.dart';
+import '../data/repositories/product_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/storage_location_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../network/discovery/discovery_controller.dart';
 import '../network/signaling/connect_policy.dart';
@@ -16,10 +19,18 @@ class FoodStorageApp extends StatefulWidget {
     super.key,
     required this.controller,
     required this.settings,
+    required this.language,
+    required this.products,
+    required this.locations,
   });
 
   final DiscoveryController controller;
   final SettingsRepository settings;
+
+  /// The stored language, so that the first frame is already right.
+  final AppLanguage language;
+  final ProductRepository products;
+  final StorageLocationRepository locations;
 
   @override
   State<FoodStorageApp> createState() => _FoodStorageAppState();
@@ -28,6 +39,8 @@ class FoodStorageApp extends StatefulWidget {
 class _FoodStorageAppState extends State<FoodStorageApp>
     with WidgetsBindingObserver {
   late final StreamSubscription<ConnectMode> _connectMode;
+  late final StreamSubscription<AppLanguage> _languages;
+  late AppLanguage _language = widget.language;
 
   @override
   void initState() {
@@ -36,11 +49,15 @@ class _FoodStorageAppState extends State<FoodStorageApp>
     _connectMode = widget.settings.watchConnectMode().listen(
       (mode) => widget.controller.connectMode = mode,
     );
+    _languages = widget.settings.watchLanguage().listen(
+      (language) => setState(() => _language = language),
+    );
     widget.controller.resume();
   }
 
   @override
   void dispose() {
+    unawaited(_languages.cancel());
     unawaited(_connectMode.cancel());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -63,10 +80,17 @@ class _FoodStorageAppState extends State<FoodStorageApp>
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: appTitle,
+    // Null follows the system.
+    locale: _language == AppLanguage.system ? null : Locale(_language.code),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: lightTheme,
     darkTheme: darkTheme,
-    home: HomePage(controller: widget.controller, settings: widget.settings),
+    home: HomePage(
+      controller: widget.controller,
+      settings: widget.settings,
+      products: widget.products,
+      locations: widget.locations,
+    ),
   );
 }

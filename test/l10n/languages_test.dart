@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:food_storage_organizer/app/app.dart';
 import 'package:food_storage_organizer/app/database_error_app.dart';
 import 'package:food_storage_organizer/data/db/app_database.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
@@ -30,9 +29,7 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      FoodStorageApp(controller: h.controller, settings: h.settings),
-    );
+    await tester.pumpWidget(h.app);
     await tester.pumpAndSettle();
     h.service.emit!(const SearchStarted());
     h.service.emit!(seen(ownTxt, resolved: false));

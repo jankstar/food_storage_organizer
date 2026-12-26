@@ -1,13 +1,19 @@
+import '../../core/app_language.dart';
 import '../../network/discovery/device_id.dart';
 import '../../network/signaling/connect_policy.dart';
 import '../db/app_database.dart';
 
 /// Settings needed to start the app.
 class LocalSettings {
-  const LocalSettings({required this.deviceId, required this.connectMode});
+  const LocalSettings({
+    required this.deviceId,
+    required this.connectMode,
+    required this.language,
+  });
 
   final String deviceId;
   final ConnectMode connectMode;
+  final AppLanguage language;
 }
 
 /// Reads and writes the settings of this device.
@@ -16,6 +22,7 @@ class SettingsRepository {
 
   static const _deviceIdKey = 'device_id';
   static const _connectModeKey = 'connect_mode';
+  static const _languageKey = 'language';
 
   final AppDatabase _database;
 
@@ -29,19 +36,23 @@ class SettingsRepository {
     return LocalSettings(
       deviceId: deviceId,
       connectMode: _parseMode(await _read(_connectModeKey)),
+      language: AppLanguage.parse(await _read(_languageKey)),
     );
   });
 
   /// The current mode, then every change (B-76).
   Stream<ConnectMode> watchConnectMode() =>
-      (_database.select(_database.settings)
-            ..where((s) => s.key.equals(_connectModeKey)))
-          .watchSingleOrNull()
-          .map((row) => _parseMode(row?.value))
-          .distinct();
+      _watch(_connectModeKey).map(_parseMode).distinct();
 
   Future<void> setConnectMode(ConnectMode mode) =>
       _write(_connectModeKey, mode.name);
+
+  /// The current language, then every change (B-07).
+  Stream<AppLanguage> watchLanguage() =>
+      _watch(_languageKey).map(AppLanguage.parse).distinct();
+
+  Future<void> setLanguage(AppLanguage language) =>
+      _write(_languageKey, language.code);
 
   /// Falls back to the default if the value is missing or unknown.
   static ConnectMode _parseMode(String? value) =>
@@ -50,6 +61,10 @@ class SettingsRepository {
   Future<String?> _read(String key) async => (await (_database.select(
     _database.settings,
   )..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
+
+  Stream<String?> _watch(String key) => (_database.select(
+    _database.settings,
+  )..where((s) => s.key.equals(key))).watchSingleOrNull().map((r) => r?.value);
 
   Future<void> _write(String key, String value) => _database
       .into(_database.settings)

@@ -3,7 +3,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_storage_organizer/app/app.dart';
+import 'package:food_storage_organizer/core/app_language.dart';
+import 'package:food_storage_organizer/data/db/change_log.dart';
+import 'package:food_storage_organizer/data/repositories/product_repository.dart';
 import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
+import 'package:food_storage_organizer/data/repositories/storage_location_repository.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_controller.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
 import 'package:food_storage_organizer/network/discovery/peer.dart';
@@ -19,6 +24,7 @@ import 'package:food_storage_organizer/network/signaling/verification.dart';
 import 'package:food_storage_organizer/network/transport/rtc_connection.dart';
 
 import 'databases.dart';
+import 'product_usage.dart';
 
 const ownId = '11111111-0000-4000-8000-000000000001';
 const peerId = '3f2a0000-0000-4000-8000-000000000002';
@@ -311,13 +317,27 @@ class FakeNetwork {
 }
 
 class Harness {
-  Harness({this.connectMode = ConnectMode.automatic}) {
+  Harness({
+    this.connectMode = ConnectMode.automatic,
+    this.language = AppLanguage.system,
+  }) {
     addTearDown(database.close);
   }
 
   final ConnectMode connectMode;
+  final AppLanguage language;
   final database = memoryDatabase();
   late final settings = SettingsRepository(database);
+  final usage = FakeProductUsage();
+  late final log = ChangeLog(database, deviceId: ownId, now: () => now);
+  late final products = ProductRepository(database, log, usage: usage);
+  late final app = FoodStorageApp(
+    controller: controller,
+    settings: settings,
+    language: language,
+    products: products,
+    locations: StorageLocationRepository(database),
+  );
   final network = FakeNetwork();
   final service = FakeDiscoveryService();
   final port = FakePortListener();

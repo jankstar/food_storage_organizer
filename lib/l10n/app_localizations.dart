@@ -155,6 +155,18 @@ abstract class AppLocalizations {
   /// **'Button'**
   String get connectModeButton;
 
+  /// No description provided for @language.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
   /// No description provided for @settingNotSaved.
   ///
   /// In de, this message translates to:
@@ -484,6 +496,642 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'nicht gesendet'**
   String get testFailed;
+
+  /// No description provided for @productNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Produkt'**
+  String get productNew;
+
+  /// No description provided for @productEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Produkt bearbeiten'**
+  String get productEdit;
+
+  /// No description provided for @productsSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Name oder EAN suchen'**
+  String get productsSearch;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche leeren'**
+  String get searchClear;
+
+  /// No description provided for @productsDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöschte'**
+  String get productsDeleted;
+
+  /// No description provided for @productsNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein passendes Produkt gefunden.'**
+  String get productsNotFound;
+
+  /// No description provided for @productsNoneDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Es gibt keine gelöschten Produkte.'**
+  String get productsNoneDeleted;
+
+  /// No description provided for @productName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get productName;
+
+  /// No description provided for @productCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get productCategory;
+
+  /// No description provided for @productUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheit'**
+  String get productUnit;
+
+  /// No description provided for @productPackage.
+  ///
+  /// In de, this message translates to:
+  /// **'Inhalt je Packung'**
+  String get productPackage;
+
+  /// No description provided for @productPackageHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. 500'**
+  String get productPackageHint;
+
+  /// No description provided for @productPackageUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheit der Packung'**
+  String get productPackageUnit;
+
+  /// No description provided for @productEan.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN'**
+  String get productEan;
+
+  /// No description provided for @productStocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Lagerhaltung'**
+  String get productStocked;
+
+  /// No description provided for @productMinStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestbestand'**
+  String get productMinStock;
+
+  /// No description provided for @productMaxStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstbestand'**
+  String get productMaxStock;
+
+  /// No description provided for @maxStockTooSmall.
+  ///
+  /// In de, this message translates to:
+  /// **'Darf nicht kleiner als der Mindestbestand sein.'**
+  String get maxStockTooSmall;
+
+  /// No description provided for @productLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard-Lagerort'**
+  String get productLocation;
+
+  /// No description provided for @productMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Produkt gibt es nicht mehr.'**
+  String get productMissing;
+
+  /// No description provided for @productNotSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Produkt konnte nicht gespeichert werden.'**
+  String get productNotSaved;
+
+  /// No description provided for @productNotDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Produkt konnte nicht gelöscht werden.'**
+  String get productNotDeleted;
+
+  /// No description provided for @productDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ gelöscht'**
+  String productDeleted(String name);
+
+  /// No description provided for @productInUseTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Produkt wird noch verwendet'**
+  String get productInUseTitle;
+
+  /// No description provided for @productInUseText.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ kann nicht gelöscht werden. Es wird noch verwendet: {places}.'**
+  String productInUseText(String name, String places);
+
+  /// No description provided for @usedOnShoppingList.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkaufsliste'**
+  String get usedOnShoppingList;
+
+  /// No description provided for @usedInStorage.
+  ///
+  /// In de, this message translates to:
+  /// **'Lager'**
+  String get usedInStorage;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Daten konnten nicht geladen werden.'**
+  String get loadFailed;
+
+  /// No description provided for @none.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Angabe'**
+  String get none;
+
+  /// No description provided for @save.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get delete;
+
+  /// No description provided for @undo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get undo;
+
+  /// No description provided for @restore.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellen'**
+  String get restore;
+
+  /// No description provided for @cancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get cancel;
+
+  /// No description provided for @ok.
+  ///
+  /// In de, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @open.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnen'**
+  String get open;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderungen verwerfen?'**
+  String get discardTitle;
+
+  /// No description provided for @discardText.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Eingaben sind noch nicht gespeichert.'**
+  String get discardText;
+
+  /// No description provided for @discardCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter bearbeiten'**
+  String get discardCancel;
+
+  /// No description provided for @discard.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get discard;
+
+  /// No description provided for @nameMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get nameMissing;
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens {max} Zeichen.'**
+  String nameTooLong(int max);
+
+  /// No description provided for @nameExistsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Produkt schon vorhanden'**
+  String get nameExistsTitle;
+
+  /// No description provided for @nameExistsText.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ gibt es schon. Möchtest du das vorhandene Produkt verwenden? Deine Eingaben werden dann verworfen.'**
+  String nameExistsText(String name);
+
+  /// No description provided for @nameExistsOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorhandenes verwenden'**
+  String get nameExistsOpen;
+
+  /// No description provided for @nameExistsCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Trotzdem anlegen'**
+  String get nameExistsCreate;
+
+  /// No description provided for @nameExistsRenameText.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ gibt es schon. Möchtest du das vorhandene Produkt öffnen? Deine Eingaben werden dann verworfen.'**
+  String nameExistsRenameText(String name);
+
+  /// No description provided for @nameExistsRenameOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorhandenes öffnen'**
+  String get nameExistsRenameOpen;
+
+  /// No description provided for @nameExistsRename.
+  ///
+  /// In de, this message translates to:
+  /// **'Namen trotzdem verwenden'**
+  String get nameExistsRename;
+
+  /// No description provided for @nameDeletedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöschtes Produkt vorhanden'**
+  String get nameDeletedTitle;
+
+  /// No description provided for @nameDeletedText.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ gibt es als gelöschtes Produkt. Beim Wiederherstellen öffnet es sich mit seinen bisherigen Angaben. Deine neuen Eingaben werden nicht übernommen.'**
+  String nameDeletedText(String name);
+
+  /// No description provided for @nameDeletedCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu anlegen'**
+  String get nameDeletedCreate;
+
+  /// No description provided for @eanAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN hinzufügen'**
+  String get eanAdd;
+
+  /// No description provided for @eanRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN {ean} entfernen'**
+  String eanRemove(String ean);
+
+  /// No description provided for @eanMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine EAN eingeben.'**
+  String get eanMissing;
+
+  /// No description provided for @eanInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine EAN hat 8 oder 13 Ziffern.'**
+  String get eanInvalid;
+
+  /// No description provided for @eanCheckDigit.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Prüfziffer stimmt nicht. Bitte die EAN prüfen.'**
+  String get eanCheckDigit;
+
+  /// No description provided for @eanTakenTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN schon vergeben'**
+  String get eanTakenTitle;
+
+  /// No description provided for @eanTakenText.
+  ///
+  /// In de, this message translates to:
+  /// **'Die EAN {ean} gehört zu „{name}“.'**
+  String eanTakenText(String ean, String name);
+
+  /// No description provided for @eanMove.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN umhängen'**
+  String get eanMove;
+
+  /// No description provided for @quantityMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Menge eingeben.'**
+  String get quantityMissing;
+
+  /// No description provided for @quantityInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl eingeben.'**
+  String get quantityInvalid;
+
+  /// No description provided for @quantityNegative.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Menge darf nicht negativ sein.'**
+  String get quantityNegative;
+
+  /// No description provided for @quantityAmbiguous.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrdeutig. Bitte ohne Tausendertrennung eingeben.'**
+  String get quantityAmbiguous;
+
+  /// No description provided for @quantityTooManyDecimals.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens drei Nachkommastellen.'**
+  String get quantityTooManyDecimals;
+
+  /// No description provided for @quantityTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Menge ist zu groß.'**
+  String get quantityTooLarge;
+
+  /// No description provided for @unitMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Einheit wählen.'**
+  String get unitMissing;
+
+  /// No description provided for @unitPiece.
+  ///
+  /// In de, this message translates to:
+  /// **'Stück'**
+  String get unitPiece;
+
+  /// No description provided for @unitLitre.
+  ///
+  /// In de, this message translates to:
+  /// **'Liter'**
+  String get unitLitre;
+
+  /// No description provided for @unitMillilitre.
+  ///
+  /// In de, this message translates to:
+  /// **'Milliliter'**
+  String get unitMillilitre;
+
+  /// No description provided for @unitKilogram.
+  ///
+  /// In de, this message translates to:
+  /// **'Kilogramm'**
+  String get unitKilogram;
+
+  /// No description provided for @unitGram.
+  ///
+  /// In de, this message translates to:
+  /// **'Gramm'**
+  String get unitGram;
+
+  /// No description provided for @unitBottle.
+  ///
+  /// In de, this message translates to:
+  /// **'Flasche'**
+  String get unitBottle;
+
+  /// No description provided for @unitCan.
+  ///
+  /// In de, this message translates to:
+  /// **'Dose'**
+  String get unitCan;
+
+  /// No description provided for @unitJar.
+  ///
+  /// In de, this message translates to:
+  /// **'Glas'**
+  String get unitJar;
+
+  /// No description provided for @unitBag.
+  ///
+  /// In de, this message translates to:
+  /// **'Tüte'**
+  String get unitBag;
+
+  /// No description provided for @unitNet.
+  ///
+  /// In de, this message translates to:
+  /// **'Netz'**
+  String get unitNet;
+
+  /// No description provided for @locationCellar.
+  ///
+  /// In de, this message translates to:
+  /// **'Keller'**
+  String get locationCellar;
+
+  /// No description provided for @locationKitchen.
+  ///
+  /// In de, this message translates to:
+  /// **'Küche'**
+  String get locationKitchen;
+
+  /// No description provided for @locationFridge.
+  ///
+  /// In de, this message translates to:
+  /// **'Kühlschrank'**
+  String get locationFridge;
+
+  /// No description provided for @locationColdRoom.
+  ///
+  /// In de, this message translates to:
+  /// **'Kühlraum'**
+  String get locationColdRoom;
+
+  /// No description provided for @locationOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get locationOther;
+
+  /// No description provided for @locationUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannter Lagerort'**
+  String get locationUnknown;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Kategorien'**
+  String get categoryAll;
+
+  /// No description provided for @categoryNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Kategorie'**
+  String get categoryNone;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstige'**
+  String get categoryOther;
+
+  /// No description provided for @categorySpices.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewürze/Salz/Zucker'**
+  String get categorySpices;
+
+  /// No description provided for @categoryStaples.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehl/Reis/Hülsenfrüchte'**
+  String get categoryStaples;
+
+  /// No description provided for @categoryProduce.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartoffeln/Gemüse/Obst'**
+  String get categoryProduce;
+
+  /// No description provided for @categoryMeatFish.
+  ///
+  /// In de, this message translates to:
+  /// **'Fleisch/Wurst/Fisch'**
+  String get categoryMeatFish;
+
+  /// No description provided for @categoryDairyVegan.
+  ///
+  /// In de, this message translates to:
+  /// **'Käse/Milchprodukte/Vegan'**
+  String get categoryDairyVegan;
+
+  /// No description provided for @categoryDrinks.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränke'**
+  String get categoryDrinks;
+
+  /// No description provided for @categoryOilsFats.
+  ///
+  /// In de, this message translates to:
+  /// **'Speiseöl/-fett/Margarine'**
+  String get categoryOilsFats;
+
+  /// No description provided for @categorySnacks.
+  ///
+  /// In de, this message translates to:
+  /// **'Snacks/Dauergebäck'**
+  String get categorySnacks;
+
+  /// No description provided for @categoryCannedSoups.
+  ///
+  /// In de, this message translates to:
+  /// **'Suppen/Soßen/Konserven'**
+  String get categoryCannedSoups;
+
+  /// No description provided for @categorySweets.
+  ///
+  /// In de, this message translates to:
+  /// **'Süßwaren'**
+  String get categorySweets;
+
+  /// No description provided for @categoryCutlery.
+  ///
+  /// In de, this message translates to:
+  /// **'Messer/Besteck'**
+  String get categoryCutlery;
+
+  /// No description provided for @categoryCleaning.
+  ///
+  /// In de, this message translates to:
+  /// **'Reinigung/Pflege'**
+  String get categoryCleaning;
+
+  /// No description provided for @categoryTextiles.
+  ///
+  /// In de, this message translates to:
+  /// **'Textilien/Schuhe/Taschen'**
+  String get categoryTextiles;
+
+  /// No description provided for @categoryPackaging.
+  ///
+  /// In de, this message translates to:
+  /// **'Verpackung/Lagerung'**
+  String get categoryPackaging;
+
+  /// No description provided for @categoryCosmetics.
+  ///
+  /// In de, this message translates to:
+  /// **'Kosmetik/Körperpflege'**
+  String get categoryCosmetics;
+
+  /// No description provided for @categoryDrugs.
+  ///
+  /// In de, this message translates to:
+  /// **'Arzneimittel'**
+  String get categoryDrugs;
+
+  /// No description provided for @categoryOfficeSupplies.
+  ///
+  /// In de, this message translates to:
+  /// **'Schreibwaren/Möbel'**
+  String get categoryOfficeSupplies;
+
+  /// No description provided for @categoryFuels.
+  ///
+  /// In de, this message translates to:
+  /// **'Kraftstoffe/Gas/Benzin'**
+  String get categoryFuels;
+
+  /// No description provided for @categoryAppliances.
+  ///
+  /// In de, this message translates to:
+  /// **'Elektrogeräte'**
+  String get categoryAppliances;
+
+  /// No description provided for @categoryVehicles.
+  ///
+  /// In de, this message translates to:
+  /// **'Fahrrad/Auto/Zubehör'**
+  String get categoryVehicles;
 }
 
 class _AppLocalizationsDelegate
