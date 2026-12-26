@@ -10,12 +10,22 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shortcuts.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/value_labels.dart';
+import '../../network/pairing/invitation.dart';
 import 'scan_camera.dart';
 import 'scan_filter.dart';
 
 /// Reads EANs with the camera or typed by hand (B-40 to B-47).
 class ScannerPage extends StatefulWidget {
-  const ScannerPage({super.key, this.onEan, this.now = DateTime.now});
+  const ScannerPage({super.key, this.onEan, this.now = DateTime.now})
+    : target = ScanTarget.product;
+
+  /// Reads QR codes only. Closes and returns the text of the first one that is
+  /// an invitation (B-57).
+  const ScannerPage.invitation({super.key, this.now = DateTime.now})
+    : target = ScanTarget.invitation,
+      onEan = null;
+
+  final ScanTarget target;
 
   /// Called for one EAN after the other, while the page stays open. Without
   /// it, the page closes and returns the first EAN. Must not throw.
@@ -43,6 +53,11 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
   bool _isBusy = false;
   bool _isClosing = false;
   EanError? _error;
+
+  /// Whether the last QR code was something else.
+  bool _isNoInvitation = false;
+
+  bool get _isForInvitation => widget.target == ScanTarget.invitation;
 
   @override
   void initState() {
@@ -96,7 +111,7 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
     if (!isNeeded) return _turnOff();
     if (_camera != null) return;
     final camera = _camera = AppServicesScope.servicesOf(context)
-        .createCamera();
+        .createCamera(widget.target);
     _status = camera.state.value.status;
     camera.state.addListener(_onCameraState);
     _codes = camera.codes.listen(_onCode);
@@ -123,12 +138,29 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
   }
 
   void _onCode(String code) {
+    if (_isForInvitation) return _onInvitation(code);
     final ean = _filter.accept(code, isBusy: _isBusy || _isClosing);
     if (ean == null) return;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       unawaited(HapticFeedback.vibrate());
     }
     unawaited(_handle(ean));
+  }
+
+  void _onInvitation(String code) {
+    if (_isClosing) return;
+    if (Invitation.tryParse(code) == null) {
+      if (!_isNoInvitation) setState(() => _isNoInvitation = true);
+      return;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      unawaited(HapticFeedback.vibrate());
+    }
+    setState(() {
+      _isClosing = true;
+      _updateCamera();
+    });
+    Navigator.of(context).pop(code);
   }
 
   Future<void> _handle(String ean) async {
@@ -176,7 +208,7 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.scan),
+          title: Text(_isForInvitation ? l10n.invitationScan : l10n.scan),
           actions: [
             if (isTorchOn != null)
               IconButton(
@@ -191,27 +223,28 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
           child: Column(
             children: [
               // Above the camera, where messages do not cover it.
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: TextField(
-                  controller: _text,
-                  focusNode: _textFocus,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.eanType,
-                    errorText: _error?.label(l10n),
-                    errorMaxLines: 3,
-                    suffixIcon: IconButton(
-                      onPressed: _submit,
-                      tooltip: l10n.eanUse,
-                      icon: const Icon(Icons.check),
+              if (!_isForInvitation)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextField(
+                    controller: _text,
+                    focusNode: _textFocus,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: l10n.eanType,
+                      errorText: _error?.label(l10n),
+                      errorMaxLines: 3,
+                      suffixIcon: IconButton(
+                        onPressed: _submit,
+                        tooltip: l10n.eanUse,
+                        icon: const Icon(Icons.check),
+                      ),
                     ),
+                    onChanged: (_) => setState(() => _error = null),
+                    onEditingComplete: () {},
+                    onSubmitted: (_) => _onDone(),
                   ),
-                  onChanged: (_) => setState(() => _error = null),
-                  onEditingComplete: () {},
-                  onSubmitted: (_) => _onDone(),
                 ),
-              ),
               Expanded(child: _view(l10n)),
             ],
           ),
@@ -223,21 +256,24 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
   Widget _view(AppLocalizations l10n) {
     final camera = _camera;
     if (camera == null) return const ColoredBox(color: Colors.black);
+    final typingHint = _isForInvitation
+        ? l10n.cameraInvitationHint
+        : l10n.cameraMissingHint;
     final error = switch (_status) {
       ScanCameraStatus.denied => EmptyState(
         icon: Icons.no_photography_outlined,
         text: l10n.cameraDenied,
-        hint: l10n.cameraDeniedHint,
+        hint: _isForInvitation ? l10n.cameraAllowHint : l10n.cameraDeniedHint,
       ),
       ScanCameraStatus.missing => EmptyState(
         icon: Icons.no_photography_outlined,
         text: l10n.cameraMissing,
-        hint: l10n.cameraMissingHint,
+        hint: typingHint,
       ),
       ScanCameraStatus.failed => EmptyState(
         icon: Icons.error_outline,
         text: l10n.cameraFailed,
-        hint: l10n.cameraMissingHint,
+        hint: typingHint,
       ),
       _ => null,
     };
@@ -256,12 +292,19 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
               color: Colors.black54,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(
-              _status == ScanCameraStatus.running
-                  ? l10n.scanHint
-                  : l10n.cameraStarting,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white),
+            child: Semantics(
+              liveRegion: _isNoInvitation,
+              child: Text(
+                _status != ScanCameraStatus.running
+                    ? l10n.cameraStarting
+                    : !_isForInvitation
+                    ? l10n.scanHint
+                    : _isNoInvitation
+                    ? l10n.scanNoInvitation
+                    : l10n.scanInvitationHint,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ),
         ),

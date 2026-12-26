@@ -152,8 +152,14 @@ class WebRtcTransport implements SyncTransport {
           _messages.add(PeerMessage(deviceId, bytes));
         }
       },
-      onEnd: (session, reason, rejection) =>
-          _onEnd(deviceId, device, session, reason, rejection),
+      // Only a connection of our own may exclude a device (S-29).
+      onEnd: (session, reason, rejection) => _onEnd(
+        deviceId,
+        device,
+        session,
+        reason,
+        isOutgoing ? rejection : null,
+      ),
       onNotice: (message) => _log('${device.label}: $message'),
     );
     if (isOfferer) {

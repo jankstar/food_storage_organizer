@@ -11,6 +11,7 @@ import '../data/repositories/product_usage.dart';
 import '../data/repositories/shopping_item.dart';
 import '../data/repositories/storage_location_repository.dart';
 import '../network/discovery/discovery_controller.dart';
+import '../network/pairing/pairing_joiner.dart';
 import '../network/signaling/connect_policy.dart';
 import '../network/signaling/handshake_result.dart';
 import '../network/transport/sync_transport.dart';
@@ -51,6 +52,19 @@ extension RejectReasonLabel on RejectReason {
     RejectReason.signature => l10n.rejectedSignature,
     RejectReason.deviceId => l10n.rejectedDeviceId,
     RejectReason.byPeer => l10n.rejectedByPeer,
+  };
+}
+
+extension JoinFailureLabel on JoinFailure {
+  String label(AppLocalizations l10n) => switch (this) {
+    JoinFailure.invalid => l10n.joinInvalid,
+    JoinFailure.expired => l10n.joinExpired,
+    JoinFailure.used => l10n.joinUsed,
+    JoinFailure.declined => l10n.joinDeclined,
+    JoinFailure.notFound => l10n.joinNotFound,
+    JoinFailure.incompatible => l10n.updateRequired,
+    JoinFailure.backup => l10n.joinBackupFailed,
+    JoinFailure.notSaved => l10n.joinNotSaved,
   };
 }
 

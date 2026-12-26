@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_storage_organizer/network/discovery/service_txt.dart';
 import 'package:food_storage_organizer/network/signaling/handshake.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
 import 'package:food_storage_organizer/network/signaling/membership.dart';
@@ -26,10 +27,9 @@ void main() {
   Handshake handshake(
     DeviceIdentity identity, {
     DeviceCheck check = DeviceCheck.accepted,
-    int version = 1,
+    int version = protocolVersion,
   }) => Handshake(
     identity: identity,
-    issuers: keys.issuers,
     checkDevice: (_) => check,
     version: version,
   );
@@ -192,7 +192,6 @@ void main() {
     for (final isManual in [true, false]) {
       final a = Handshake(
         identity: own,
-        issuers: keys.issuers,
         checkDevice: (_) => DeviceCheck.accepted,
         isManual: (deviceId) => isManual && deviceId == peerId,
       );
@@ -207,15 +206,28 @@ void main() {
   });
 
   test('a foreign device is rejected on both sides', () async {
-    final foreign = await keys.identity(
-      peerId,
-      issuerKey: await Ed25519().newKeyPair(),
-    );
+    // Another founder with the same household id.
+    final foreign = await (await TestKeys.create()).identity(peerId);
     final a = handshake(own);
     final b = handshake(foreign);
     final step = await a.receive(b.hello());
     expect(step.result, rejected(RejectReason.certificate));
-    await b.receive(a.hello());
+    // It does not accept this household either.
+    expect(
+      (await b.receive(a.hello())).result,
+      rejected(RejectReason.certificate),
+    );
+  });
+
+  test('a removed device is rejected and told so (S-07)', () async {
+    final a = Handshake(
+      identity: own,
+      checkDevice: (_) => DeviceCheck.accepted,
+      isRemoved: (deviceId) => deviceId == peerId,
+    );
+    final b = handshake(peer);
+    final step = await a.receive(b.hello());
+    expect(step.result, rejected(RejectReason.certificate));
     expect(
       (await b.receive(step.send.single)).result,
       rejected(RejectReason.byPeer),
@@ -223,7 +235,8 @@ void main() {
   });
 
   test('another household is rejected', () async {
-    final other = await keys.identity(peerId, householdHash: '0' * 16);
+    final other = await (await TestKeys.create(householdHash: '0' * 16))
+        .identity(peerId);
     expect(
       (await handshake(own).receive(handshake(other).hello())).result,
       rejected(RejectReason.certificate),
@@ -258,7 +271,7 @@ void main() {
 
   test('another protocol version is not a rejection', () async {
     final a = handshake(own);
-    final b = handshake(peer, version: 2);
+    final b = handshake(peer, version: protocolVersion + 1);
     final step = await a.receive(b.hello());
     expect(step.result, isA<IncompatibleVersion>());
     expect(
@@ -344,7 +357,12 @@ void main() {
       utf8.encode('null'),
       encode({'type': 'offer'}),
       encode({'type': 'hello'}),
-      encode({'type': 'hello', 'v': 1, 'nonce': 'AA==', 'cert': null}),
+      encode({
+        'type': 'hello',
+        'v': protocolVersion,
+        'nonce': 'AA==',
+        'chain': null,
+      }),
       encode({'type': 'error', 'reason': 'something new'}),
       encode({'type': 'error'}),
     ];

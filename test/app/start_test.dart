@@ -6,13 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/app/app.dart';
 import 'package:food_storage_organizer/app/app_version.dart';
 import 'package:food_storage_organizer/app/database_error_app.dart';
+import 'package:food_storage_organizer/app/household_controller.dart';
 import 'package:food_storage_organizer/app/start.dart';
 import 'package:food_storage_organizer/data/db/app_database.dart';
-import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
+import 'package:food_storage_organizer/network/discovery/peer.dart';
 import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 
 import '../support/fakes.dart';
 import '../support/languages.dart';
+import '../support/memory_key_store.dart';
 
 void main() {
   late Directory directory;
@@ -31,28 +33,28 @@ void main() {
   });
 
   test('every start gets the stored device id and mode', () async {
-    final starts = <LocalSettings>[];
+    final starts = <HouseholdController>[];
+    final keys = MemoryKeyStore();
+    final modes = <ConnectMode>[];
     for (var i = 0; i < 2; i++) {
       final executor = NativeDatabase(file);
       final app = await createApp(
         executor: executor,
-        createController: (settings) async {
-          starts.add(settings);
-          return Harness(connectMode: settings.connectMode).controller;
-        },
+        keys: keys,
+        network: unusedNetwork(),
+        platform: PeerPlatform.macos,
         services: Harness().services,
       );
       app as FoodStorageApp;
-      expect(app.controller.connectMode, starts.last.connectMode);
+      starts.add(app.household);
+      expect(app.household.hasKey, isTrue);
+      modes.add((await app.settings.load()).connectMode);
       await app.settings.setConnectMode(ConnectMode.button);
-      app.controller.dispose();
+      app.household.dispose();
       await executor.close();
     }
     expect(starts.first.deviceId, starts.last.deviceId);
-    expect(starts.map((s) => s.connectMode), [
-      ConnectMode.automatic,
-      ConnectMode.button,
-    ]);
+    expect(modes, [ConnectMode.automatic, ConnectMode.button]);
   });
 
   test('a damaged file leads to the error page and is not touched', () async {
@@ -60,7 +62,9 @@ void main() {
     final before = file.readAsBytesSync();
     final app = await createApp(
       executor: NativeDatabase(file),
-      createController: (_) => fail('must not start'),
+      keys: MemoryKeyStore(),
+      network: unusedNetwork(),
+      platform: PeerPlatform.macos,
       services: Harness().services,
     );
     expect(app, isA<DatabaseErrorApp>());
@@ -72,7 +76,9 @@ void main() {
     // The way drift_flutter opens the file.
     Future<Widget> start() => createApp(
       executor: NativeDatabase.createInBackground(file),
-      createController: (_) => fail('must not start'),
+      keys: MemoryKeyStore(),
+      network: unusedNetwork(),
+      platform: PeerPlatform.macos,
       services: Harness().services,
     );
     final newer = AppDatabase(NativeDatabase(file));
@@ -84,7 +90,7 @@ void main() {
       (app as DatabaseErrorApp).error,
       isA<UnsupportedSchemaException>()
           .having((e) => e.found, 'found', 99)
-          .having((e) => e.supported, 'supported', 4),
+          .having((e) => e.supported, 'supported', 5),
     );
     expect(file.readAsBytesSync(), before);
 

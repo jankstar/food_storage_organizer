@@ -55,9 +55,10 @@ class DiscoveryNotice extends DiscoveryEvent {
 
 /// Announces this device and searches for others.
 abstract interface class DiscoveryService {
-  /// Starts announcing [own] on [port] and searching for services.
+  /// Starts announcing [own] on [port] and searching for services. Without
+  /// [own], it only searches (S-49).
   Future<void> start({
-    required ServiceTxt own,
+    required ServiceTxt? own,
     required int port,
     required void Function(DiscoveryEvent event) onEvent,
   });

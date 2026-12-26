@@ -5,27 +5,33 @@ import 'fakes.dart';
 
 const issuerId = '99999999-0000-4000-8000-000000000009';
 
-/// Real keys for tests of the check itself.
+/// A household with real keys, for tests of the check itself.
 class TestKeys {
-  TestKeys._(this.issuer, this.issuers);
+  TestKeys._(this.founder);
 
-  final SimpleKeyPair issuer;
-  final Map<String, SimplePublicKey> issuers;
+  /// The device [issuerId], which certifies all others.
+  final DeviceIdentity founder;
 
-  static Future<TestKeys> create() async {
-    final issuer = await Ed25519().newKeyPair();
-    return TestKeys._(issuer, {issuerId: await issuer.extractPublicKey()});
-  }
+  static Future<TestKeys> create({String? householdHash}) async => TestKeys._(
+    await DeviceIdentity.found(
+      deviceId: issuerId,
+      householdHash: householdHash ?? household,
+      keyPair: await Ed25519().newKeyPair(),
+    ),
+  );
 
-  Future<DeviceIdentity> identity(
-    String deviceId, {
-    String? householdHash,
-    String issuedBy = issuerId,
-    SimpleKeyPair? issuerKey,
-  }) => DeviceIdentity.create(
+  Future<DeviceIdentity> identity(String deviceId) =>
+      admitted(founder, deviceId);
+}
+
+/// A new device with a key of its own, certified by [by].
+Future<DeviceIdentity> admitted(DeviceIdentity by, String deviceId) async {
+  final keyPair = await Ed25519().newKeyPair();
+  return DeviceIdentity(
     deviceId: deviceId,
-    householdHash: householdHash ?? household,
-    issuerId: issuedBy,
-    issuerKey: issuerKey ?? issuer,
+    householdHash: by.householdHash,
+    keyPair: keyPair,
+    chain: await by.admit(deviceId, await keyPair.extractPublicKey()),
+    founder: by.founder,
   );
 }

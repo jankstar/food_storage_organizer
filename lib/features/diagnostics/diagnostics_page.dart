@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/household_controller.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/value_labels.dart';
@@ -15,11 +16,11 @@ import '../household/connect_mode_tile.dart';
 class DiagnosticsPage extends StatelessWidget {
   const DiagnosticsPage({
     super.key,
-    required this.controller,
+    required this.household,
     required this.settings,
   });
 
-  final DiscoveryController controller;
+  final HouseholdController household;
   final SettingsRepository settings;
 
   @override
@@ -27,79 +28,117 @@ class DiagnosticsPage extends StatelessWidget {
     appBar: AppBar(title: Text(AppLocalizations.of(context).diagnostics)),
     body: SafeArea(
       child: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final l10n = AppLocalizations.of(context);
-          final peers = controller.peers;
-          final entries = controller.logEntries;
-          final hasOffline = peers.any((p) => p.status == PeerStatus.offline);
-          return CustomScrollView(
-            slivers: [
-              SliverList.list(
-                children: [
-                  if (controller.isWithoutNetwork)
-                    const _NoNetworkNotice()
-                  else if (controller.isNetworkUnavailable)
-                    const _NetworkNotice(),
-                  if (controller.hasUnreachablePeer)
-                    _UnreachableNotice(onRetry: controller.retryUnreachable),
-                  _SectionHeader(l10n.ownDevice),
-                  ListTile(
-                    title: Text(l10n.deviceId),
-                    subtitle: SelectableText(controller.own.deviceId),
-                  ),
-                  ListTile(
-                    title: Text(l10n.port),
-                    subtitle: Text(controller.port?.toString() ?? '–'),
-                  ),
-                  ListTile(
-                    title: Text(l10n.search),
-                    subtitle: Text(controller.searchState.label(l10n)),
-                  ),
-                  ConnectModeTile(settings: settings),
-                  _SectionHeader(
-                    l10n.devices,
-                    action: TextButton(
-                      onPressed: hasOffline
-                          ? controller.removeOfflinePeers
-                          : null,
-                      child: Text(l10n.removeOffline),
-                    ),
-                  ),
-                  if (peers.isEmpty) ListTile(title: Text(l10n.noDevices)),
-                  for (final peer in peers)
-                    _PeerSection(
-                      key: ValueKey(peer.deviceId),
-                      controller: controller,
-                      peer: peer,
-                    ),
-                  _SectionHeader(
-                    l10n.events,
-                    action: TextButton(
-                      onPressed: entries.isEmpty
-                          ? null
-                          : () => _copyLog(context),
-                      child: Text(l10n.copy),
-                    ),
-                  ),
-                ],
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                // Newest entry first.
-                sliver: SliverList.builder(
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) => Text(
-                    entries[entries.length - 1 - index].toString(),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ),
-            ],
-          );
+        listenable: household,
+        builder: (context, _) => switch (household.discovery) {
+          final controller? => _DiscoveryView(
+            controller: controller,
+            settings: settings,
+          ),
+          null => _view(context),
         },
       ),
     ),
+  );
+
+  /// Without a household, there is neither search nor port (S-49).
+  Widget _view(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListView(
+      children: [
+        _SectionHeader(l10n.ownDevice),
+        ListTile(
+          title: Text(l10n.deviceId),
+          subtitle: SelectableText(household.deviceId),
+        ),
+        ConnectModeTile(settings: settings),
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(
+            household.hasKey
+                ? l10n.searchWithoutHousehold
+                : l10n.keyUnavailable,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DiscoveryView extends StatelessWidget {
+  const _DiscoveryView({required this.controller, required this.settings});
+
+  final DiscoveryController controller;
+  final SettingsRepository settings;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) {
+      final l10n = AppLocalizations.of(context);
+      final peers = controller.peers;
+      final entries = controller.logEntries;
+      final hasOffline = peers.any((p) => p.status == PeerStatus.offline);
+      return CustomScrollView(
+        slivers: [
+          SliverList.list(
+            children: [
+              if (controller.isWithoutNetwork)
+                const _NoNetworkNotice()
+              else if (controller.isNetworkUnavailable)
+                const _NetworkNotice(),
+              if (controller.hasUnreachablePeer)
+                _UnreachableNotice(onRetry: controller.retryUnreachable),
+              _SectionHeader(l10n.ownDevice),
+              ListTile(
+                title: Text(l10n.deviceId),
+                subtitle: SelectableText(controller.own.deviceId),
+              ),
+              ListTile(
+                title: Text(l10n.port),
+                subtitle: Text(controller.port?.toString() ?? '–'),
+              ),
+              ListTile(
+                title: Text(l10n.search),
+                subtitle: Text(controller.searchState.label(l10n)),
+              ),
+              ConnectModeTile(settings: settings),
+              _SectionHeader(
+                l10n.devices,
+                action: TextButton(
+                  onPressed: hasOffline ? controller.removeOfflinePeers : null,
+                  child: Text(l10n.removeOffline),
+                ),
+              ),
+              if (peers.isEmpty) ListTile(title: Text(l10n.noDevices)),
+              for (final peer in peers)
+                _PeerSection(
+                  key: ValueKey(peer.deviceId),
+                  controller: controller,
+                  peer: peer,
+                ),
+              _SectionHeader(
+                l10n.events,
+                action: TextButton(
+                  onPressed: entries.isEmpty ? null : () => _copyLog(context),
+                  child: Text(l10n.copy),
+                ),
+              ),
+            ],
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            // Newest entry first.
+            sliver: SliverList.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, index) => Text(
+                entries[entries.length - 1 - index].toString(),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
   );
 
   Future<void> _copyLog(BuildContext context) async {

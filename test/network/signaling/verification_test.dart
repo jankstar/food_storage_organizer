@@ -30,11 +30,9 @@ void main() {
 
   Future<Handshake> handshake(String deviceId, {bool foreign = false}) async =>
       Handshake(
-        identity: await keys.identity(
+        identity: await (foreign ? await TestKeys.create() : keys).identity(
           deviceId,
-          issuerKey: foreign ? (await TestKeys.create()).issuer : null,
         ),
-        issuers: keys.issuers,
         checkDevice: (_) => DeviceCheck.accepted,
       );
 
@@ -152,7 +150,7 @@ void main() {
       for (var i = 0; i < 10; i++) {
         final (incoming, outgoing) = await connect(foreign: true);
         expect((incoming as Rejected).reason, RejectReason.certificate);
-        expect((outgoing as Rejected).reason, RejectReason.byPeer);
+        expect((outgoing as Rejected).reason, RejectReason.certificate);
       }
     });
   });

@@ -417,7 +417,22 @@ void main() {
       tester,
     ) async {
       final reached = <String>{};
-      for (final step in [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512]) {
+      for (final step in [
+        0,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        320,
+        384,
+        448,
+        512,
+      ]) {
         for (final (bySmall, isLost, reconnectSelf) in [
           (true, false, true),
           (false, false, false),
@@ -545,18 +560,14 @@ void main() {
     ) async {
       // Every round pauses a little later: check, setup, connection.
       final reached = <String>{};
-      for (var pumps = 0; pumps < 12; pumps++) {
+      for (var pumps = 0; pumps < 16; pumps++) {
         for (final pauseSmall in [true, false]) {
           final world = await World.create(tester);
           for (final device in world.devices) {
             device.appear();
           }
-          for (var i = 0; i < pumps; i++) {
+          for (var i = 0; i < pumps * 3; i++) {
             await Future<void>.value();
-            await Future<void>.microtask(() {});
-            for (var j = 0; j < pumps * pumps * 8; j++) {
-              await Future<void>.value();
-            }
           }
           final device = pauseSmall ? world.small : world.large;
           reached.add(device.connection.runtimeType.toString());

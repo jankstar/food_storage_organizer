@@ -174,6 +174,87 @@ class StorageLocations extends Table {
   bool get isStrict => true;
 }
 
+/// Members of the household. The columns have the names of the fields in the
+/// change log.
+@DataClassName('MemberRow')
+class Members extends Table {
+  @override
+  String get tableName => 'member';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// Code of a `MemberColor`. Codes of newer versions are kept.
+  TextColumn get color => text()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// Devices of the household. The columns have the names of the fields in the
+/// change log. Member, name and platform are null for a device that is only
+/// known from its certificate (S-06).
+@DataClassName('DeviceRow')
+class Devices extends Table {
+  @override
+  String get tableName => 'device';
+
+  TextColumn get id => text()();
+  TextColumn get memberId => text().nullable()();
+  TextColumn get name => text().nullable()();
+
+  /// `ios` or `macos`.
+  TextColumn get platform => text().nullable()();
+
+  /// In base64.
+  TextColumn get publicKey => text()();
+
+  /// Signed certificate as JSON (S-28).
+  TextColumn get certificate => text()();
+
+  /// Id of the device that admitted it.
+  TextColumn get addedBy => text()();
+
+  /// Excluded from the household (S-07).
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+
+  /// Belongs to an earlier household (A-23).
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// The household of this device, at most one row. Local, never in the change
+/// log. The private key is not here but in the keychain (A-21).
+@DataClassName('HouseholdRow')
+class Households extends Table {
+  @override
+  String get tableName => 'household';
+
+  TextColumn get id => text()();
+  TextColumn get founderId => text()();
+
+  /// In base64.
+  TextColumn get founderKey => text()();
+
+  /// Certificates from this device to the founder as JSON list (S-48).
+  TextColumn get chain => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
 /// The file has a schema this version of the app cannot handle, most likely
 /// because a newer version has written it.
 class UnsupportedSchemaException implements Exception {
@@ -196,6 +277,9 @@ class UnsupportedSchemaException implements Exception {
     ProductEans,
     StorageLocations,
     ShoppingItems,
+    Members,
+    Devices,
+    Households,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -208,13 +292,13 @@ class AppDatabase extends _$AppDatabase {
   UnsupportedSchemaException? get schemaError => _schemaError;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => _changeSchema(schemaVersion, () async {
       await m.createAll();
-      await _insertDefaultLocations();
+      await insertDefaultLocations();
     }),
     onUpgrade: (m, from, to) async {
       // Also called for files of a newer version. Without the error, drift
@@ -231,7 +315,7 @@ class AppDatabase extends _$AppDatabase {
               await m.createTable(schema.productEan);
               await m.createIndex(schema.productEanProduct);
               await m.createTable(schema.storageLocation);
-              await _insertDefaultLocations();
+              await insertDefaultLocations();
             },
             from2To3: (m, schema) =>
                 m.addColumn(schema.product, schema.product.maxStock),
@@ -239,6 +323,11 @@ class AppDatabase extends _$AppDatabase {
               await m.createTable(schema.shoppingItem);
               await m.createIndex(schema.shoppingItemProduct);
               await m.createIndex(schema.shoppingItemStatus);
+            },
+            from4To5: (m, schema) async {
+              await m.createTable(schema.member);
+              await m.createTable(schema.device);
+              await m.createTable(schema.household);
             },
           ),
         ),
@@ -256,7 +345,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Not in the change log, so that these names never replace a new one of
   /// another device (F-31).
-  Future<void> _insertDefaultLocations() async {
+  Future<void> insertDefaultLocations() async {
     // Plain SQL, because migrations run on the tables of an older version.
     for (final (position, location) in defaultLocations.indexed) {
       await customStatement(

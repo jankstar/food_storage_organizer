@@ -12,7 +12,7 @@ import '../features/household/household_page.dart';
 import '../features/products/products_page.dart';
 import '../features/shopping/shopping_page.dart';
 import '../l10n/app_localizations.dart';
-import '../network/discovery/discovery_controller.dart';
+import 'household_controller.dart';
 
 /// Areas of the app (B-01). Storage follows in stage 4.
 enum HomeArea {
@@ -37,14 +37,14 @@ enum HomeArea {
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
-    required this.controller,
+    required this.household,
     required this.settings,
     required this.shopping,
     required this.products,
     required this.locations,
   });
 
-  final DiscoveryController controller;
+  final HouseholdController household;
   final SettingsRepository settings;
   final ShoppingRepository shopping;
   final ProductRepository products;
@@ -150,7 +150,7 @@ class _HomePageState extends State<HomePage> {
       locations: widget.locations,
     ),
     HomeArea.household => HouseholdPage(
-      controller: widget.controller,
+      household: widget.household,
       settings: widget.settings,
     ),
   };

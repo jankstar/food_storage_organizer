@@ -4,8 +4,9 @@ import 'package:cryptography/dart.dart';
 
 import 'peer.dart';
 
-/// Protocol version announced by this app.
-const int protocolVersion = 1;
+/// Protocol version announced by this app. 2: `hello` carries the chain to the
+/// founder (S-48).
+const int protocolVersion = 2;
 
 /// Returns the first 16 hex characters of SHA-256 of [householdId] (S-11).
 String householdHashOf(String householdId) => const DartSha256()

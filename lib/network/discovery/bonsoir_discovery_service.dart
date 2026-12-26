@@ -34,7 +34,7 @@ class BonsoirDiscoveryService implements DiscoveryService {
 
   @override
   Future<void> start({
-    required ServiceTxt own,
+    required ServiceTxt? own,
     required int port,
     required void Function(DiscoveryEvent event) onEvent,
   }) async {
@@ -53,6 +53,7 @@ class BonsoirDiscoveryService implements DiscoveryService {
       onError: _onDiscoveryError,
     );
     await discovery.start();
+    if (own == null) return;
 
     final broadcast = _broadcast = BonsoirBroadcast(
       printLogs: false,

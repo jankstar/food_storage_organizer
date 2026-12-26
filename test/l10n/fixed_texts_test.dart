@@ -5,12 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// Texts that are not shown, or are the same in every language.
 const _allowed = {
   'lib/app/app_theme.dart': {'Food Storage'},
-  'lib/app/test_household.dart': {
-    '7d0f4c52-6b1e-4a7e-9a35-2f8c1b6e0d94',
-    '00000000-0000-4000-8000-00000000f50a',
-    'fso TEST issuer, protects nothing',
-    'FOREIGN_DEVICE',
-  },
 };
 
 final _comment = RegExp(r'^\s*//.*$', multiLine: true);

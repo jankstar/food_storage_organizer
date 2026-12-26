@@ -258,6 +258,33 @@ void main() {
     await stop(tester);
   });
 
+  testWidgets('failures of incoming connections are only logged (S-29)', (
+    tester,
+  ) async {
+    await start(tester);
+    h.service.emit!(seen(txt()));
+    for (final result in const [
+      Rejected(RejectReason.certificate),
+      Rejected(RejectReason.signature),
+      Rejected(RejectReason.byPeer),
+      IncompatibleVersion(),
+    ]) {
+      h.port.connect!(FakeConnection());
+      expect(
+        net().verifications.last.checkDevice(peerId),
+        DeviceCheck.accepted,
+      );
+      net().verifications.last.complete(result);
+      await settle(tester);
+      expect(link(), isA<LinkUnchecked>());
+    }
+    expect(h.controller.logText, contains('Ausweis ungültig'));
+    // The own attempt is not affected.
+    await outgoing(tester, const Trusted());
+    expect(link(), isA<LinkTrusted>());
+    await stop(tester);
+  });
+
   testWidgets('two connections at once: the proven identity wins', (
     tester,
   ) async {

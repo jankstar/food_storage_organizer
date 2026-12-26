@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/features/scanner/mobile_scan_camera.dart';
+import 'package:food_storage_organizer/features/scanner/scan_camera.dart';
 import 'package:food_storage_organizer/features/scanner/scan_filter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -68,23 +69,20 @@ void main() {
     expect(filter.accept(_a), _a);
   });
 
-  test('only codes of products', () {
-    expect(
-      productCodesOf(
-        const BarcodeCapture(
-          size: Size(1, 1),
-          barcodes: [
-            Barcode(format: BarcodeFormat.qrCode, rawValue: _a),
-            Barcode(format: BarcodeFormat.code128, rawValue: _a),
-            Barcode(format: BarcodeFormat.upcE, rawValue: '01234565'),
-            Barcode(format: BarcodeFormat.ean13, rawValue: '1'),
-            Barcode(format: BarcodeFormat.ean8, rawValue: '2'),
-            Barcode(format: BarcodeFormat.upcA, rawValue: '3'),
-            Barcode(format: BarcodeFormat.ean13),
-          ],
-        ),
-      ),
-      ['1', '2', '3'],
+  test('products and invitations have codes of their own', () {
+    const capture = BarcodeCapture(
+      size: Size(1, 1),
+      barcodes: [
+        Barcode(format: BarcodeFormat.qrCode, rawValue: _a),
+        Barcode(format: BarcodeFormat.code128, rawValue: _a),
+        Barcode(format: BarcodeFormat.upcE, rawValue: '01234565'),
+        Barcode(format: BarcodeFormat.ean13, rawValue: '1'),
+        Barcode(format: BarcodeFormat.ean8, rawValue: '2'),
+        Barcode(format: BarcodeFormat.upcA, rawValue: '3'),
+        Barcode(format: BarcodeFormat.ean13),
+      ],
     );
+    expect(codesOf(capture, ScanTarget.product), ['1', '2', '3']);
+    expect(codesOf(capture, ScanTarget.invitation), [_a]);
   });
 }

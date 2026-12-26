@@ -32,12 +32,21 @@ class ScanCameraState {
   int get hashCode => Object.hash(status, isTorchOn);
 }
 
+/// What the camera looks for.
+enum ScanTarget {
+  /// EAN-8, EAN-13 and UPC-A.
+  product,
+
+  /// QR codes only.
+  invitation,
+}
+
 /// A camera that looks for barcodes. It is on from the beginning until
 /// [dispose], and cannot be turned on again after that.
 abstract interface class ScanCamera {
   ValueListenable<ScanCameraState> get state;
 
-  /// Contents of the EAN-8, EAN-13 and UPC-A in the picture, several times a
+  /// Contents of the codes of its [ScanTarget] in the picture, several times a
   /// second as long as they are visible. Not checked.
   Stream<String> get codes;
 

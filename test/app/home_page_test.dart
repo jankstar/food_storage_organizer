@@ -23,6 +23,10 @@ void main() {
 
   Future<void> startApp(WidgetTester tester) async {
     h = Harness();
+    // The household page is long.
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     useLanguages(tester, ['de']);
     await tester.pumpWidget(h.app);
     await tester.pumpAndSettle();

@@ -3015,6 +3015,1214 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
   }
 }
 
+class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MembersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, color, deleted];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'member';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MemberRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MemberRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MemberRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+    );
+  }
+
+  @override
+  $MembersTable createAlias(String alias) {
+    return $MembersTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class MemberRow extends DataClass implements Insertable<MemberRow> {
+  final String id;
+  final String name;
+
+  /// Code of a `MemberColor`. Codes of newer versions are kept.
+  final String color;
+  final bool deleted;
+  const MemberRow({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.deleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<String>(color);
+    map['deleted'] = Variable<bool>(deleted);
+    return map;
+  }
+
+  MembersCompanion toCompanion(bool nullToAbsent) {
+    return MembersCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      deleted: Value(deleted),
+    );
+  }
+
+  factory MemberRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MemberRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<String>(json['color']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<String>(color),
+      'deleted': serializer.toJson<bool>(deleted),
+    };
+  }
+
+  MemberRow copyWith({
+    String? id,
+    String? name,
+    String? color,
+    bool? deleted,
+  }) => MemberRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    deleted: deleted ?? this.deleted,
+  );
+  MemberRow copyWithCompanion(MembersCompanion data) {
+    return MemberRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MemberRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('deleted: $deleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, color, deleted);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MemberRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.deleted == this.deleted);
+}
+
+class MembersCompanion extends UpdateCompanion<MemberRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> color;
+  final Value<bool> deleted;
+  final Value<int> rowid;
+  const MembersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MembersCompanion.insert({
+    required String id,
+    required String name,
+    required String color,
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color);
+  static Insertable<MemberRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<bool>? deleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (deleted != null) 'deleted': deleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MembersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? color,
+    Value<bool>? deleted,
+    Value<int>? rowid,
+  }) {
+    return MembersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      deleted: deleted ?? this.deleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MembersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DevicesTable extends Devices with TableInfo<$DevicesTable, DeviceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DevicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _memberIdMeta = const VerificationMeta(
+    'memberId',
+  );
+  @override
+  late final GeneratedColumn<String> memberId = GeneratedColumn<String>(
+    'member_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _platformMeta = const VerificationMeta(
+    'platform',
+  );
+  @override
+  late final GeneratedColumn<String> platform = GeneratedColumn<String>(
+    'platform',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _publicKeyMeta = const VerificationMeta(
+    'publicKey',
+  );
+  @override
+  late final GeneratedColumn<String> publicKey = GeneratedColumn<String>(
+    'public_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _certificateMeta = const VerificationMeta(
+    'certificate',
+  );
+  @override
+  late final GeneratedColumn<String> certificate = GeneratedColumn<String>(
+    'certificate',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addedByMeta = const VerificationMeta(
+    'addedBy',
+  );
+  @override
+  late final GeneratedColumn<String> addedBy = GeneratedColumn<String>(
+    'added_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _removedMeta = const VerificationMeta(
+    'removed',
+  );
+  @override
+  late final GeneratedColumn<bool> removed = GeneratedColumn<bool>(
+    'removed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("removed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    memberId,
+    name,
+    platform,
+    publicKey,
+    certificate,
+    addedBy,
+    removed,
+    deleted,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('member_id')) {
+      context.handle(
+        _memberIdMeta,
+        memberId.isAcceptableOrUnknown(data['member_id']!, _memberIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('platform')) {
+      context.handle(
+        _platformMeta,
+        platform.isAcceptableOrUnknown(data['platform']!, _platformMeta),
+      );
+    }
+    if (data.containsKey('public_key')) {
+      context.handle(
+        _publicKeyMeta,
+        publicKey.isAcceptableOrUnknown(data['public_key']!, _publicKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_publicKeyMeta);
+    }
+    if (data.containsKey('certificate')) {
+      context.handle(
+        _certificateMeta,
+        certificate.isAcceptableOrUnknown(
+          data['certificate']!,
+          _certificateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_certificateMeta);
+    }
+    if (data.containsKey('added_by')) {
+      context.handle(
+        _addedByMeta,
+        addedBy.isAcceptableOrUnknown(data['added_by']!, _addedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedByMeta);
+    }
+    if (data.containsKey('removed')) {
+      context.handle(
+        _removedMeta,
+        removed.isAcceptableOrUnknown(data['removed']!, _removedMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DeviceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      memberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}member_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      platform: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}platform'],
+      ),
+      publicKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}public_key'],
+      )!,
+      certificate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}certificate'],
+      )!,
+      addedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}added_by'],
+      )!,
+      removed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}removed'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+    );
+  }
+
+  @override
+  $DevicesTable createAlias(String alias) {
+    return $DevicesTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class DeviceRow extends DataClass implements Insertable<DeviceRow> {
+  final String id;
+  final String? memberId;
+  final String? name;
+
+  /// `ios` or `macos`.
+  final String? platform;
+
+  /// In base64.
+  final String publicKey;
+
+  /// Signed certificate as JSON (S-28).
+  final String certificate;
+
+  /// Id of the device that admitted it.
+  final String addedBy;
+
+  /// Excluded from the household (S-07).
+  final bool removed;
+
+  /// Belongs to an earlier household (A-23).
+  final bool deleted;
+  const DeviceRow({
+    required this.id,
+    this.memberId,
+    this.name,
+    this.platform,
+    required this.publicKey,
+    required this.certificate,
+    required this.addedBy,
+    required this.removed,
+    required this.deleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || memberId != null) {
+      map['member_id'] = Variable<String>(memberId);
+    }
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    if (!nullToAbsent || platform != null) {
+      map['platform'] = Variable<String>(platform);
+    }
+    map['public_key'] = Variable<String>(publicKey);
+    map['certificate'] = Variable<String>(certificate);
+    map['added_by'] = Variable<String>(addedBy);
+    map['removed'] = Variable<bool>(removed);
+    map['deleted'] = Variable<bool>(deleted);
+    return map;
+  }
+
+  DevicesCompanion toCompanion(bool nullToAbsent) {
+    return DevicesCompanion(
+      id: Value(id),
+      memberId: memberId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(memberId),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      platform: platform == null && nullToAbsent
+          ? const Value.absent()
+          : Value(platform),
+      publicKey: Value(publicKey),
+      certificate: Value(certificate),
+      addedBy: Value(addedBy),
+      removed: Value(removed),
+      deleted: Value(deleted),
+    );
+  }
+
+  factory DeviceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceRow(
+      id: serializer.fromJson<String>(json['id']),
+      memberId: serializer.fromJson<String?>(json['memberId']),
+      name: serializer.fromJson<String?>(json['name']),
+      platform: serializer.fromJson<String?>(json['platform']),
+      publicKey: serializer.fromJson<String>(json['publicKey']),
+      certificate: serializer.fromJson<String>(json['certificate']),
+      addedBy: serializer.fromJson<String>(json['addedBy']),
+      removed: serializer.fromJson<bool>(json['removed']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'memberId': serializer.toJson<String?>(memberId),
+      'name': serializer.toJson<String?>(name),
+      'platform': serializer.toJson<String?>(platform),
+      'publicKey': serializer.toJson<String>(publicKey),
+      'certificate': serializer.toJson<String>(certificate),
+      'addedBy': serializer.toJson<String>(addedBy),
+      'removed': serializer.toJson<bool>(removed),
+      'deleted': serializer.toJson<bool>(deleted),
+    };
+  }
+
+  DeviceRow copyWith({
+    String? id,
+    Value<String?> memberId = const Value.absent(),
+    Value<String?> name = const Value.absent(),
+    Value<String?> platform = const Value.absent(),
+    String? publicKey,
+    String? certificate,
+    String? addedBy,
+    bool? removed,
+    bool? deleted,
+  }) => DeviceRow(
+    id: id ?? this.id,
+    memberId: memberId.present ? memberId.value : this.memberId,
+    name: name.present ? name.value : this.name,
+    platform: platform.present ? platform.value : this.platform,
+    publicKey: publicKey ?? this.publicKey,
+    certificate: certificate ?? this.certificate,
+    addedBy: addedBy ?? this.addedBy,
+    removed: removed ?? this.removed,
+    deleted: deleted ?? this.deleted,
+  );
+  DeviceRow copyWithCompanion(DevicesCompanion data) {
+    return DeviceRow(
+      id: data.id.present ? data.id.value : this.id,
+      memberId: data.memberId.present ? data.memberId.value : this.memberId,
+      name: data.name.present ? data.name.value : this.name,
+      platform: data.platform.present ? data.platform.value : this.platform,
+      publicKey: data.publicKey.present ? data.publicKey.value : this.publicKey,
+      certificate: data.certificate.present
+          ? data.certificate.value
+          : this.certificate,
+      addedBy: data.addedBy.present ? data.addedBy.value : this.addedBy,
+      removed: data.removed.present ? data.removed.value : this.removed,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceRow(')
+          ..write('id: $id, ')
+          ..write('memberId: $memberId, ')
+          ..write('name: $name, ')
+          ..write('platform: $platform, ')
+          ..write('publicKey: $publicKey, ')
+          ..write('certificate: $certificate, ')
+          ..write('addedBy: $addedBy, ')
+          ..write('removed: $removed, ')
+          ..write('deleted: $deleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    memberId,
+    name,
+    platform,
+    publicKey,
+    certificate,
+    addedBy,
+    removed,
+    deleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceRow &&
+          other.id == this.id &&
+          other.memberId == this.memberId &&
+          other.name == this.name &&
+          other.platform == this.platform &&
+          other.publicKey == this.publicKey &&
+          other.certificate == this.certificate &&
+          other.addedBy == this.addedBy &&
+          other.removed == this.removed &&
+          other.deleted == this.deleted);
+}
+
+class DevicesCompanion extends UpdateCompanion<DeviceRow> {
+  final Value<String> id;
+  final Value<String?> memberId;
+  final Value<String?> name;
+  final Value<String?> platform;
+  final Value<String> publicKey;
+  final Value<String> certificate;
+  final Value<String> addedBy;
+  final Value<bool> removed;
+  final Value<bool> deleted;
+  final Value<int> rowid;
+  const DevicesCompanion({
+    this.id = const Value.absent(),
+    this.memberId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.platform = const Value.absent(),
+    this.publicKey = const Value.absent(),
+    this.certificate = const Value.absent(),
+    this.addedBy = const Value.absent(),
+    this.removed = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DevicesCompanion.insert({
+    required String id,
+    this.memberId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.platform = const Value.absent(),
+    required String publicKey,
+    required String certificate,
+    required String addedBy,
+    this.removed = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       publicKey = Value(publicKey),
+       certificate = Value(certificate),
+       addedBy = Value(addedBy);
+  static Insertable<DeviceRow> custom({
+    Expression<String>? id,
+    Expression<String>? memberId,
+    Expression<String>? name,
+    Expression<String>? platform,
+    Expression<String>? publicKey,
+    Expression<String>? certificate,
+    Expression<String>? addedBy,
+    Expression<bool>? removed,
+    Expression<bool>? deleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (memberId != null) 'member_id': memberId,
+      if (name != null) 'name': name,
+      if (platform != null) 'platform': platform,
+      if (publicKey != null) 'public_key': publicKey,
+      if (certificate != null) 'certificate': certificate,
+      if (addedBy != null) 'added_by': addedBy,
+      if (removed != null) 'removed': removed,
+      if (deleted != null) 'deleted': deleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DevicesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? memberId,
+    Value<String?>? name,
+    Value<String?>? platform,
+    Value<String>? publicKey,
+    Value<String>? certificate,
+    Value<String>? addedBy,
+    Value<bool>? removed,
+    Value<bool>? deleted,
+    Value<int>? rowid,
+  }) {
+    return DevicesCompanion(
+      id: id ?? this.id,
+      memberId: memberId ?? this.memberId,
+      name: name ?? this.name,
+      platform: platform ?? this.platform,
+      publicKey: publicKey ?? this.publicKey,
+      certificate: certificate ?? this.certificate,
+      addedBy: addedBy ?? this.addedBy,
+      removed: removed ?? this.removed,
+      deleted: deleted ?? this.deleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (memberId.present) {
+      map['member_id'] = Variable<String>(memberId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (platform.present) {
+      map['platform'] = Variable<String>(platform.value);
+    }
+    if (publicKey.present) {
+      map['public_key'] = Variable<String>(publicKey.value);
+    }
+    if (certificate.present) {
+      map['certificate'] = Variable<String>(certificate.value);
+    }
+    if (addedBy.present) {
+      map['added_by'] = Variable<String>(addedBy.value);
+    }
+    if (removed.present) {
+      map['removed'] = Variable<bool>(removed.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DevicesCompanion(')
+          ..write('id: $id, ')
+          ..write('memberId: $memberId, ')
+          ..write('name: $name, ')
+          ..write('platform: $platform, ')
+          ..write('publicKey: $publicKey, ')
+          ..write('certificate: $certificate, ')
+          ..write('addedBy: $addedBy, ')
+          ..write('removed: $removed, ')
+          ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HouseholdsTable extends Households
+    with TableInfo<$HouseholdsTable, HouseholdRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HouseholdsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _founderIdMeta = const VerificationMeta(
+    'founderId',
+  );
+  @override
+  late final GeneratedColumn<String> founderId = GeneratedColumn<String>(
+    'founder_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _founderKeyMeta = const VerificationMeta(
+    'founderKey',
+  );
+  @override
+  late final GeneratedColumn<String> founderKey = GeneratedColumn<String>(
+    'founder_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chainMeta = const VerificationMeta('chain');
+  @override
+  late final GeneratedColumn<String> chain = GeneratedColumn<String>(
+    'chain',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, founderId, founderKey, chain];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'household';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HouseholdRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('founder_id')) {
+      context.handle(
+        _founderIdMeta,
+        founderId.isAcceptableOrUnknown(data['founder_id']!, _founderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_founderIdMeta);
+    }
+    if (data.containsKey('founder_key')) {
+      context.handle(
+        _founderKeyMeta,
+        founderKey.isAcceptableOrUnknown(data['founder_key']!, _founderKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_founderKeyMeta);
+    }
+    if (data.containsKey('chain')) {
+      context.handle(
+        _chainMeta,
+        chain.isAcceptableOrUnknown(data['chain']!, _chainMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chainMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HouseholdRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HouseholdRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      founderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}founder_id'],
+      )!,
+      founderKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}founder_key'],
+      )!,
+      chain: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chain'],
+      )!,
+    );
+  }
+
+  @override
+  $HouseholdsTable createAlias(String alias) {
+    return $HouseholdsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class HouseholdRow extends DataClass implements Insertable<HouseholdRow> {
+  final String id;
+  final String founderId;
+
+  /// In base64.
+  final String founderKey;
+
+  /// Certificates from this device to the founder as JSON list (S-48).
+  final String chain;
+  const HouseholdRow({
+    required this.id,
+    required this.founderId,
+    required this.founderKey,
+    required this.chain,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['founder_id'] = Variable<String>(founderId);
+    map['founder_key'] = Variable<String>(founderKey);
+    map['chain'] = Variable<String>(chain);
+    return map;
+  }
+
+  HouseholdsCompanion toCompanion(bool nullToAbsent) {
+    return HouseholdsCompanion(
+      id: Value(id),
+      founderId: Value(founderId),
+      founderKey: Value(founderKey),
+      chain: Value(chain),
+    );
+  }
+
+  factory HouseholdRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HouseholdRow(
+      id: serializer.fromJson<String>(json['id']),
+      founderId: serializer.fromJson<String>(json['founderId']),
+      founderKey: serializer.fromJson<String>(json['founderKey']),
+      chain: serializer.fromJson<String>(json['chain']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'founderId': serializer.toJson<String>(founderId),
+      'founderKey': serializer.toJson<String>(founderKey),
+      'chain': serializer.toJson<String>(chain),
+    };
+  }
+
+  HouseholdRow copyWith({
+    String? id,
+    String? founderId,
+    String? founderKey,
+    String? chain,
+  }) => HouseholdRow(
+    id: id ?? this.id,
+    founderId: founderId ?? this.founderId,
+    founderKey: founderKey ?? this.founderKey,
+    chain: chain ?? this.chain,
+  );
+  HouseholdRow copyWithCompanion(HouseholdsCompanion data) {
+    return HouseholdRow(
+      id: data.id.present ? data.id.value : this.id,
+      founderId: data.founderId.present ? data.founderId.value : this.founderId,
+      founderKey: data.founderKey.present
+          ? data.founderKey.value
+          : this.founderKey,
+      chain: data.chain.present ? data.chain.value : this.chain,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdRow(')
+          ..write('id: $id, ')
+          ..write('founderId: $founderId, ')
+          ..write('founderKey: $founderKey, ')
+          ..write('chain: $chain')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, founderId, founderKey, chain);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HouseholdRow &&
+          other.id == this.id &&
+          other.founderId == this.founderId &&
+          other.founderKey == this.founderKey &&
+          other.chain == this.chain);
+}
+
+class HouseholdsCompanion extends UpdateCompanion<HouseholdRow> {
+  final Value<String> id;
+  final Value<String> founderId;
+  final Value<String> founderKey;
+  final Value<String> chain;
+  final Value<int> rowid;
+  const HouseholdsCompanion({
+    this.id = const Value.absent(),
+    this.founderId = const Value.absent(),
+    this.founderKey = const Value.absent(),
+    this.chain = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HouseholdsCompanion.insert({
+    required String id,
+    required String founderId,
+    required String founderKey,
+    required String chain,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       founderId = Value(founderId),
+       founderKey = Value(founderKey),
+       chain = Value(chain);
+  static Insertable<HouseholdRow> custom({
+    Expression<String>? id,
+    Expression<String>? founderId,
+    Expression<String>? founderKey,
+    Expression<String>? chain,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (founderId != null) 'founder_id': founderId,
+      if (founderKey != null) 'founder_key': founderKey,
+      if (chain != null) 'chain': chain,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HouseholdsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? founderId,
+    Value<String>? founderKey,
+    Value<String>? chain,
+    Value<int>? rowid,
+  }) {
+    return HouseholdsCompanion(
+      id: id ?? this.id,
+      founderId: founderId ?? this.founderId,
+      founderKey: founderKey ?? this.founderKey,
+      chain: chain ?? this.chain,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (founderId.present) {
+      map['founder_id'] = Variable<String>(founderId.value);
+    }
+    if (founderKey.present) {
+      map['founder_key'] = Variable<String>(founderKey.value);
+    }
+    if (chain.present) {
+      map['chain'] = Variable<String>(chain.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdsCompanion(')
+          ..write('id: $id, ')
+          ..write('founderId: $founderId, ')
+          ..write('founderKey: $founderKey, ')
+          ..write('chain: $chain, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3027,6 +4235,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $ShoppingItemsTable shoppingItems = $ShoppingItemsTable(this);
+  late final $MembersTable members = $MembersTable(this);
+  late final $DevicesTable devices = $DevicesTable(this);
+  late final $HouseholdsTable households = $HouseholdsTable(this);
   late final Index changeTs = Index(
     'change_ts',
     'CREATE INDEX change_ts ON change (ts)',
@@ -3055,6 +4266,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     productEans,
     storageLocations,
     shoppingItems,
+    members,
+    devices,
+    households,
     changeTs,
     productEanProduct,
     shoppingItemProduct,
@@ -4690,6 +5904,657 @@ typedef $$ShoppingItemsTableProcessedTableManager =
       ShoppingItemRow,
       PrefetchHooks Function()
     >;
+typedef $$MembersTableCreateCompanionBuilder = MembersCompanion Function({
+  required String id,
+  required String name,
+  required String color,
+  Value<bool> deleted,
+  Value<int> rowid,
+});
+typedef $$MembersTableUpdateCompanionBuilder = MembersCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> color,
+  Value<bool> deleted,
+  Value<int> rowid,
+});
+
+class $$MembersTableFilterComposer
+    extends Composer<_$AppDatabase, $MembersTable> {
+  $$MembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MembersTableOrderingComposer
+    extends Composer<_$AppDatabase, $MembersTable> {
+  $$MembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MembersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MembersTable> {
+  $$MembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+}
+
+class $$MembersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MembersTable,
+          MemberRow,
+          $$MembersTableFilterComposer,
+          $$MembersTableOrderingComposer,
+          $$MembersTableAnnotationComposer,
+          $$MembersTableCreateCompanionBuilder,
+          $$MembersTableUpdateCompanionBuilder,
+          (MemberRow, BaseReferences<_$AppDatabase, $MembersTable, MemberRow>),
+          MemberRow,
+          PrefetchHooks Function()
+        > {
+  $$MembersTableTableManager(_$AppDatabase db, $MembersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MembersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> color = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MembersCompanion(
+                id: id,
+                name: name,
+                color: color,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String color,
+                Value<bool> deleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MembersCompanion.insert(
+                id: id,
+                name: name,
+                color: color,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MembersTable, MemberRow>(table),
+                  BaseReferences<_$AppDatabase, $MembersTable, MemberRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MembersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MembersTable,
+      MemberRow,
+      $$MembersTableFilterComposer,
+      $$MembersTableOrderingComposer,
+      $$MembersTableAnnotationComposer,
+      $$MembersTableCreateCompanionBuilder,
+      $$MembersTableUpdateCompanionBuilder,
+      (MemberRow, BaseReferences<_$AppDatabase, $MembersTable, MemberRow>),
+      MemberRow,
+      PrefetchHooks Function()
+    >;
+typedef $$DevicesTableCreateCompanionBuilder = DevicesCompanion Function({
+  required String id,
+  Value<String?> memberId,
+  Value<String?> name,
+  Value<String?> platform,
+  required String publicKey,
+  required String certificate,
+  required String addedBy,
+  Value<bool> removed,
+  Value<bool> deleted,
+  Value<int> rowid,
+});
+typedef $$DevicesTableUpdateCompanionBuilder = DevicesCompanion Function({
+  Value<String> id,
+  Value<String?> memberId,
+  Value<String?> name,
+  Value<String?> platform,
+  Value<String> publicKey,
+  Value<String> certificate,
+  Value<String> addedBy,
+  Value<bool> removed,
+  Value<bool> deleted,
+  Value<int> rowid,
+});
+
+class $$DevicesTableFilterComposer
+    extends Composer<_$AppDatabase, $DevicesTable> {
+  $$DevicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get memberId => $composableBuilder(
+    column: $table.memberId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get platform => $composableBuilder(
+    column: $table.platform,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get publicKey => $composableBuilder(
+    column: $table.publicKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get certificate => $composableBuilder(
+    column: $table.certificate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get addedBy => $composableBuilder(
+    column: $table.addedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get removed => $composableBuilder(
+    column: $table.removed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DevicesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DevicesTable> {
+  $$DevicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get memberId => $composableBuilder(
+    column: $table.memberId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get platform => $composableBuilder(
+    column: $table.platform,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get publicKey => $composableBuilder(
+    column: $table.publicKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get certificate => $composableBuilder(
+    column: $table.certificate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get addedBy => $composableBuilder(
+    column: $table.addedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get removed => $composableBuilder(
+    column: $table.removed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DevicesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DevicesTable> {
+  $$DevicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get memberId =>
+      $composableBuilder(column: $table.memberId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get platform =>
+      $composableBuilder(column: $table.platform, builder: (column) => column);
+
+  GeneratedColumn<String> get publicKey =>
+      $composableBuilder(column: $table.publicKey, builder: (column) => column);
+
+  GeneratedColumn<String> get certificate => $composableBuilder(
+    column: $table.certificate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get addedBy =>
+      $composableBuilder(column: $table.addedBy, builder: (column) => column);
+
+  GeneratedColumn<bool> get removed =>
+      $composableBuilder(column: $table.removed, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+}
+
+class $$DevicesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DevicesTable,
+          DeviceRow,
+          $$DevicesTableFilterComposer,
+          $$DevicesTableOrderingComposer,
+          $$DevicesTableAnnotationComposer,
+          $$DevicesTableCreateCompanionBuilder,
+          $$DevicesTableUpdateCompanionBuilder,
+          (DeviceRow, BaseReferences<_$AppDatabase, $DevicesTable, DeviceRow>),
+          DeviceRow,
+          PrefetchHooks Function()
+        > {
+  $$DevicesTableTableManager(_$AppDatabase db, $DevicesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DevicesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DevicesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DevicesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> memberId = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
+                Value<String> publicKey = const Value.absent(),
+                Value<String> certificate = const Value.absent(),
+                Value<String> addedBy = const Value.absent(),
+                Value<bool> removed = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DevicesCompanion(
+                id: id,
+                memberId: memberId,
+                name: name,
+                platform: platform,
+                publicKey: publicKey,
+                certificate: certificate,
+                addedBy: addedBy,
+                removed: removed,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> memberId = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
+                required String publicKey,
+                required String certificate,
+                required String addedBy,
+                Value<bool> removed = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DevicesCompanion.insert(
+                id: id,
+                memberId: memberId,
+                name: name,
+                platform: platform,
+                publicKey: publicKey,
+                certificate: certificate,
+                addedBy: addedBy,
+                removed: removed,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DevicesTable, DeviceRow>(table),
+                  BaseReferences<_$AppDatabase, $DevicesTable, DeviceRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DevicesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DevicesTable,
+      DeviceRow,
+      $$DevicesTableFilterComposer,
+      $$DevicesTableOrderingComposer,
+      $$DevicesTableAnnotationComposer,
+      $$DevicesTableCreateCompanionBuilder,
+      $$DevicesTableUpdateCompanionBuilder,
+      (DeviceRow, BaseReferences<_$AppDatabase, $DevicesTable, DeviceRow>),
+      DeviceRow,
+      PrefetchHooks Function()
+    >;
+typedef $$HouseholdsTableCreateCompanionBuilder = HouseholdsCompanion Function({
+  required String id,
+  required String founderId,
+  required String founderKey,
+  required String chain,
+  Value<int> rowid,
+});
+typedef $$HouseholdsTableUpdateCompanionBuilder = HouseholdsCompanion Function({
+  Value<String> id,
+  Value<String> founderId,
+  Value<String> founderKey,
+  Value<String> chain,
+  Value<int> rowid,
+});
+
+class $$HouseholdsTableFilterComposer
+    extends Composer<_$AppDatabase, $HouseholdsTable> {
+  $$HouseholdsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get founderId => $composableBuilder(
+    column: $table.founderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get founderKey => $composableBuilder(
+    column: $table.founderKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chain => $composableBuilder(
+    column: $table.chain,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HouseholdsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HouseholdsTable> {
+  $$HouseholdsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get founderId => $composableBuilder(
+    column: $table.founderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get founderKey => $composableBuilder(
+    column: $table.founderKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chain => $composableBuilder(
+    column: $table.chain,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HouseholdsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HouseholdsTable> {
+  $$HouseholdsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get founderId =>
+      $composableBuilder(column: $table.founderId, builder: (column) => column);
+
+  GeneratedColumn<String> get founderKey => $composableBuilder(
+    column: $table.founderKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chain =>
+      $composableBuilder(column: $table.chain, builder: (column) => column);
+}
+
+class $$HouseholdsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HouseholdsTable,
+          HouseholdRow,
+          $$HouseholdsTableFilterComposer,
+          $$HouseholdsTableOrderingComposer,
+          $$HouseholdsTableAnnotationComposer,
+          $$HouseholdsTableCreateCompanionBuilder,
+          $$HouseholdsTableUpdateCompanionBuilder,
+          (
+            HouseholdRow,
+            BaseReferences<_$AppDatabase, $HouseholdsTable, HouseholdRow>,
+          ),
+          HouseholdRow,
+          PrefetchHooks Function()
+        > {
+  $$HouseholdsTableTableManager(_$AppDatabase db, $HouseholdsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HouseholdsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HouseholdsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HouseholdsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> founderId = const Value.absent(),
+                Value<String> founderKey = const Value.absent(),
+                Value<String> chain = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HouseholdsCompanion(
+                id: id,
+                founderId: founderId,
+                founderKey: founderKey,
+                chain: chain,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String founderId,
+                required String founderKey,
+                required String chain,
+                Value<int> rowid = const Value.absent(),
+              }) => HouseholdsCompanion.insert(
+                id: id,
+                founderId: founderId,
+                founderKey: founderKey,
+                chain: chain,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HouseholdsTable, HouseholdRow>(table),
+                  BaseReferences<_$AppDatabase, $HouseholdsTable, HouseholdRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HouseholdsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HouseholdsTable,
+      HouseholdRow,
+      $$HouseholdsTableFilterComposer,
+      $$HouseholdsTableOrderingComposer,
+      $$HouseholdsTableAnnotationComposer,
+      $$HouseholdsTableCreateCompanionBuilder,
+      $$HouseholdsTableUpdateCompanionBuilder,
+      (
+        HouseholdRow,
+        BaseReferences<_$AppDatabase, $HouseholdsTable, HouseholdRow>,
+      ),
+      HouseholdRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4708,4 +6573,10 @@ class $AppDatabaseManager {
       $$StorageLocationsTableTableManager(_db, _db.storageLocations);
   $$ShoppingItemsTableTableManager get shoppingItems =>
       $$ShoppingItemsTableTableManager(_db, _db.shoppingItems);
+  $$MembersTableTableManager get members =>
+      $$MembersTableTableManager(_db, _db.members);
+  $$DevicesTableTableManager get devices =>
+      $$DevicesTableTableManager(_db, _db.devices);
+  $$HouseholdsTableTableManager get households =>
+      $$HouseholdsTableTableManager(_db, _db.households);
 }

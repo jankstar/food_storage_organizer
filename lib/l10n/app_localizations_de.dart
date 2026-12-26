@@ -916,4 +916,229 @@ class AppLocalizationsDe extends AppLocalizations {
   String itemScanned(String name, String quantity) {
     return '„$name“ hinzugefügt, jetzt $quantity';
   }
+
+  @override
+  String get householdNone =>
+      'Dieses Gerät gehört noch zu keinem Haushalt. Einkauf und Produkte funktionieren auch ohne.';
+
+  @override
+  String get householdCreate => 'Haushalt anlegen';
+
+  @override
+  String get householdJoin => 'Haushalt beitreten';
+
+  @override
+  String get householdReadmission =>
+      'Die Daten stammen von einem anderen Gerät. Dieses Gerät muss deshalb erneut in den Haushalt aufgenommen werden. Deine Daten sind noch da.';
+
+  @override
+  String get householdCreateHint =>
+      'Alle Produkte und Einträge auf diesem Gerät bleiben erhalten und gehören dann zum Haushalt.';
+
+  @override
+  String get householdNotSaved =>
+      'Der Haushalt konnte nicht angelegt werden. Es wurde nichts geändert.';
+
+  @override
+  String get householdNotLoaded => 'Der Haushalt konnte nicht geladen werden.';
+
+  @override
+  String get keyUnavailable =>
+      'Der Schlüssel dieses Geräts lässt sich nicht lesen.';
+
+  @override
+  String get keyUnavailableHint =>
+      'Die Verbindung zu anderen Geräten ist aus, alles andere funktioniert. Hilft ein neuer Versuch nicht, beende die App und öffne sie erneut.';
+
+  @override
+  String get members => 'Mitglieder';
+
+  @override
+  String get withoutMember => 'Noch keinem Mitglied zugeordnet';
+
+  @override
+  String get unknownDevice => 'Unbekanntes Gerät';
+
+  @override
+  String get deviceAdmit => 'Gerät aufnehmen';
+
+  @override
+  String get ownName => 'Dein Name';
+
+  @override
+  String get deviceName => 'Gerätename';
+
+  @override
+  String get inviteHint =>
+      'Öffne auf dem anderen Gerät „Haushalt beitreten“. Lies dort diesen Code oder füge die kopierte Einladung ein.';
+
+  @override
+  String get inviteCode => 'QR-Code der Einladung';
+
+  @override
+  String get inviteCopy => 'Einladung kopieren';
+
+  @override
+  String get inviteCopied => 'Einladung kopiert';
+
+  @override
+  String inviteRemaining(String time) {
+    return 'Noch $time gültig';
+  }
+
+  @override
+  String get inviteNew => 'Neue Einladung';
+
+  @override
+  String get inviteExpired => 'Die Einladung ist nicht mehr gültig.';
+
+  @override
+  String get inviteLocked =>
+      'Die Einladung wurde nach zu vielen Fehlversuchen beendet.';
+
+  @override
+  String get inviteImpossible =>
+      'Dieses Gerät kann keine weiteren aufnehmen. Nimm das neue Gerät mit einem anderen Gerät des Haushalts auf.';
+
+  @override
+  String admitQuestion(String name) {
+    return '„$name“ möchte beitreten.';
+  }
+
+  @override
+  String get admitOwner => 'Wem gehört das Gerät?';
+
+  @override
+  String get admitOwn => 'Mein Gerät';
+
+  @override
+  String get admitNewMember => 'Neues Mitglied';
+
+  @override
+  String get memberName => 'Name des Mitglieds';
+
+  @override
+  String get admit => 'Aufnehmen';
+
+  @override
+  String get admitDecline => 'Ablehnen';
+
+  @override
+  String deviceAdmitted(String name) {
+    return '„$name“ gehört jetzt zum Haushalt.';
+  }
+
+  @override
+  String get deviceNotAdmitted => 'Das Gerät konnte nicht gespeichert werden.';
+
+  @override
+  String get invitation => 'Einladung';
+
+  @override
+  String get invitationHint =>
+      'Lies den QR-Code auf dem anderen Gerät oder füge die Einladung als Text ein.';
+
+  @override
+  String get invitationScan => 'QR-Code lesen';
+
+  @override
+  String get invitationPaste => 'Einladung einfügen';
+
+  @override
+  String get join => 'Beitreten';
+
+  @override
+  String get joinSearching => 'Das andere Gerät wird gesucht …';
+
+  @override
+  String get joinSearchingHint =>
+      'Food Storage muss dort geöffnet sein, im selben WLAN.';
+
+  @override
+  String get joinAsking => 'Bitte auf dem anderen Gerät bestätigen';
+
+  @override
+  String get joinInvalid => 'Das ist keine gültige Einladung.';
+
+  @override
+  String get joinExpired =>
+      'Die Einladung ist abgelaufen. Erstelle auf dem anderen Gerät eine neue.';
+
+  @override
+  String get joinUsed =>
+      'Die Einladung wurde schon verwendet. Erstelle auf dem anderen Gerät eine neue.';
+
+  @override
+  String get joinDeclined =>
+      'Die Aufnahme wurde auf dem anderen Gerät abgelehnt.';
+
+  @override
+  String get joinNotFound =>
+      'Das andere Gerät wurde nicht gefunden. Food Storage muss dort geöffnet sein, im selben WLAN.';
+
+  @override
+  String get joinBackupFailed =>
+      'Die Sicherungskopie konnte nicht angelegt werden. Es wurde nichts geändert. Ist genug Speicher frei?';
+
+  @override
+  String get joinNotSaved =>
+      'Der Beitritt konnte nicht gespeichert werden. Es wurde nichts geändert. Bitte versuche es mit einer neuen Einladung.';
+
+  @override
+  String get joined => 'Dieses Gerät gehört jetzt zum Haushalt.';
+
+  @override
+  String get joinDataTitle => 'Was soll mit deinen Daten geschehen?';
+
+  @override
+  String joinDataText(String products, String entries) {
+    return 'Auf diesem Gerät gibt es $products und $entries. „Übernehmen“ macht sie zum Teil des Haushalts. „Leer beginnen“ löscht sie, sobald dieses Gerät aufgenommen ist.';
+  }
+
+  @override
+  String joinDataProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Produkte',
+      one: '1 Produkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String joinDataEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge auf der Einkaufsliste',
+      one: '1 Eintrag auf der Einkaufsliste',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinKeep => 'Übernehmen';
+
+  @override
+  String get joinEmpty => 'Leer beginnen';
+
+  @override
+  String get scanInvitationHint =>
+      'Halte den QR-Code der Einladung vor die Kamera.';
+
+  @override
+  String get scanNoInvitation => 'Dieser QR-Code ist keine gültige Einladung.';
+
+  @override
+  String get cameraInvitationHint =>
+      'Du kannst die Einladung auch als Text einfügen.';
+
+  @override
+  String get cameraAllowHint =>
+      'Zugriff erlauben: Einstellungen > Datenschutz & Sicherheit > Kamera.';
+
+  @override
+  String get searchWithoutHousehold =>
+      'Ohne Haushalt wird nicht nach Geräten gesucht.';
 }

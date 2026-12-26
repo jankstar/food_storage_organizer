@@ -913,4 +913,227 @@ class AppLocalizationsEn extends AppLocalizations {
   String itemScanned(String name, String quantity) {
     return '“$name” added, now $quantity';
   }
+
+  @override
+  String get householdNone =>
+      'This device does not belong to a household yet. Shopping and products also work without one.';
+
+  @override
+  String get householdCreate => 'Create household';
+
+  @override
+  String get householdJoin => 'Join household';
+
+  @override
+  String get householdReadmission =>
+      'The data come from another device, so this device has to be added to the household again. Your data are still here.';
+
+  @override
+  String get householdCreateHint =>
+      'All products and entries on this device are kept and become part of the household.';
+
+  @override
+  String get householdNotSaved =>
+      'The household could not be created. Nothing was changed.';
+
+  @override
+  String get householdNotLoaded => 'The household could not be loaded.';
+
+  @override
+  String get keyUnavailable => 'The key of this device cannot be read.';
+
+  @override
+  String get keyUnavailableHint =>
+      'The connection to other devices is off, everything else works. If trying again does not help, quit the app and open it again.';
+
+  @override
+  String get members => 'Members';
+
+  @override
+  String get withoutMember => 'Not assigned to a member yet';
+
+  @override
+  String get unknownDevice => 'Unknown device';
+
+  @override
+  String get deviceAdmit => 'Add device';
+
+  @override
+  String get ownName => 'Your name';
+
+  @override
+  String get deviceName => 'Device name';
+
+  @override
+  String get inviteHint =>
+      'Open “Join household” on the other device. Scan this code there or paste the copied invitation.';
+
+  @override
+  String get inviteCode => 'QR code of the invitation';
+
+  @override
+  String get inviteCopy => 'Copy invitation';
+
+  @override
+  String get inviteCopied => 'Invitation copied';
+
+  @override
+  String inviteRemaining(String time) {
+    return 'Valid for another $time';
+  }
+
+  @override
+  String get inviteNew => 'New invitation';
+
+  @override
+  String get inviteExpired => 'The invitation is no longer valid.';
+
+  @override
+  String get inviteLocked =>
+      'The invitation was ended after too many failed attempts.';
+
+  @override
+  String get inviteImpossible =>
+      'This device cannot add any more devices. Use another device of the household to add the new one.';
+
+  @override
+  String admitQuestion(String name) {
+    return '“$name” wants to join.';
+  }
+
+  @override
+  String get admitOwner => 'Who does the device belong to?';
+
+  @override
+  String get admitOwn => 'My device';
+
+  @override
+  String get admitNewMember => 'New member';
+
+  @override
+  String get memberName => 'Name of the member';
+
+  @override
+  String get admit => 'Add';
+
+  @override
+  String get admitDecline => 'Decline';
+
+  @override
+  String deviceAdmitted(String name) {
+    return '“$name” now belongs to the household.';
+  }
+
+  @override
+  String get deviceNotAdmitted => 'The device could not be saved.';
+
+  @override
+  String get invitation => 'Invitation';
+
+  @override
+  String get invitationHint =>
+      'Scan the QR code on the other device or paste the invitation as text.';
+
+  @override
+  String get invitationScan => 'Scan QR code';
+
+  @override
+  String get invitationPaste => 'Paste invitation';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get joinSearching => 'Looking for the other device …';
+
+  @override
+  String get joinSearchingHint =>
+      'Food Storage has to be open there, in the same Wi-Fi.';
+
+  @override
+  String get joinAsking => 'Please confirm on the other device';
+
+  @override
+  String get joinInvalid => 'This is not a valid invitation.';
+
+  @override
+  String get joinExpired =>
+      'The invitation has expired. Create a new one on the other device.';
+
+  @override
+  String get joinUsed =>
+      'The invitation has already been used. Create a new one on the other device.';
+
+  @override
+  String get joinDeclined => 'The other device declined the request.';
+
+  @override
+  String get joinNotFound =>
+      'The other device was not found. Food Storage has to be open there, in the same Wi-Fi.';
+
+  @override
+  String get joinBackupFailed =>
+      'The backup copy could not be created. Nothing was changed. Is there enough free storage?';
+
+  @override
+  String get joinNotSaved =>
+      'Joining could not be saved. Nothing was changed. Please try again with a new invitation.';
+
+  @override
+  String get joined => 'This device now belongs to the household.';
+
+  @override
+  String get joinDataTitle => 'What should happen to your data?';
+
+  @override
+  String joinDataText(String products, String entries) {
+    return 'This device has $products and $entries. “Keep” makes them part of the household. “Start empty” deletes them as soon as this device has been added.';
+  }
+
+  @override
+  String joinDataProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String joinDataEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries on the shopping list',
+      one: '1 entry on the shopping list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinKeep => 'Keep';
+
+  @override
+  String get joinEmpty => 'Start empty';
+
+  @override
+  String get scanInvitationHint =>
+      'Hold the QR code of the invitation in front of the camera.';
+
+  @override
+  String get scanNoInvitation => 'This QR code is not a valid invitation.';
+
+  @override
+  String get cameraInvitationHint =>
+      'You can also paste the invitation as text.';
+
+  @override
+  String get cameraAllowHint =>
+      'Allow access: Settings > Privacy & Security > Camera.';
+
+  @override
+  String get searchWithoutHousehold =>
+      'Without a household, there is no search for devices.';
 }

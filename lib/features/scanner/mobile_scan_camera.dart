@@ -6,27 +6,35 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'scan_camera.dart';
 
-const _formats = [BarcodeFormat.ean8, BarcodeFormat.ean13, BarcodeFormat.upcA];
+List<BarcodeFormat> _formatsOf(ScanTarget target) => switch (target) {
+  ScanTarget.product => const [
+    BarcodeFormat.ean8,
+    BarcodeFormat.ean13,
+    BarcodeFormat.upcA,
+  ],
+  ScanTarget.invitation => const [BarcodeFormat.qrCode],
+};
 
-/// Contents of the codes in [capture] that can be on a product. Apple reports
-/// a UPC-A as EAN-13 with a leading zero.
+/// Contents of the codes in [capture] that are of the kind of [target]. Apple
+/// reports a UPC-A as EAN-13 with a leading zero.
 @visibleForTesting
-Iterable<String> productCodesOf(BarcodeCapture capture) => [
+Iterable<String> codesOf(BarcodeCapture capture, ScanTarget target) => [
   for (final barcode in capture.barcodes)
-    if (_formats.contains(barcode.format)) ?barcode.rawValue,
+    if (_formatsOf(target).contains(barcode.format)) ?barcode.rawValue,
 ];
 
 /// The camera of the device. Every instance has a controller of its own:
 /// `stop` does nothing while the camera is starting, but `dispose` does.
 class MobileScanCamera implements ScanCamera {
-  MobileScanCamera() {
+  MobileScanCamera(this._target) {
     _controller.addListener(_onState);
     unawaited(_start());
   }
 
-  final MobileScannerController _controller = MobileScannerController(
+  final ScanTarget _target;
+  late final MobileScannerController _controller = MobileScannerController(
     autoStart: false,
-    formats: _formats,
+    formats: _formatsOf(_target),
   );
   final ValueNotifier<ScanCameraState> _state = ValueNotifier(
     const ScanCameraState(ScanCameraStatus.starting),
@@ -39,7 +47,7 @@ class MobileScanCamera implements ScanCamera {
   @override
   Stream<String> get codes => _controller.barcodes
       .handleError((Object _) {}) // The next picture may work.
-      .expand(productCodesOf);
+      .expand((capture) => codesOf(capture, _target));
 
   /// Waits for the preview, then asks for permission if necessary.
   Future<void> _start() async {

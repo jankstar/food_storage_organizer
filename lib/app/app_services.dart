@@ -19,7 +19,7 @@ class AppServices {
   final ProductImages images;
 
   /// Turns the camera on. It stays on until [ScanCamera.dispose].
-  final ScanCamera Function() createCamera;
+  final ScanCamera Function(ScanTarget target) createCamera;
 
   /// Opens the browser. Returns whether that worked.
   final Future<bool> Function(Uri url) openLink;

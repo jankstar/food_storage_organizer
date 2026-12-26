@@ -298,14 +298,19 @@ class PeerConnector {
       return;
     }
     _Link? link;
-    final verification = _verify(connection, (deviceId) {
-      link = _links[deviceId];
-      return switch (link?.state) {
-        null => DeviceCheck.unknown,
-        LinkRejected() => DeviceCheck.alreadyRejected,
-        _ => DeviceCheck.accepted,
-      };
-    }, isConnectingForUser);
+    final verification = _verify(
+      connection,
+      (deviceId) {
+        link = _links[deviceId];
+        return switch (link?.state) {
+          null => DeviceCheck.unknown,
+          LinkRejected() => DeviceCheck.alreadyRejected,
+          _ => DeviceCheck.accepted,
+        };
+      },
+      isConnectingForUser,
+      isIncoming: true,
+    );
     _incoming.add(verification);
     unawaited(
       verification.result.then((result) {
@@ -401,6 +406,7 @@ class PeerConnector {
             ? DeviceCheck.accepted
             : DeviceCheck.mismatch,
         isConnectingForUser,
+        isIncoming: false,
       );
       link.cancelDial = () {
         isCancelled = true;
@@ -424,16 +430,15 @@ class PeerConnector {
     required bool isOutgoing,
   }) {
     final text = '${link.peer.label} $route: ${_describe(result)}';
-    // A proven identity outweighs what happens on another connection. Without
-    // one in use, only a connection of our own can refute it.
-    final keepsTrust =
-        result is! Trusted &&
-        (_isLinkBusy(link) || (link.state is LinkTrusted && !isOutgoing));
-    if (keepsTrust) {
+    // A proven identity outweighs what happens on another connection.
+    if (result is! Trusted && _isLinkBusy(link)) {
       _log('$text (bleibt vertraut)');
       return;
     }
     _log(text);
+    // Anybody can connect and claim to be this device. So only a connection of
+    // our own may exclude it (S-29).
+    if (result is! Trusted && !isOutgoing) return;
     switch (result) {
       case Trusted(:final isManual):
         // It can be reached. What fails from here on is the setup of WebRTC.

@@ -8,7 +8,9 @@ import 'package:food_storage_organizer/features/scanner/scan_camera.dart';
 
 /// Simulated camera, whose pictures come from the test.
 class FakeCamera implements ScanCamera {
-  FakeCamera(ScanCameraState state) : state = ValueNotifier(state);
+  FakeCamera(ScanCameraState state, this.target) : state = ValueNotifier(state);
+
+  final ScanTarget target;
 
   @override
   final ValueNotifier<ScanCameraState> state;
@@ -41,8 +43,8 @@ class FakeCameras {
   ScanCameraState state = const ScanCameraState(ScanCameraStatus.running);
   final List<FakeCamera> all = [];
 
-  FakeCamera create() {
-    final camera = FakeCamera(state);
+  FakeCamera create(ScanTarget target) {
+    final camera = FakeCamera(state, target);
     all.add(camera);
     return camera;
   }

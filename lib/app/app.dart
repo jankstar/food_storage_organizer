@@ -9,18 +9,18 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/shopping_repository.dart';
 import '../data/repositories/storage_location_repository.dart';
 import '../l10n/app_localizations.dart';
-import '../network/discovery/discovery_controller.dart';
 import '../network/signaling/connect_policy.dart';
 import 'app_services.dart';
 import 'app_theme.dart';
 import 'home_page.dart';
+import 'household_controller.dart';
 
 /// Root widget. Ties the discovery to the app lifecycle (S-34) and to the
 /// stored settings.
 class FoodStorageApp extends StatefulWidget {
   const FoodStorageApp({
     super.key,
-    required this.controller,
+    required this.household,
     required this.settings,
     required this.language,
     required this.shopping,
@@ -29,7 +29,7 @@ class FoodStorageApp extends StatefulWidget {
     required this.services,
   });
 
-  final DiscoveryController controller;
+  final HouseholdController household;
   final SettingsRepository settings;
 
   /// The stored language, so that the first frame is already right.
@@ -58,7 +58,7 @@ class _FoodStorageAppState extends State<FoodStorageApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _connectMode = widget.settings.watchConnectMode().listen(
-      (mode) => widget.controller.connectMode = mode,
+      (mode) => widget.household.connectMode = mode,
     );
     _languages = widget.settings.watchLanguage().listen(
       (language) => setState(() => _language = language),
@@ -66,7 +66,7 @@ class _FoodStorageAppState extends State<FoodStorageApp>
     _loadImages = widget.settings.watchLoadImages().listen(
       (value) => setState(() => _mayLoadImages = value),
     );
-    widget.controller.resume();
+    widget.household.resume();
   }
 
   @override
@@ -82,9 +82,9 @@ class _FoodStorageAppState extends State<FoodStorageApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.paused:
-        widget.controller.pause();
+        widget.household.pause();
       case AppLifecycleState.resumed:
-        widget.controller.resume();
+        widget.household.resume();
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
@@ -106,7 +106,7 @@ class _FoodStorageAppState extends State<FoodStorageApp>
       darkTheme: darkTheme,
       builder: (_, child) => KeyboardDismisser(child: child!),
       home: HomePage(
-        controller: widget.controller,
+        household: widget.household,
         settings: widget.settings,
         shopping: widget.shopping,
         products: widget.products,

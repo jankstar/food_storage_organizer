@@ -1660,6 +1660,366 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'„{name}“ hinzugefügt, jetzt {quantity}'**
   String itemScanned(String name, String quantity);
+
+  /// No description provided for @householdNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Gerät gehört noch zu keinem Haushalt. Einkauf und Produkte funktionieren auch ohne.'**
+  String get householdNone;
+
+  /// No description provided for @householdCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Haushalt anlegen'**
+  String get householdCreate;
+
+  /// No description provided for @householdJoin.
+  ///
+  /// In de, this message translates to:
+  /// **'Haushalt beitreten'**
+  String get householdJoin;
+
+  /// No description provided for @householdReadmission.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Daten stammen von einem anderen Gerät. Dieses Gerät muss deshalb erneut in den Haushalt aufgenommen werden. Deine Daten sind noch da.'**
+  String get householdReadmission;
+
+  /// No description provided for @householdCreateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Produkte und Einträge auf diesem Gerät bleiben erhalten und gehören dann zum Haushalt.'**
+  String get householdCreateHint;
+
+  /// No description provided for @householdNotSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Haushalt konnte nicht angelegt werden. Es wurde nichts geändert.'**
+  String get householdNotSaved;
+
+  /// No description provided for @householdNotLoaded.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Haushalt konnte nicht geladen werden.'**
+  String get householdNotLoaded;
+
+  /// No description provided for @keyUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Schlüssel dieses Geräts lässt sich nicht lesen.'**
+  String get keyUnavailable;
+
+  /// No description provided for @keyUnavailableHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Verbindung zu anderen Geräten ist aus, alles andere funktioniert. Hilft ein neuer Versuch nicht, beende die App und öffne sie erneut.'**
+  String get keyUnavailableHint;
+
+  /// No description provided for @members.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder'**
+  String get members;
+
+  /// No description provided for @withoutMember.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keinem Mitglied zugeordnet'**
+  String get withoutMember;
+
+  /// No description provided for @unknownDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekanntes Gerät'**
+  String get unknownDevice;
+
+  /// No description provided for @deviceAdmit.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät aufnehmen'**
+  String get deviceAdmit;
+
+  /// No description provided for @ownName.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Name'**
+  String get ownName;
+
+  /// No description provided for @deviceName.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerätename'**
+  String get deviceName;
+
+  /// No description provided for @inviteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffne auf dem anderen Gerät „Haushalt beitreten“. Lies dort diesen Code oder füge die kopierte Einladung ein.'**
+  String get inviteHint;
+
+  /// No description provided for @inviteCode.
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code der Einladung'**
+  String get inviteCode;
+
+  /// No description provided for @inviteCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladung kopieren'**
+  String get inviteCopy;
+
+  /// No description provided for @inviteCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladung kopiert'**
+  String get inviteCopied;
+
+  /// No description provided for @inviteRemaining.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch {time} gültig'**
+  String inviteRemaining(String time);
+
+  /// No description provided for @inviteNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Einladung'**
+  String get inviteNew;
+
+  /// No description provided for @inviteExpired.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Einladung ist nicht mehr gültig.'**
+  String get inviteExpired;
+
+  /// No description provided for @inviteLocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Einladung wurde nach zu vielen Fehlversuchen beendet.'**
+  String get inviteLocked;
+
+  /// No description provided for @inviteImpossible.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Gerät kann keine weiteren aufnehmen. Nimm das neue Gerät mit einem anderen Gerät des Haushalts auf.'**
+  String get inviteImpossible;
+
+  /// No description provided for @admitQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ möchte beitreten.'**
+  String admitQuestion(String name);
+
+  /// No description provided for @admitOwner.
+  ///
+  /// In de, this message translates to:
+  /// **'Wem gehört das Gerät?'**
+  String get admitOwner;
+
+  /// No description provided for @admitOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Gerät'**
+  String get admitOwn;
+
+  /// No description provided for @admitNewMember.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Mitglied'**
+  String get admitNewMember;
+
+  /// No description provided for @memberName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name des Mitglieds'**
+  String get memberName;
+
+  /// No description provided for @admit.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnehmen'**
+  String get admit;
+
+  /// No description provided for @admitDecline.
+  ///
+  /// In de, this message translates to:
+  /// **'Ablehnen'**
+  String get admitDecline;
+
+  /// No description provided for @deviceAdmitted.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ gehört jetzt zum Haushalt.'**
+  String deviceAdmitted(String name);
+
+  /// No description provided for @deviceNotAdmitted.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Gerät konnte nicht gespeichert werden.'**
+  String get deviceNotAdmitted;
+
+  /// No description provided for @invitation.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladung'**
+  String get invitation;
+
+  /// No description provided for @invitationHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Lies den QR-Code auf dem anderen Gerät oder füge die Einladung als Text ein.'**
+  String get invitationHint;
+
+  /// No description provided for @invitationScan.
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code lesen'**
+  String get invitationScan;
+
+  /// No description provided for @invitationPaste.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladung einfügen'**
+  String get invitationPaste;
+
+  /// No description provided for @join.
+  ///
+  /// In de, this message translates to:
+  /// **'Beitreten'**
+  String get join;
+
+  /// No description provided for @joinSearching.
+  ///
+  /// In de, this message translates to:
+  /// **'Das andere Gerät wird gesucht …'**
+  String get joinSearching;
+
+  /// No description provided for @joinSearchingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Food Storage muss dort geöffnet sein, im selben WLAN.'**
+  String get joinSearchingHint;
+
+  /// No description provided for @joinAsking.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte auf dem anderen Gerät bestätigen'**
+  String get joinAsking;
+
+  /// No description provided for @joinInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist keine gültige Einladung.'**
+  String get joinInvalid;
+
+  /// No description provided for @joinExpired.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Einladung ist abgelaufen. Erstelle auf dem anderen Gerät eine neue.'**
+  String get joinExpired;
+
+  /// No description provided for @joinUsed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Einladung wurde schon verwendet. Erstelle auf dem anderen Gerät eine neue.'**
+  String get joinUsed;
+
+  /// No description provided for @joinDeclined.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Aufnahme wurde auf dem anderen Gerät abgelehnt.'**
+  String get joinDeclined;
+
+  /// No description provided for @joinNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Das andere Gerät wurde nicht gefunden. Food Storage muss dort geöffnet sein, im selben WLAN.'**
+  String get joinNotFound;
+
+  /// No description provided for @joinBackupFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Sicherungskopie konnte nicht angelegt werden. Es wurde nichts geändert. Ist genug Speicher frei?'**
+  String get joinBackupFailed;
+
+  /// No description provided for @joinNotSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Beitritt konnte nicht gespeichert werden. Es wurde nichts geändert. Bitte versuche es mit einer neuen Einladung.'**
+  String get joinNotSaved;
+
+  /// No description provided for @joined.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Gerät gehört jetzt zum Haushalt.'**
+  String get joined;
+
+  /// No description provided for @joinDataTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was soll mit deinen Daten geschehen?'**
+  String get joinDataTitle;
+
+  /// No description provided for @joinDataText.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Gerät gibt es {products} und {entries}. „Übernehmen“ macht sie zum Teil des Haushalts. „Leer beginnen“ löscht sie, sobald dieses Gerät aufgenommen ist.'**
+  String joinDataText(String products, String entries);
+
+  /// No description provided for @joinDataProducts.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Produkt} other{{count} Produkte}}'**
+  String joinDataProducts(int count);
+
+  /// No description provided for @joinDataEntries.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Eintrag auf der Einkaufsliste} other{{count} Einträge auf der Einkaufsliste}}'**
+  String joinDataEntries(int count);
+
+  /// No description provided for @joinKeep.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get joinKeep;
+
+  /// No description provided for @joinEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer beginnen'**
+  String get joinEmpty;
+
+  /// No description provided for @scanInvitationHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Halte den QR-Code der Einladung vor die Kamera.'**
+  String get scanInvitationHint;
+
+  /// No description provided for @scanNoInvitation.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser QR-Code ist keine gültige Einladung.'**
+  String get scanNoInvitation;
+
+  /// No description provided for @cameraInvitationHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Du kannst die Einladung auch als Text einfügen.'**
+  String get cameraInvitationHint;
+
+  /// No description provided for @cameraAllowHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugriff erlauben: Einstellungen > Datenschutz & Sicherheit > Kamera.'**
+  String get cameraAllowHint;
+
+  /// No description provided for @searchWithoutHousehold.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Haushalt wird nicht nach Geräten gesucht.'**
+  String get searchWithoutHousehold;
 }
 
 class _AppLocalizationsDelegate

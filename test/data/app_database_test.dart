@@ -5,6 +5,8 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/data/db/app_database.dart';
 import 'package:food_storage_organizer/data/db/change_log.dart';
+import 'package:food_storage_organizer/data/keys/device_key_loader.dart';
+import 'package:food_storage_organizer/data/repositories/household_repository.dart';
 import 'package:food_storage_organizer/data/repositories/product.dart';
 import 'package:food_storage_organizer/data/repositories/product_repository.dart';
 import 'package:food_storage_organizer/data/repositories/product_usage.dart';
@@ -14,6 +16,7 @@ import 'package:food_storage_organizer/data/repositories/storage_location_reposi
 import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 
 import '../drift/app_database/generated/schema.dart';
+import '../support/memory_key_store.dart';
 
 /// Written out, because these ids must never change (F-31).
 const _defaultIds = [
@@ -41,7 +44,7 @@ void main() {
     expect(GeneratedHelper.versions.last, database.schemaVersion);
     await verifier.migrateAndValidate(database, database.schemaVersion);
 
-    for (final version in [1, 2, 3]) {
+    for (final version in [1, 2, 3, 4]) {
       final stored = AppDatabase(await verifier.startAt(version));
       addTearDown(stored.close);
       await verifier.migrateAndValidate(stored, stored.schemaVersion);
@@ -155,6 +158,75 @@ void main() {
     await shopping.addText('mehl');
     expect((await shopping.watch().first).single.productId, 'p');
   });
+
+  test(
+    'migration from version 4 keeps everything, adds the household',
+    () async {
+      final verifier = SchemaVerifier(GeneratedHelper());
+      final schema = await verifier.schemaAt(4);
+      const deviceId = '3f2a0000-0000-4000-8000-000000000002';
+      schema.rawDatabase
+        ..execute("INSERT INTO setting VALUES ('device_id', '$deviceId')")
+        ..execute(
+          'INSERT INTO product (id, name, unit, search_text) '
+          "VALUES ('p', 'Reis', 'kg', 'reis')",
+        )
+        ..execute(
+          'INSERT INTO product_ean (ean, product_id) '
+          "VALUES ('4006381333931', 'p')",
+        )
+        ..execute(
+          'INSERT INTO shopping_item '
+          '(id, product_id, quantity, unit, status, added_by, added_at) '
+          "VALUES ('i', 'p', 2000, 'kg', 'open', '$deviceId', 1)",
+        )
+        ..execute(
+          "INSERT INTO change VALUES ('$deviceId', 1, "
+          "'001798216000123:00000:$deviceId', 'product', 'p', '{\"a\":1}')",
+        )
+        ..execute(
+          "INSERT INTO field_clock VALUES ('product', 'p', 'a', "
+          "'001798216000123:00000:$deviceId')",
+        );
+      final tables = [
+        'setting',
+        'product',
+        'product_ean',
+        'shopping_item',
+        'change',
+        'field_clock',
+      ];
+      final before = {
+        for (final table in tables)
+          table: schema.rawDatabase.select('SELECT * FROM $table').toList(),
+      };
+      final database = AppDatabase(schema.newConnection());
+      addTearDown(database.close);
+      await verifier.migrateAndValidate(database, database.schemaVersion);
+      for (final table in tables) {
+        expect(before[table], isNotEmpty);
+        expect(
+          schema.rawDatabase.select('SELECT * FROM $table').toList(),
+          before[table],
+          reason: table,
+        );
+      }
+
+      // The first start after the update creates a key and keeps the id (A-23).
+      final settings = SettingsRepository(database);
+      final keys = MemoryKeyStore();
+      expect(await DeviceKeyLoader(settings, keys).load(), isNotNull);
+      expect((await settings.load()).deviceId, deviceId);
+      expect(keys.keys.keys, [deviceId]);
+      final overview = await HouseholdRepository(
+        database,
+        ChangeLog(database, deviceId: deviceId),
+        settings,
+      ).overview();
+      expect(overview.hasHousehold, isFalse);
+      expect(overview.needsReadmission, isFalse);
+    },
+  );
 
   test('default locations: same ids, not logged, created once', () async {
     final directory = Directory.systemTemp.createTempSync('fso_test');

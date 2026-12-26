@@ -236,6 +236,15 @@ class _ShoppingInputState extends State<ShoppingInput> {
     );
   }
 
+  /// On the Mac, a click also puts the cursor into the field, even on the
+  /// current mode. On the iPhone that would open the keyboard.
+  void _onModes(Set<ShoppingMode> modes) {
+    if (modes.isNotEmpty) widget.onMode(modes.single);
+    if (_isMac) widget.focusNode.requestFocus();
+  }
+
+  bool get _isMac => defaultTargetPlatform == TargetPlatform.macOS;
+
   // Belongs to the field, so that the keyboard stays as it is.
   Widget _modes(AppLocalizations l10n) => TextFieldTapRegion(
     child: SegmentedButton(
@@ -254,7 +263,9 @@ class _ShoppingInputState extends State<ShoppingInput> {
         ),
       ],
       selected: {widget.mode},
-      onSelectionChanged: (modes) => widget.onMode(modes.single),
+      // Otherwise a click on the current mode is not reported.
+      emptySelectionAllowed: _isMac,
+      onSelectionChanged: _onModes,
     ),
   );
 

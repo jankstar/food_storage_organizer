@@ -22,12 +22,13 @@ abstract interface class Verification {
 }
 
 /// Starts checking [connection]. [isManual] tells whether the own user asked
-/// for it.
+/// for it, [isIncoming] whether the other device made it.
 typedef Verify = Verification Function(
   ByteConnection connection,
   DeviceCheck Function(String deviceId) checkDevice,
-  bool Function(String deviceId) isManual,
-);
+  bool Function(String deviceId) isManual, {
+  required bool isIncoming,
+});
 
 /// Longest time a check may take (S-27).
 const Duration verificationTimeout = Duration(seconds: 10);

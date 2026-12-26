@@ -1,3 +1,6 @@
+import 'membership.dart';
+import 'signed_text.dart';
+
 /// Why a device was rejected (S-29, B-74).
 enum RejectReason { certificate, signature, deviceId, byPeer }
 
@@ -8,10 +11,15 @@ sealed class HandshakeResult {
 
 /// The peer proved its identity.
 class Trusted extends HandshakeResult {
-  const Trusted({this.isManual = false});
+  const Trusted({this.isManual = false, this.peer, this.certificate});
 
   /// Whether the user of the peer asked for this connection (S-47).
   final bool isManual;
+
+  /// Checked content of [certificate]. Null only in tests that script the
+  /// check.
+  final Membership? peer;
+  final SignedText? certificate;
 }
 
 /// The peer failed the check, or refused this device.

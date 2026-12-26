@@ -124,7 +124,10 @@ void main() {
     expect(h.controller.logText, contains('odd: Zusatzdaten'));
 
     h.service.emit!(seen(txt(version: protocolVersion + 1)));
-    expect(h.controller.logText, contains('Protokollversion 2'));
+    expect(
+      h.controller.logText,
+      contains('Protokollversion ${protocolVersion + 1}'),
+    );
     expect(h.controller.peers.single.status, PeerStatus.found);
     h.controller.dispose();
     await tester.pump();

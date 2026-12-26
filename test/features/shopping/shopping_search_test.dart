@@ -409,6 +409,28 @@ void main() {
     await stopApp(tester);
   });
 
+  testWidgets('a click on a mode sets the cursor only on the Mac', (
+    tester,
+  ) async {
+    await startApp(tester, texts: ['Brot', 'Salz']);
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    // Another mode, then the current one.
+    for (final (label, expected) in [
+      ('Suchen', ShoppingMode.search),
+      ('Suchen', ShoppingMode.search),
+      ('Einfügen', ShoppingMode.add),
+      ('Einfügen', ShoppingMode.add),
+    ]) {
+      field(tester).focusNode!.unfocus();
+      await tester.pumpAndSettle();
+      expect(hasFocus(tester), isFalse);
+      await tapText(tester, label);
+      expect(mode(tester), expected);
+      expect(hasFocus(tester), isMac, reason: label);
+    }
+    await stopApp(tester);
+  }, variant: both);
+
   testWidgets('shortcuts on the Mac', (tester) async {
     await startApp(tester, texts: ['Brot', 'Salz']);
     Future<void> press(LogicalKeyboardKey key) async {

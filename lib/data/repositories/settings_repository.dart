@@ -26,6 +26,8 @@ class SettingsRepository {
   static const _languageKey = 'language';
   static const _shoppingSortKey = 'shopping_sort';
   static const _loadImagesKey = 'load_images';
+  static const _deviceKeyKey = 'device_key';
+  static const _formerHouseholdKey = 'former_household';
 
   final AppDatabase _database;
 
@@ -42,6 +44,36 @@ class SettingsRepository {
       language: AppLanguage.parse(await _read(_languageKey)),
     );
   });
+
+  /// Public key of this device in base64, or null if no key pair was created
+  /// yet. The private one is in the keychain only (A-21).
+  Future<String?> deviceKey() => _read(_deviceKeyKey);
+
+  Future<void> setDeviceKey(String publicKey) =>
+      _write(_deviceKeyKey, publicKey);
+
+  /// The database comes from another device: this one gets an id and key of its
+  /// own and leaves the household, whose id is remembered. Everything else
+  /// stays (A-23).
+  Future<void> becomeNewDevice(String deviceId, String publicKey) =>
+      _database.transaction(() async {
+        final household = await _database
+            .select(_database.households)
+            .getSingleOrNull();
+        if (household != null) {
+          await _write(_formerHouseholdKey, household.id);
+          await _database.delete(_database.households).go();
+        }
+        await _write(_deviceIdKey, deviceId);
+        await setDeviceKey(publicKey);
+      });
+
+  /// The household this device belonged to until it got a new id.
+  Future<String?> formerHousehold() => _read(_formerHouseholdKey);
+
+  Future<void> clearFormerHousehold() => (_database.delete(
+    _database.settings,
+  )..where((s) => s.key.equals(_formerHouseholdKey))).go();
 
   /// The current mode, then every change (B-76).
   Stream<ConnectMode> watchConnectMode() =>

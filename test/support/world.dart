@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_controller.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
@@ -157,15 +156,15 @@ class WorldDevice {
     service: service,
     portListener: port,
     dial: _dial,
-    verify: (connection, checkDevice, isManual) => HandshakeVerification(
-      connection,
-      Handshake(
-        identity: identity,
-        issuers: _world.issuers,
-        checkDevice: checkDevice,
-        isManual: isManual,
-      ),
-    ),
+    verify: (connection, checkDevice, isManual, {required isIncoming}) =>
+        HandshakeVerification(
+          connection,
+          Handshake(
+            identity: identity,
+            checkDevice: checkDevice,
+            isManual: isManual,
+          ),
+        ),
     createRtc: (events) async {
       final id = 'rtc${_world.rtcs.length}';
       return _world.rtcs[id] = WorldRtc(_world, this, events, id);
@@ -213,11 +212,11 @@ class WorldDevice {
 
 /// Two devices on one network. [small] has the smaller id.
 class World {
-  World._(this.tester, this.issuers);
+  World._(this.tester);
 
   static Future<World> create(WidgetTester tester) async {
     final keys = await TestKeys.create();
-    final world = World._(tester, keys.issuers);
+    final world = World._(tester);
     for (final device in world.devices) {
       device.identity = await keys.identity(device.deviceId);
       device.controller.resume();
@@ -227,7 +226,6 @@ class World {
   }
 
   final WidgetTester tester;
-  final Map<String, SimplePublicKey> issuers;
   late final small = WorldDevice(this, ownId, '10.0.0.1');
   late final large = WorldDevice(this, peerId, '10.0.0.2');
   late final devices = [small, large];

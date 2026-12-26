@@ -481,5 +481,110 @@
         "type": "String"
       }
     }
-  }
+  },
+  "householdNone": "Dieses Gerät gehört noch zu keinem Haushalt. Einkauf und Produkte funktionieren auch ohne.",
+  "householdCreate": "Haushalt anlegen",
+  "householdJoin": "Haushalt beitreten",
+  "householdReadmission": "Die Daten stammen von einem anderen Gerät. Dieses Gerät muss deshalb erneut in den Haushalt aufgenommen werden. Deine Daten sind noch da.",
+  "householdCreateHint": "Alle Produkte und Einträge auf diesem Gerät bleiben erhalten und gehören dann zum Haushalt.",
+  "householdNotSaved": "Der Haushalt konnte nicht angelegt werden. Es wurde nichts geändert.",
+  "householdNotLoaded": "Der Haushalt konnte nicht geladen werden.",
+  "keyUnavailable": "Der Schlüssel dieses Geräts lässt sich nicht lesen.",
+  "keyUnavailableHint": "Die Verbindung zu anderen Geräten ist aus, alles andere funktioniert. Hilft ein neuer Versuch nicht, beende die App und öffne sie erneut.",
+  "members": "Mitglieder",
+  "withoutMember": "Noch keinem Mitglied zugeordnet",
+  "unknownDevice": "Unbekanntes Gerät",
+  "deviceAdmit": "Gerät aufnehmen",
+  "ownName": "Dein Name",
+  "deviceName": "Gerätename",
+  "inviteHint": "Öffne auf dem anderen Gerät „Haushalt beitreten“. Lies dort diesen Code oder füge die kopierte Einladung ein.",
+  "inviteCode": "QR-Code der Einladung",
+  "inviteCopy": "Einladung kopieren",
+  "inviteCopied": "Einladung kopiert",
+  "inviteRemaining": "Noch {time} gültig",
+  "@inviteRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteNew": "Neue Einladung",
+  "inviteExpired": "Die Einladung ist nicht mehr gültig.",
+  "inviteLocked": "Die Einladung wurde nach zu vielen Fehlversuchen beendet.",
+  "inviteImpossible": "Dieses Gerät kann keine weiteren aufnehmen. Nimm das neue Gerät mit einem anderen Gerät des Haushalts auf.",
+  "admitQuestion": "„{name}“ möchte beitreten.",
+  "@admitQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admitOwner": "Wem gehört das Gerät?",
+  "admitOwn": "Mein Gerät",
+  "admitNewMember": "Neues Mitglied",
+  "memberName": "Name des Mitglieds",
+  "admit": "Aufnehmen",
+  "admitDecline": "Ablehnen",
+  "deviceAdmitted": "„{name}“ gehört jetzt zum Haushalt.",
+  "@deviceAdmitted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceNotAdmitted": "Das Gerät konnte nicht gespeichert werden.",
+  "invitation": "Einladung",
+  "invitationHint": "Lies den QR-Code auf dem anderen Gerät oder füge die Einladung als Text ein.",
+  "invitationScan": "QR-Code lesen",
+  "invitationPaste": "Einladung einfügen",
+  "join": "Beitreten",
+  "joinSearching": "Das andere Gerät wird gesucht …",
+  "joinSearchingHint": "Food Storage muss dort geöffnet sein, im selben WLAN.",
+  "joinAsking": "Bitte auf dem anderen Gerät bestätigen",
+  "joinInvalid": "Das ist keine gültige Einladung.",
+  "joinExpired": "Die Einladung ist abgelaufen. Erstelle auf dem anderen Gerät eine neue.",
+  "joinUsed": "Die Einladung wurde schon verwendet. Erstelle auf dem anderen Gerät eine neue.",
+  "joinDeclined": "Die Aufnahme wurde auf dem anderen Gerät abgelehnt.",
+  "joinNotFound": "Das andere Gerät wurde nicht gefunden. Food Storage muss dort geöffnet sein, im selben WLAN.",
+  "joinBackupFailed": "Die Sicherungskopie konnte nicht angelegt werden. Es wurde nichts geändert. Ist genug Speicher frei?",
+  "joinNotSaved": "Der Beitritt konnte nicht gespeichert werden. Es wurde nichts geändert. Bitte versuche es mit einer neuen Einladung.",
+  "joined": "Dieses Gerät gehört jetzt zum Haushalt.",
+  "joinDataTitle": "Was soll mit deinen Daten geschehen?",
+  "joinDataText": "Auf diesem Gerät gibt es {products} und {entries}. „Übernehmen“ macht sie zum Teil des Haushalts. „Leer beginnen“ löscht sie, sobald dieses Gerät aufgenommen ist.",
+  "@joinDataText": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      },
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "joinDataProducts": "{count, plural, =1{1 Produkt} other{{count} Produkte}}",
+  "@joinDataProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joinDataEntries": "{count, plural, =1{1 Eintrag auf der Einkaufsliste} other{{count} Einträge auf der Einkaufsliste}}",
+  "@joinDataEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joinKeep": "Übernehmen",
+  "joinEmpty": "Leer beginnen",
+  "scanInvitationHint": "Halte den QR-Code der Einladung vor die Kamera.",
+  "scanNoInvitation": "Dieser QR-Code ist keine gültige Einladung.",
+  "cameraInvitationHint": "Du kannst die Einladung auch als Text einfügen.",
+  "cameraAllowHint": "Zugriff erlauben: Einstellungen > Datenschutz & Sicherheit > Kamera.",
+  "searchWithoutHousehold": "Ohne Haushalt wird nicht nach Geräten gesucht."
 }

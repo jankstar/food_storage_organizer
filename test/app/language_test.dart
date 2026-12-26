@@ -9,12 +9,14 @@ import 'package:food_storage_organizer/data/db/app_database.dart';
 import 'package:food_storage_organizer/data/repositories/product.dart';
 import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
 import 'package:food_storage_organizer/network/discovery/discovery_service.dart';
+import 'package:food_storage_organizer/network/discovery/peer.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/databases.dart';
 import '../support/fakes.dart';
 import '../support/languages.dart';
+import '../support/memory_key_store.dart';
 
 void main() {
   late Harness h;
@@ -88,10 +90,9 @@ void main() {
         return createApp(
           services: Harness().services,
           executor: executor,
-          createController: (settings) async {
-            h = Harness(connectMode: settings.connectMode);
-            return h.controller;
-          },
+          keys: MemoryKeyStore(),
+          network: unusedNetwork(),
+          platform: PeerPlatform.macos,
         );
       });
       // No further frame.
@@ -99,7 +100,9 @@ void main() {
       expect(find.text(title), findsWidgets);
       await tester.pumpAndSettle();
       expect(find.text(title), findsWidgets);
-      await stopApp(tester);
+      await tester.pumpWidget(const SizedBox());
+      (app as FoodStorageApp).household.dispose();
+      await tester.pump(const Duration(milliseconds: 200));
     });
   }
 
@@ -112,11 +115,13 @@ void main() {
       final app = await createApp(
         services: Harness().services,
         executor: executor,
-        createController: (_) async => Harness().controller,
+        keys: MemoryKeyStore(),
+        network: unusedNetwork(),
+        platform: PeerPlatform.macos,
       ) as FoodStorageApp;
       languages.add(app.language);
       await app.settings.setLanguage(AppLanguage.english);
-      app.controller.dispose();
+      app.household.dispose();
       await executor.close();
     }
     expect(languages, [AppLanguage.system, AppLanguage.english]);
@@ -154,7 +159,7 @@ void main() {
   ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await startApp(tester, 'de', size: const Size(320, 1200));
+    await startApp(tester, 'de', size: const Size(320, 2400));
     await open(tester, 'Haushalt');
     expect(find.text('English'), findsOneWidget);
     expect(tester.takeException(), isNull);

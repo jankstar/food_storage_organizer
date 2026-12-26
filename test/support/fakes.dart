@@ -2,11 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_storage_organizer/app/app.dart';
 import 'package:food_storage_organizer/app/app_services.dart';
+import 'package:food_storage_organizer/app/household_controller.dart';
 import 'package:food_storage_organizer/core/app_language.dart';
 import 'package:food_storage_organizer/data/db/change_log.dart';
+import 'package:food_storage_organizer/data/db/database_backup.dart';
+import 'package:food_storage_organizer/data/repositories/household.dart';
+import 'package:food_storage_organizer/data/repositories/household_repository.dart';
 import 'package:food_storage_organizer/data/repositories/product_repository.dart';
 import 'package:food_storage_organizer/data/repositories/product_usage.dart';
 import 'package:food_storage_organizer/data/repositories/settings_repository.dart';
@@ -20,8 +25,10 @@ import 'package:food_storage_organizer/network/signaling/connect_policy.dart';
 import 'package:food_storage_organizer/network/signaling/connection.dart';
 import 'package:food_storage_organizer/network/signaling/handshake.dart';
 import 'package:food_storage_organizer/network/signaling/handshake_result.dart';
+import 'package:food_storage_organizer/network/signaling/membership.dart';
 import 'package:food_storage_organizer/network/signaling/signaling_channel.dart';
 import 'package:food_storage_organizer/network/signaling/signaling_message.dart';
+import 'package:food_storage_organizer/network/signaling/signed_text.dart';
 import 'package:food_storage_organizer/network/signaling/tcp_listener.dart';
 import 'package:food_storage_organizer/network/signaling/verification.dart';
 import 'package:food_storage_organizer/network/transport/rtc_connection.dart';
@@ -78,14 +85,14 @@ class FakeDiscoveryService implements DiscoveryService {
 
   @override
   Future<void> start({
-    required ServiceTxt own,
+    required ServiceTxt? own,
     required int port,
     required void Function(DiscoveryEvent event) onEvent,
   }) async {
     starts++;
     running++;
     if (running > maxRunning) maxRunning = running;
-    announced.add(own);
+    if (own != null) announced.add(own);
     emit = onEvent;
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (startError case final error?) throw error;
@@ -312,13 +319,38 @@ class FakeNetwork {
   Verification verify(
     ByteConnection connection,
     DeviceCheck Function(String deviceId) checkDevice,
-    bool Function(String deviceId) isManual,
-  ) {
+    bool Function(String deviceId) isManual, {
+    required bool isIncoming,
+  }) {
     final verification = FakeVerification(connection, checkDevice);
     verifications.add(verification);
     return verification;
   }
 }
+
+final _publicKey = SimplePublicKey(
+  List.filled(32, 1),
+  type: KeyPairType.ed25519,
+);
+final _keyPair = SimpleKeyPairData(
+  List.filled(32, 2),
+  publicKey: _publicKey,
+  type: KeyPairType.ed25519,
+);
+
+/// Not valid, because the harness scripts the check.
+final _household = StoredHousehold(
+  id: '7d0f4c52-6b1e-4a7e-9a35-2f8c1b6e0d94',
+  founder: Founder(deviceId: ownId, publicKey: _publicKey),
+  chain: [SignedText('{}', List.filled(64, 0))],
+);
+
+/// For an app without a household, which must not touch the network (S-49).
+HouseholdNetwork unusedNetwork() => HouseholdNetwork(
+  createSearch: () => fail('Must not search'),
+  dial: (_, _) => fail('Must not connect'),
+  createDiscovery: (_, _, _) => fail('Must not announce'),
+);
 
 class Harness {
   Harness({
@@ -342,7 +374,7 @@ class Harness {
     now: () => now,
   );
   late final app = FoodStorageApp(
-    controller: controller,
+    household: householdController,
     settings: settings,
     language: language,
     shopping: shopping,
@@ -350,6 +382,24 @@ class Harness {
     locations: StorageLocationRepository(database),
     services: services,
   );
+  late final households = HouseholdRepository(database, log, settings);
+
+  /// Belongs to a household from the beginning. Its connections are those of
+  /// [controller].
+  late final householdController = HouseholdController(
+    deviceId: ownId,
+    platform: PeerPlatform.macos,
+    repository: households,
+    backup: DatabaseBackup(database),
+    network: HouseholdNetwork(
+      createSearch: () => fail('Must not search'),
+      dial: network.dial,
+      createDiscovery: (_, _, _) => controller,
+    ),
+    loadKey: () async => null,
+    connectMode: connectMode,
+    now: () => now,
+  )..open(_keyPair, _household);
   final cameras = FakeCameras();
   final lookup = FakeLookup();
   final images = FakeImages();

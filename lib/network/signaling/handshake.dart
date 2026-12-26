@@ -2,8 +2,6 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:cryptography/cryptography.dart';
-
 import '../discovery/service_txt.dart';
 import 'handshake_result.dart';
 import 'membership.dart';
@@ -43,26 +41,28 @@ class HandshakeStep {
 class Handshake {
   Handshake({
     required this.identity,
-    required this.issuers,
     required this.checkDevice,
     this.isManual = _never,
+    this.isRemoved = _never,
     this.version = protocolVersion,
     Random? random,
   }) : _ownNonce = _createNonce(random ?? Random.secure());
 
   final DeviceIdentity identity;
 
-  /// Public keys of the accepted issuers by device id.
-  final Map<String, SimplePublicKey> issuers;
   final DeviceCheck Function(String deviceId) checkDevice;
 
   /// Whether the own user asked for the connection to this device (S-47).
   final bool Function(String deviceId) isManual;
+
+  /// Whether the device is known to be removed from the household (S-07).
+  final bool Function(String deviceId) isRemoved;
   final int version;
 
   final String _ownNonce;
   String? _peerNonce;
   Membership? _peer;
+  SignedText? _peerCertificate;
   int _sent = 0;
   int _received = 0;
   bool _isTrusted = false;
@@ -88,7 +88,7 @@ class Handshake {
   Uint8List hello() => _encode({
     'type': 'hello',
     'v': version,
-    'cert': identity.certificate.toJson(),
+    'chain': [for (final link in identity.chain) link.toJson()],
     'nonce': _ownNonce,
   });
 
@@ -131,15 +131,15 @@ class Handshake {
       return _fail(_errorVersion, const IncompatibleVersion());
     }
     final nonce = message['nonce'];
-    final certificate = SignedText.tryParse(message['cert']);
+    final chain = parseChain(message['chain']);
     if (nonce is! String ||
         decodeBase64(nonce, length: _nonceLength) == null ||
         nonce == _ownNonce ||
-        certificate == null) {
+        chain == null) {
       return _protocolError();
     }
 
-    final peer = Membership.tryParse(certificate);
+    final peer = Membership.tryParse(chain.first);
     if (peer == null) {
       return _reject(_errorCertificate, RejectReason.certificate);
     }
@@ -153,17 +153,22 @@ class Handshake {
     if (check == DeviceCheck.alreadyRejected) {
       return _fail(_errorRejected, const Unfinished('bereits abgewiesen'));
     }
-    final isValid = await peer.isValid(
-      certificate,
-      issuers: issuers,
-      expectedHouseholdHash: identity.householdHash,
-    );
-    if (!isValid) return _reject(_errorCertificate, RejectReason.certificate);
+    final isValid =
+        await verifyChain(
+          chain,
+          founder: identity.founder,
+          householdHash: identity.householdHash,
+        ) !=
+        null;
+    if (!isValid || isRemoved(peer.deviceId)) {
+      return _reject(_errorCertificate, RejectReason.certificate);
+    }
     if (check == DeviceCheck.mismatch) {
       return _reject(_errorDevice, RejectReason.deviceId);
     }
 
     _peer = peer;
+    _peerCertificate = chain.first;
     _peerNonce = nonce;
     return HandshakeStep(
       send: [
@@ -196,7 +201,11 @@ class Handshake {
     if (!_isTrusted) {
       return switch (body) {
         {'type': 'ready', 'manual': final bool isManual} => HandshakeStep(
-          result: Trusted(isManual: isManual),
+          result: Trusted(
+            isManual: isManual,
+            peer: peer,
+            certificate: _peerCertificate,
+          ),
         ),
         _ => _protocolError(),
       };
