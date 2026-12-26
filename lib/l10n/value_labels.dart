@@ -79,10 +79,15 @@ extension ProductCategoryLabel on ProductCategory {
   String label(AppLocalizations l10n) => switch (this) {
     ProductCategory.spices => l10n.categorySpices,
     ProductCategory.staples => l10n.categoryStaples,
+    ProductCategory.bakery => l10n.categoryBakery,
+    ProductCategory.breakfast => l10n.categoryBreakfast,
     ProductCategory.produce => l10n.categoryProduce,
     ProductCategory.meatFish => l10n.categoryMeatFish,
     ProductCategory.dairyVegan => l10n.categoryDairyVegan,
+    ProductCategory.eggs => l10n.categoryEggs,
+    ProductCategory.frozen => l10n.categoryFrozen,
     ProductCategory.drinks => l10n.categoryDrinks,
+    ProductCategory.coffeeTea => l10n.categoryCoffeeTea,
     ProductCategory.oilsFats => l10n.categoryOilsFats,
     ProductCategory.snacks => l10n.categorySnacks,
     ProductCategory.cannedSoups => l10n.categoryCannedSoups,
@@ -91,19 +96,24 @@ extension ProductCategoryLabel on ProductCategory {
     ProductCategory.cleaning => l10n.categoryCleaning,
     ProductCategory.textiles => l10n.categoryTextiles,
     ProductCategory.packaging => l10n.categoryPackaging,
+    ProductCategory.pets => l10n.categoryPets,
+    ProductCategory.garden => l10n.categoryGarden,
+    ProductCategory.seasonal => l10n.categorySeasonal,
     ProductCategory.cosmetics => l10n.categoryCosmetics,
     ProductCategory.drugs => l10n.categoryDrugs,
     ProductCategory.officeSupplies => l10n.categoryOfficeSupplies,
     ProductCategory.fuels => l10n.categoryFuels,
     ProductCategory.appliances => l10n.categoryAppliances,
     ProductCategory.vehicles => l10n.categoryVehicles,
+    ProductCategory.tools => l10n.categoryTools,
+    ProductCategory.misc => l10n.categoryMisc,
   };
 }
 
 /// Label of a stored category code, which this version may not know.
 String categoryLabel(AppLocalizations l10n, String? code) => code == null
     ? l10n.categoryNone
-    : ProductCategory.tryParse(code)?.label(l10n) ?? l10n.categoryOther;
+    : ProductCategory.tryParse(code)?.label(l10n) ?? l10n.categoryUnknown;
 
 extension UnitLabel on Unit {
   String label(AppLocalizations l10n) => switch (this) {

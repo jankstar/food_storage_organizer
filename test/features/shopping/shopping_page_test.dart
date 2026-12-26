@@ -460,7 +460,7 @@ void main() {
     for (final heading in [
       'Gewürze/Salz/Zucker',
       'Kartoffeln/Gemüse/Obst',
-      'Sonstige',
+      'Unbekannte Kategorie',
       'Ohne Kategorie',
     ]) {
       expect(find.text(heading), findsOneWidget);
@@ -472,7 +472,7 @@ void main() {
 
     await sort('Name');
     expect(shown(tester), ['Anderes', 'Birnen', 'Grillen', 'Zimt']);
-    expect(find.text('Sonstige'), findsNothing);
+    expect(find.text('Unbekannte Kategorie'), findsNothing);
     await sort('Zuletzt hinzugefügt');
     expect(shown(tester), ['Anderes', 'Birnen', 'Grillen', 'Zimt']);
     await tap(tester, inTile('Birnen', find.byType(Checkbox)));
@@ -617,6 +617,99 @@ void main() {
     expect(input(tester), 'half');
     await stopApp(tester);
   });
+
+  testWidgets('sorts by new categories', (tester) async {
+    for (final (language, headings) in [
+      (
+        'de',
+        [
+          'Mehl/Reis/Hülsenfrüchte',
+          'Brot/Backwaren',
+          'Tiefkühlprodukte/Eis',
+          'Getränke',
+          'Tierbedarf',
+          'Sonstiges/Unsortiert',
+          'Unbekannte Kategorie',
+          'Ohne Kategorie',
+        ],
+      ),
+      (
+        'en',
+        [
+          'Flour/rice/pulses',
+          'Bread/bakery',
+          'Frozen food/ice cream',
+          'Drinks',
+          'Pet supplies',
+          'Miscellaneous/unsorted',
+          'Unknown category',
+          'No category',
+        ],
+      ),
+    ]) {
+      await startApp(
+        tester,
+        language: language,
+        products: const [
+          ProductDraft(name: 'Grillen', category: 'food_insects'),
+          ProductDraft(name: 'Dinge'),
+          ProductDraft(name: 'Kram', category: 'other_misc'),
+          ProductDraft(name: 'Futter', category: 'home_pets'),
+          ProductDraft(name: 'Saft', category: 'food_drinks'),
+          ProductDraft(name: 'Pizza', category: 'food_frozen'),
+          ProductDraft(name: 'Toast', category: 'food_bakery'),
+          ProductDraft(name: 'Reis', category: 'food_staples'),
+        ],
+        texts: [
+          'Dinge',
+          'Grillen',
+          'Kram',
+          'Futter',
+          'Saft',
+          'Pizza',
+          'Toast',
+          'Reis', //
+        ],
+      );
+      expect(shown(tester), [
+        'Reis',
+        'Toast',
+        'Pizza',
+        'Saft',
+        'Futter',
+        'Kram',
+        'Grillen',
+        'Dinge',
+      ]);
+      final tops = [
+        for (final heading in headings)
+          tester.getTopLeft(find.text(heading)).dy,
+      ];
+      expect(tops, [...tops]..sort());
+      await stopApp(tester);
+    }
+  }, variant: both);
+
+  testWidgets('long category headings fit with large text', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // The smallest iPhone, and the largest text of iOS.
+    for (final scale in [1.0, 2.0, 3.1]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await startApp(
+        tester,
+        products: const [
+          ProductDraft(name: 'Pizza', category: 'home_cleaning'),
+        ],
+        texts: ['Pizza'],
+        size: const Size(320, 568),
+      );
+      expect(tester.takeException(), isNull, reason: 'list $scale');
+      // With its category below.
+      await enter(tester, _input, 'Piz');
+      expect(tester.takeException(), isNull, reason: 'suggestion $scale');
+      await stopApp(tester);
+    }
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
   testWidgets('large text on a small screen', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;

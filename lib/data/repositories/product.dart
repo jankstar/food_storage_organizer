@@ -68,12 +68,15 @@ class ProductFilter {
   const ProductFilter({this.text = '', this.category, this.isDeleted = false});
 
   /// Stands for all categories this version does not know.
-  static const otherCategories = '?';
+  static const unknownCategories = '?';
+
+  /// Stands for products without a category.
+  static const noCategory = '-';
 
   /// Part of the name or of an EAN.
   final String text;
 
-  /// Code, [otherCategories] or null for all products.
+  /// Code, [unknownCategories], [noCategory] or null for all products.
   final String? category;
   final bool isDeleted;
 }

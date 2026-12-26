@@ -720,7 +720,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.productCategory),
                   items: [
-                    DropdownMenuItem(child: Text(categoryLabel(l10n, null))),
+                    DropdownMenuItem(
+                      child: Text(
+                        categoryLabel(l10n, null),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                     for (final category in ProductCategory.values)
                       DropdownMenuItem(
                         value: category.code,
@@ -733,7 +738,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                         when ProductCategory.tryParse(code) == null)
                       DropdownMenuItem(
                         value: code,
-                        child: Text(categoryLabel(l10n, code)),
+                        child: Text(
+                          categoryLabel(l10n, code),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                   onChanged: (value) => setState(() => _category = value),

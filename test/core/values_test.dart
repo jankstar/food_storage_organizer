@@ -196,28 +196,42 @@ void main() {
       },
       {'piece', 'kg', 'bottle', 'can', 'jar', 'bag', 'net'},
     );
-    expect(ProductCategory.values.map((category) => category.code), [
-      'food_spices',
-      'food_staples',
-      'food_produce',
-      'food_meat_fish',
-      'food_dairy_vegan',
-      'food_drinks',
-      'food_oils_fats',
-      'food_snacks',
-      'food_canned_soups',
-      'food_sweets',
-      'home_cutlery',
-      'home_cleaning',
-      'home_textiles',
-      'home_packaging',
-      'care_cosmetics',
-      'medicine_drugs',
-      'office_supplies',
-      'energy_fuels',
-      'tech_appliances',
-      'tech_vehicles',
-    ]);
+    expect(ProductCategory.values, hasLength(30));
+    expect(
+      ProductCategory.values.map((category) => (category.code, category.group)),
+      [
+        ('food_spices', CategoryGroup.food),
+        ('food_staples', CategoryGroup.food),
+        ('food_bakery', CategoryGroup.food),
+        ('food_breakfast', CategoryGroup.food),
+        ('food_produce', CategoryGroup.food),
+        ('food_meat_fish', CategoryGroup.food),
+        ('food_dairy_vegan', CategoryGroup.food),
+        ('food_eggs', CategoryGroup.food),
+        ('food_frozen', CategoryGroup.food),
+        ('food_drinks', CategoryGroup.food),
+        ('food_coffee_tea', CategoryGroup.food),
+        ('food_oils_fats', CategoryGroup.food),
+        ('food_snacks', CategoryGroup.food),
+        ('food_canned_soups', CategoryGroup.food),
+        ('food_sweets', CategoryGroup.food),
+        ('home_cutlery', CategoryGroup.home),
+        ('home_cleaning', CategoryGroup.home),
+        ('home_textiles', CategoryGroup.home),
+        ('home_packaging', CategoryGroup.home),
+        ('home_pets', CategoryGroup.home),
+        ('home_garden', CategoryGroup.home),
+        ('home_seasonal', CategoryGroup.home),
+        ('care_cosmetics', CategoryGroup.care),
+        ('medicine_drugs', CategoryGroup.medicine),
+        ('office_supplies', CategoryGroup.office),
+        ('energy_fuels', CategoryGroup.energy),
+        ('tech_appliances', CategoryGroup.tech),
+        ('tech_vehicles', CategoryGroup.tech),
+        ('tech_tools', CategoryGroup.tech),
+        ('other_misc', CategoryGroup.other),
+      ],
+    );
     expect(ProductCategory.tryParse('food_insects'), isNull);
     expect(ProductCategory.tryParse(null), isNull);
   });
@@ -244,5 +258,10 @@ void main() {
       CategoryGroup.values.map((group) => group.icon).toSet(),
       hasLength(CategoryGroup.values.length),
     );
+    expect(CategoryGroup.values.last, CategoryGroup.other);
+    for (final brightness in Brightness.values) {
+      final gray = CategoryGroup.other.color(brightness);
+      expect((gray.r, gray.g), (gray.g, gray.b));
+    }
   });
 }

@@ -1187,11 +1187,11 @@ abstract class AppLocalizations {
   /// **'Ohne Kategorie'**
   String get categoryNone;
 
-  /// No description provided for @categoryOther.
+  /// No description provided for @categoryUnknown.
   ///
   /// In de, this message translates to:
-  /// **'Sonstige'**
-  String get categoryOther;
+  /// **'Unbekannte Kategorie'**
+  String get categoryUnknown;
 
   /// No description provided for @categorySpices.
   ///
@@ -1204,6 +1204,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Mehl/Reis/Hülsenfrüchte'**
   String get categoryStaples;
+
+  /// No description provided for @categoryBakery.
+  ///
+  /// In de, this message translates to:
+  /// **'Brot/Backwaren'**
+  String get categoryBakery;
+
+  /// No description provided for @categoryBreakfast.
+  ///
+  /// In de, this message translates to:
+  /// **'Frühstück/Aufstriche'**
+  String get categoryBreakfast;
 
   /// No description provided for @categoryProduce.
   ///
@@ -1223,11 +1235,29 @@ abstract class AppLocalizations {
   /// **'Käse/Milchprodukte/Vegan'**
   String get categoryDairyVegan;
 
+  /// No description provided for @categoryEggs.
+  ///
+  /// In de, this message translates to:
+  /// **'Eier'**
+  String get categoryEggs;
+
+  /// No description provided for @categoryFrozen.
+  ///
+  /// In de, this message translates to:
+  /// **'Tiefkühlprodukte/Eis'**
+  String get categoryFrozen;
+
   /// No description provided for @categoryDrinks.
   ///
   /// In de, this message translates to:
   /// **'Getränke'**
   String get categoryDrinks;
+
+  /// No description provided for @categoryCoffeeTea.
+  ///
+  /// In de, this message translates to:
+  /// **'Kaffee/Tee'**
+  String get categoryCoffeeTea;
 
   /// No description provided for @categoryOilsFats.
   ///
@@ -1244,7 +1274,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryCannedSoups.
   ///
   /// In de, this message translates to:
-  /// **'Suppen/Soßen/Konserven'**
+  /// **'Suppen/Konserven/Fertiggerichte'**
   String get categoryCannedSoups;
 
   /// No description provided for @categorySweets.
@@ -1262,7 +1292,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryCleaning.
   ///
   /// In de, this message translates to:
-  /// **'Reinigung/Pflege'**
+  /// **'Reinigung/Waschmittel/Haushaltspapier'**
   String get categoryCleaning;
 
   /// No description provided for @categoryTextiles.
@@ -1277,6 +1307,24 @@ abstract class AppLocalizations {
   /// **'Verpackung/Lagerung'**
   String get categoryPackaging;
 
+  /// No description provided for @categoryPets.
+  ///
+  /// In de, this message translates to:
+  /// **'Tierbedarf'**
+  String get categoryPets;
+
+  /// No description provided for @categoryGarden.
+  ///
+  /// In de, this message translates to:
+  /// **'Garten/Balkon'**
+  String get categoryGarden;
+
+  /// No description provided for @categorySeasonal.
+  ///
+  /// In de, this message translates to:
+  /// **'Saison/Deko/Party'**
+  String get categorySeasonal;
+
   /// No description provided for @categoryCosmetics.
   ///
   /// In de, this message translates to:
@@ -1286,25 +1334,25 @@ abstract class AppLocalizations {
   /// No description provided for @categoryDrugs.
   ///
   /// In de, this message translates to:
-  /// **'Arzneimittel'**
+  /// **'Arzneimittel/Verbandsstoffe/Vitamine'**
   String get categoryDrugs;
 
   /// No description provided for @categoryOfficeSupplies.
   ///
   /// In de, this message translates to:
-  /// **'Schreibwaren/Möbel'**
+  /// **'Schreibwaren/Bürobedarf'**
   String get categoryOfficeSupplies;
 
   /// No description provided for @categoryFuels.
   ///
   /// In de, this message translates to:
-  /// **'Kraftstoffe/Gas/Benzin'**
+  /// **'Treibstoffe/Brennstoffe'**
   String get categoryFuels;
 
   /// No description provided for @categoryAppliances.
   ///
   /// In de, this message translates to:
-  /// **'Elektrogeräte'**
+  /// **'Elektrogeräte/Zubehör'**
   String get categoryAppliances;
 
   /// No description provided for @categoryVehicles.
@@ -1312,6 +1360,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Fahrrad/Auto/Zubehör'**
   String get categoryVehicles;
+
+  /// No description provided for @categoryTools.
+  ///
+  /// In de, this message translates to:
+  /// **'Werkzeug/Baumarkt'**
+  String get categoryTools;
+
+  /// No description provided for @categoryMisc.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges/Unsortiert'**
+  String get categoryMisc;
 
   /// No description provided for @scan.
   ///

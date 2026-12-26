@@ -555,8 +555,14 @@ void main() {
       'Reis',
     ]);
     expect(
-      await names(const ProductFilter(category: ProductFilter.otherCategories)),
+      await names(
+        const ProductFilter(category: ProductFilter.unknownCategories),
+      ),
       ['Neu'],
+    );
+    expect(
+      await names(const ProductFilter(category: ProductFilter.noCategory)),
+      ['Ohne'],
     );
     await newChanges();
     await edit(

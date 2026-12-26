@@ -612,7 +612,7 @@ void main() {
     check(ShoppingSort.category, [
       (SectionKind.category, ['Zucker']),
       (SectionKind.category, ['Äpfel', 'Birnen']),
-      (SectionKind.otherCategory, ['Grillen']),
+      (SectionKind.unknownCategory, ['Grillen']),
       (SectionKind.noCategory, ['Blumen', 'Dinge']),
       inCart,
     ]);

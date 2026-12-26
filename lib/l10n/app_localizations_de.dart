@@ -610,13 +610,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get categoryNone => 'Ohne Kategorie';
 
   @override
-  String get categoryOther => 'Sonstige';
+  String get categoryUnknown => 'Unbekannte Kategorie';
 
   @override
   String get categorySpices => 'Gewürze/Salz/Zucker';
 
   @override
   String get categoryStaples => 'Mehl/Reis/Hülsenfrüchte';
+
+  @override
+  String get categoryBakery => 'Brot/Backwaren';
+
+  @override
+  String get categoryBreakfast => 'Frühstück/Aufstriche';
 
   @override
   String get categoryProduce => 'Kartoffeln/Gemüse/Obst';
@@ -628,7 +634,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get categoryDairyVegan => 'Käse/Milchprodukte/Vegan';
 
   @override
+  String get categoryEggs => 'Eier';
+
+  @override
+  String get categoryFrozen => 'Tiefkühlprodukte/Eis';
+
+  @override
   String get categoryDrinks => 'Getränke';
+
+  @override
+  String get categoryCoffeeTea => 'Kaffee/Tee';
 
   @override
   String get categoryOilsFats => 'Speiseöl/-fett/Margarine';
@@ -637,7 +652,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get categorySnacks => 'Snacks/Dauergebäck';
 
   @override
-  String get categoryCannedSoups => 'Suppen/Soßen/Konserven';
+  String get categoryCannedSoups => 'Suppen/Konserven/Fertiggerichte';
 
   @override
   String get categorySweets => 'Süßwaren';
@@ -646,7 +661,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get categoryCutlery => 'Messer/Besteck';
 
   @override
-  String get categoryCleaning => 'Reinigung/Pflege';
+  String get categoryCleaning => 'Reinigung/Waschmittel/Haushaltspapier';
 
   @override
   String get categoryTextiles => 'Textilien/Schuhe/Taschen';
@@ -655,22 +670,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get categoryPackaging => 'Verpackung/Lagerung';
 
   @override
+  String get categoryPets => 'Tierbedarf';
+
+  @override
+  String get categoryGarden => 'Garten/Balkon';
+
+  @override
+  String get categorySeasonal => 'Saison/Deko/Party';
+
+  @override
   String get categoryCosmetics => 'Kosmetik/Körperpflege';
 
   @override
-  String get categoryDrugs => 'Arzneimittel';
+  String get categoryDrugs => 'Arzneimittel/Verbandsstoffe/Vitamine';
 
   @override
-  String get categoryOfficeSupplies => 'Schreibwaren/Möbel';
+  String get categoryOfficeSupplies => 'Schreibwaren/Bürobedarf';
 
   @override
-  String get categoryFuels => 'Kraftstoffe/Gas/Benzin';
+  String get categoryFuels => 'Treibstoffe/Brennstoffe';
 
   @override
-  String get categoryAppliances => 'Elektrogeräte';
+  String get categoryAppliances => 'Elektrogeräte/Zubehör';
 
   @override
   String get categoryVehicles => 'Fahrrad/Auto/Zubehör';
+
+  @override
+  String get categoryTools => 'Werkzeug/Baumarkt';
+
+  @override
+  String get categoryMisc => 'Sonstiges/Unsortiert';
 
   @override
   String get scan => 'Scannen';

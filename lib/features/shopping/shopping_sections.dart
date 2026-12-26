@@ -6,7 +6,7 @@ enum SectionKind {
   category,
 
   /// Categories this version does not know.
-  otherCategory,
+  unknownCategory,
 
   /// Simple entries and products without category.
   noCategory,
@@ -65,7 +65,7 @@ List<ShoppingSection> _byCategory(List<ShoppingEntry> open) {
     for (final category in ProductCategory.values)
       if (known[category] case final entries?)
         ShoppingSection(SectionKind.category, entries, category: category),
-    if (other.isNotEmpty) ShoppingSection(SectionKind.otherCategory, other),
+    if (other.isNotEmpty) ShoppingSection(SectionKind.unknownCategory, other),
     if (none.isNotEmpty) ShoppingSection(SectionKind.noCategory, none),
   ];
 }

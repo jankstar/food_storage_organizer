@@ -12,6 +12,7 @@ extension CategoryStyle on CategoryGroup {
     CategoryGroup.office => Icons.edit,
     CategoryGroup.energy => Icons.local_gas_station,
     CategoryGroup.tech => Icons.devices_other,
+    CategoryGroup.other => Icons.widgets,
   };
 
   /// Readable on the surface of the light or the dark theme.
@@ -24,6 +25,7 @@ extension CategoryStyle on CategoryGroup {
       CategoryGroup.office => (0xFF01689B, 0xFF81D4FA),
       CategoryGroup.energy => (0xFFC62828, 0xFFEF9A9A),
       CategoryGroup.tech => (0xFFA84300, 0xFFFFB74D),
+      CategoryGroup.other => (0xFF616161, 0xFFBDBDBD),
     };
     return Color(brightness == Brightness.light ? light : dark);
   }

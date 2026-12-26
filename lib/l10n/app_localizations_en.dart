@@ -607,13 +607,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryNone => 'No category';
 
   @override
-  String get categoryOther => 'Other';
+  String get categoryUnknown => 'Unknown category';
 
   @override
   String get categorySpices => 'Spices/salt/sugar';
 
   @override
   String get categoryStaples => 'Flour/rice/pulses';
+
+  @override
+  String get categoryBakery => 'Bread/bakery';
+
+  @override
+  String get categoryBreakfast => 'Breakfast/spreads';
 
   @override
   String get categoryProduce => 'Potatoes/vegetables/fruit';
@@ -625,7 +631,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryDairyVegan => 'Cheese/dairy/vegan';
 
   @override
+  String get categoryEggs => 'Eggs';
+
+  @override
+  String get categoryFrozen => 'Frozen food/ice cream';
+
+  @override
   String get categoryDrinks => 'Drinks';
+
+  @override
+  String get categoryCoffeeTea => 'Coffee/tea';
 
   @override
   String get categoryOilsFats => 'Cooking oil/fat/margarine';
@@ -634,7 +649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categorySnacks => 'Snacks/biscuits';
 
   @override
-  String get categoryCannedSoups => 'Soups/sauces/canned food';
+  String get categoryCannedSoups => 'Soups/canned food/ready meals';
 
   @override
   String get categorySweets => 'Sweets';
@@ -643,7 +658,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryCutlery => 'Knives/cutlery';
 
   @override
-  String get categoryCleaning => 'Cleaning/care';
+  String get categoryCleaning => 'Cleaning/laundry/household paper';
 
   @override
   String get categoryTextiles => 'Textiles/shoes/bags';
@@ -652,22 +667,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryPackaging => 'Packaging/storage';
 
   @override
+  String get categoryPets => 'Pet supplies';
+
+  @override
+  String get categoryGarden => 'Garden/balcony';
+
+  @override
+  String get categorySeasonal => 'Seasonal/decoration/party';
+
+  @override
   String get categoryCosmetics => 'Cosmetics/personal care';
 
   @override
-  String get categoryDrugs => 'Medicines';
+  String get categoryDrugs => 'Medicines/dressings/vitamins';
 
   @override
-  String get categoryOfficeSupplies => 'Stationery/furniture';
+  String get categoryOfficeSupplies => 'Stationery/office supplies';
 
   @override
-  String get categoryFuels => 'Fuel/gas/petrol';
+  String get categoryFuels => 'Motor fuels/heating fuels';
 
   @override
-  String get categoryAppliances => 'Electrical appliances';
+  String get categoryAppliances => 'Electrical appliances/accessories';
 
   @override
   String get categoryVehicles => 'Bicycle/car/accessories';
+
+  @override
+  String get categoryTools => 'Tools/hardware store';
+
+  @override
+  String get categoryMisc => 'Miscellaneous/unsorted';
 
   @override
   String get scan => 'Scan';

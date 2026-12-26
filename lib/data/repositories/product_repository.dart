@@ -71,7 +71,7 @@ class ProductRepository {
     switch (filter.category) {
       case null:
         break;
-      case ProductFilter.otherCategories:
+      case ProductFilter.unknownCategories:
         query.where(
           (p) =>
               p.category.isNotNull() &
@@ -79,6 +79,8 @@ class ProductRepository {
                 for (final category in ProductCategory.values) category.code,
               ]),
         );
+      case ProductFilter.noCategory:
+        query.where((p) => p.category.isNull());
       case final category:
         query.where((p) => p.category.equals(category));
     }

@@ -70,6 +70,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Chooses from the open menu, which shows only a part of a long list.
+  Future<void> pick(WidgetTester tester, String label) async {
+    final menu = find.byType(Scrollable).last;
+    final item = find.descendant(of: menu, matching: find.text(label));
+    tester.state<ScrollableState>(menu).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(item, 100, scrollable: menu);
+    await tester.pumpAndSettle();
+    await tap(tester, item);
+  }
+
   Future<void> choose(WidgetTester tester, String label, String item) async {
     await tap(
       tester,
@@ -80,7 +91,7 @@ void main() {
         ),
       ),
     );
-    await tapText(tester, item);
+    await pick(tester, item);
   }
 
   Future<void> press(
@@ -164,7 +175,10 @@ void main() {
         ProductDraft(name: 'Grille', category: 'food_insects'),
       ],
     );
-    expect(find.widgetWithText(ListTile, 'Sonstige'), findsOneWidget);
+    expect(
+      find.widgetWithText(ListTile, 'Unbekannte Kategorie'),
+      findsOneWidget,
+    );
     await enter(tester, 'Name oder EAN suchen', 'apfel');
     expect(find.text('Äpfel'), findsOneWidget);
     expect(find.text('Seife'), findsNothing);
@@ -178,6 +192,167 @@ void main() {
     expect(find.text('Äpfel'), findsNothing);
     await stopApp(tester);
   });
+
+  testWidgets('new categories in form and filter', (tester) async {
+    for (final (language, form, save, area, label, bakery) in [
+      (
+        'de',
+        'Neues Produkt',
+        'Speichern',
+        'Kategorie',
+        'Tiefkühlprodukte/Eis',
+        'Brot/Backwaren',
+      ),
+      (
+        'en',
+        'New product',
+        'Save',
+        'Category',
+        'Frozen food/ice cream',
+        'Bread/bakery',
+      ),
+    ]) {
+      await startApp(
+        tester,
+        language: language,
+        drafts: const [
+          ProductDraft(name: 'Toast', category: 'food_bakery'),
+          ProductDraft(name: 'Reis', category: 'food_staples'),
+        ],
+      );
+      await tap(tester, find.byTooltip(form));
+      await enter(tester, 'Name', 'Pizza');
+      await choose(tester, area, label);
+      await tapText(tester, save);
+      expect((await storedDraft(tester, 'Pizza')).category, 'food_frozen');
+
+      await choose(tester, area, label);
+      expect(find.text('Pizza'), findsOneWidget);
+      expect(find.text('Toast'), findsNothing);
+      await choose(tester, area, bakery);
+      expect(find.text('Toast'), findsOneWidget);
+      expect(find.text('Pizza'), findsNothing);
+      expect(find.text('Reis'), findsNothing);
+      await stopApp(tester);
+    }
+  }, variant: both);
+
+  testWidgets('editing keeps existing and unknown categories', (tester) async {
+    await startApp(
+      tester,
+      drafts: const [
+        ProductDraft(name: 'Reis', category: 'food_staples'),
+        ProductDraft(name: 'Seife', category: 'home_cleaning'),
+        ProductDraft(name: 'Grille', category: 'food_insects'),
+      ],
+    );
+    for (final (name, label, code) in [
+      ('Reis', 'Mehl/Reis/Hülsenfrüchte', 'food_staples'),
+      ('Seife', 'Reinigung/Waschmittel/Haushaltspapier', 'home_cleaning'),
+      ('Grille', 'Unbekannte Kategorie', 'food_insects'),
+    ]) {
+      await tapText(tester, name);
+      expect(find.text(label), findsOneWidget);
+      await enter(tester, 'Name', '$name neu');
+      await tapText(tester, 'Speichern');
+      expect((await storedDraft(tester, '$name neu')).category, code);
+      expect(find.widgetWithText(ListTile, label), findsOneWidget);
+    }
+    await stopApp(tester);
+  });
+
+  testWidgets('filters unknown, unsorted and no category', (tester) async {
+    for (final (language, area, labels) in [
+      (
+        'de',
+        'Kategorie',
+        ['Sonstiges/Unsortiert', 'Unbekannte Kategorie', 'Ohne Kategorie'],
+      ),
+      (
+        'en',
+        'Category',
+        ['Miscellaneous/unsorted', 'Unknown category', 'No category'],
+      ),
+    ]) {
+      const names = ['Kram', 'Grille', 'Ding'];
+      await startApp(
+        tester,
+        language: language,
+        drafts: const [
+          ProductDraft(name: 'Kram', category: 'other_misc'),
+          ProductDraft(name: 'Grille', category: 'food_insects'),
+          ProductDraft(name: 'Ding'),
+        ],
+      );
+      for (final (index, label) in labels.indexed) {
+        await choose(tester, area, label);
+        expect(find.widgetWithText(ListTile, label), findsOneWidget);
+        for (final name in names) {
+          expect(
+            find.text(name),
+            name == names[index] ? findsOneWidget : findsNothing,
+            reason: '$label $name',
+          );
+        }
+      }
+      await stopApp(tester);
+    }
+  }, variant: both);
+
+  testWidgets('long categories fit with large text', (tester) async {
+    // The longest one.
+    const label = 'Reinigung/Waschmittel/Haushaltspapier';
+    Finder dropdown() => find.ancestor(
+      of: find.text('Kategorie'),
+      matching: find.byWidgetPredicate((w) => w is DropdownButtonFormField),
+    );
+
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // The smallest iPhone, and the largest text of iOS.
+    for (final scale in [1.0, 2.0, 3.1]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await startApp(
+        tester,
+        drafts: const [ProductDraft(name: 'Pizza', category: 'home_cleaning')],
+      );
+      tester.view.physicalSize = const Size(320, 568);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'list $scale');
+      expect(tester.getSize(dropdown()).width, 320 - 2 * 16);
+      expect(
+        tester.getTopLeft(find.byType(FilterChip)).dy,
+        greaterThan(tester.getBottomLeft(dropdown()).dy),
+      );
+      // Above the keyboard.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'keyboard $scale');
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      await tap(tester, dropdown());
+      expect(tester.takeException(), isNull, reason: 'filter menu $scale');
+      await pick(tester, label);
+      expect(
+        find.descendant(of: dropdown(), matching: find.text(label)),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull, reason: 'filter $scale');
+      if (scale > 2) {
+        // "Speichern" alone is wider than the page in the square test font.
+        await stopApp(tester);
+        continue;
+      }
+      await tapText(tester, 'Pizza');
+      expect(find.text('Produkt bearbeiten'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'form $scale');
+      await tester.ensureVisible(dropdown());
+      await tester.pumpAndSettle();
+      await tap(tester, dropdown());
+      expect(find.text(label), findsWidgets);
+      expect(tester.takeException(), isNull, reason: 'menu $scale');
+      await stopApp(tester);
+    }
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
   testWidgets('reports errors at the field', (tester) async {
     await startApp(tester);

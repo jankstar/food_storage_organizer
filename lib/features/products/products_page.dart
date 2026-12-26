@@ -114,29 +114,18 @@ class _ProductsPageState extends State<ProductsPage> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Column(
-                  spacing: 8,
-                  children: [
-                    _searchField(l10n),
-                    Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(child: _categoryFilter(l10n)),
-                        FilterChip(
-                          label: Text(l10n.productsDeleted),
-                          selected: _filter.isDeleted,
-                          onSelected: (value) => _setFilter(
-                            category: _filter.category,
-                            isDeleted: value,
-                          ),
-                        ),
-                      ],
-                    ),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _searchField(l10n),
+              ),
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    // Leaves the whole height to the list when scrolling.
+                    SliverToBoxAdapter(child: _filters(l10n)),
+                    _list(l10n),
                   ],
                 ),
               ),
-              Expanded(child: _list(l10n)),
             ],
           ),
         ),
@@ -165,13 +154,32 @@ class _ProductsPageState extends State<ProductsPage> {
     ),
   );
 
+  Widget _filters(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        _categoryFilter(l10n),
+        FilterChip(
+          label: Text(l10n.productsDeleted, overflow: TextOverflow.ellipsis),
+          selected: _filter.isDeleted,
+          onSelected: (value) =>
+              _setFilter(category: _filter.category, isDeleted: value),
+        ),
+      ],
+    ),
+  );
+
   Widget _categoryFilter(AppLocalizations l10n) =>
       DropdownButtonFormField<String?>(
         initialValue: _filter.category,
         isExpanded: true,
         decoration: InputDecoration(labelText: l10n.productCategory),
         items: [
-          DropdownMenuItem(child: Text(l10n.categoryAll)),
+          DropdownMenuItem(
+            child: Text(l10n.categoryAll, overflow: TextOverflow.ellipsis),
+          ),
           for (final category in ProductCategory.values)
             DropdownMenuItem(
               value: category.code,
@@ -181,8 +189,12 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
             ),
           DropdownMenuItem(
-            value: ProductFilter.otherCategories,
-            child: Text(l10n.categoryOther),
+            value: ProductFilter.unknownCategories,
+            child: Text(l10n.categoryUnknown, overflow: TextOverflow.ellipsis),
+          ),
+          DropdownMenuItem(
+            value: ProductFilter.noCategory,
+            child: Text(l10n.categoryNone, overflow: TextOverflow.ellipsis),
           ),
         ],
         onChanged: (category) => _setFilter(category: category),
@@ -192,27 +204,32 @@ class _ProductsPageState extends State<ProductsPage> {
     stream: _products,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return EmptyState(icon: Icons.error_outline, text: l10n.loadFailed);
+        return _message(Icons.error_outline, l10n.loadFailed);
       }
       final products = snapshot.data;
-      if (products == null) return const SizedBox();
+      if (products == null) return const SliverToBoxAdapter();
       if (products.isEmpty) {
         final isFiltered =
             _filter.text.trim().isNotEmpty || _filter.category != null;
-        return EmptyState(
-          icon: Icons.category_outlined,
-          text: isFiltered
+        return _message(
+          Icons.category_outlined,
+          isFiltered
               ? l10n.productsNotFound
               : _filter.isDeleted
               ? l10n.productsNoneDeleted
               : l10n.productsEmpty,
         );
       }
-      return ListView.builder(
+      return SliverList.builder(
         itemCount: products.length,
         itemBuilder: (context, index) => _tile(l10n, products[index]),
       );
     },
+  );
+
+  Widget _message(IconData icon, String text) => SliverFillRemaining(
+    hasScrollBody: false,
+    child: EmptyState(icon: icon, text: text),
   );
 
   Widget _tile(AppLocalizations l10n, ProductEntry product) => ListTile(
